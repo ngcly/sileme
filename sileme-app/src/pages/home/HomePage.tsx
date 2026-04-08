@@ -169,7 +169,7 @@ export default function HomePage() {
             />
           )}
           <span className="text-white font-medium text-sm relative z-10">
-            {isLongPressing ? `${Math.round(longPressProgress)}%` : '长按启动身后事'}
+            {isLongPressing ? `${Math.round(longPressProgress)}%` : '长按启动一键入土'}
           </span>
         </div>
       </div>
