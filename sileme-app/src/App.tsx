@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Heart, Search, Bell, Home, Sparkles, BookOpen, User, ChevronRight, ChevronDown, MapPin, Music, Image, Users, Plus, Check, Clock, Shield, Smile, Leaf, ShoppingCart, Video, HeartHandshake, FileText, Phone, Stethoscope, Plane, Save, X, Edit3, Smartphone, Zap, Tv, Star, Send, MessageCircle, Flame, Wifi, WifiOff, Activity, Package, GitBranch, Navigation, Award } from 'lucide-react'
 
-type TabType = 'home' | 'soul' | 'encyclopedia' | 'profile'
-type PageType = 'home' | 'service' | 'soul' | 'memorial' | 'encyclopedia' | 'profile' | 'checklist' | 'legacy' | 'knowledge' | 'counsel' | 'service-custom' | 'planning' | 'will' | 'contacts' | 'medical' | 'funeral' | 'device' | 'shop' | 'soul-match' | 'vigil' | 'eco-game' | 'nearby' | 'expert' | 'family-tree'
+type TabType = 'home' | 'soul' | 'shop' | 'counsel' | 'profile'
+type PageType = 'home' | 'service' | 'soul' | 'memorial' | 'encyclopedia' | 'profile' | 'checklist' | 'legacy' | 'knowledge' | 'counsel' | 'service-custom' | 'planning' | 'will' | 'contacts' | 'medical' | 'funeral' | 'device' | 'shop' | 'soul-match' | 'vigil' | 'eco-game' | 'nearby' | 'expert' | 'family-tree' | 'orders' | 'privacy' | 'customs' | 'policy' | 'life-edu' | 'theater' | 'article' | 'points' | 'insurance' | 'group-cremation' | 'culture-map' | 'nearby-map' | 'memorial-online' | 'ar-graffiti' | 'reincarnation' | 'life-countdown' | 'life-script' | 'notifications'
 
 // 服务项类型
 interface ServiceItem {
@@ -64,6 +64,8 @@ interface Will {
   createdAt: string
   updatedAt: string
   isActive: boolean
+  blockchainStatus?: 'none' | 'pending' | 'verified'
+  blockchainTxHash?: string
 }
 
 // 医疗意愿类型
@@ -199,6 +201,12 @@ function App() {
   const [arSweepMessage, setArSweepMessage] = useState('')
   const [arSweepShowMsg, setArSweepShowMsg] = useState(false)
   const [arSweepFeedback, setArSweepFeedback] = useState('')
+  const [arSweepStage, setArSweepStage] = useState<'ar-scan' | 'ceremony' | 'done'>('ar-scan')
+  const [arSweepScanning, setArSweepScanning] = useState(false)
+  const [arSweepOfferings, setArSweepOfferings] = useState<string[]>([])
+  const [arSweepAiPrayer, setArSweepAiPrayer] = useState('')
+  const [arSweepAiPrayerLoading, setArSweepAiPrayerLoading] = useState(false)
+  const [arSweepFamilyShared, setArSweepFamilyShared] = useState(false)
 
   // 临终规划状态
   const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>([
@@ -207,7 +215,7 @@ function App() {
   ])
 
   const [wills, setWills] = useState<Will[]>([
-    { id: '1', title: '主遗嘱', content: '本人去世后，所有财产由配偶张三继承...', createdAt: '2025-01-15', updatedAt: '2026-03-20', isActive: true },
+    { id: '1', title: '主遗嘱', content: '本人去世后，所有财产由配偶张三继承...', createdAt: '2025-01-15', updatedAt: '2026-03-20', isActive: true, blockchainStatus: 'verified', blockchainTxHash: '0x7f3a9b2c1d8e4f5a...' },
   ])
 
   // 遗嘱增删改查状态
@@ -226,6 +234,64 @@ function App() {
   // 保存反馈状态
   const [medicalSaved, setMedicalSaved] = useState(false)
   const [funeralSaved, setFuneralSaved] = useState(false)
+  // 哀伤保护模式
+  const [griefMode, setGriefMode] = useState(false)
+  // 隐私保护设置
+  const [privacySettings, setPrivacySettings] = useState({
+    autoErase: false,
+    lockDevice: true,
+    notifyContacts: true,
+    dataExecutorName: '李美华',
+  })
+  // 文章详情
+  const [selectedArticle, setSelectedArticle] = useState<{ title: string; tag: string; content: string } | null>(null)
+  // 升天宝分期付款
+  const [installmentPlan, setInstallmentPlan] = useState<3 | 6 | 12 | null>(null)
+  // 积分任务完成状态
+  const [completedTasks, setCompletedTasks] = useState<string[]>(['daily-checkin', 'fill-will'])
+  // 周边服务地图
+  const [nearbyMapView, setNearbyMapView] = useState<'map' | 'list'>('map')
+  const [notifTab, setNotifTab] = useState<'system' | 'social'>('system')
+  const [nearbyMapCategory, setNearbyMapCategory] = useState('全部')
+  const [nearbyMapSelected, setNearbyMapSelected] = useState<string | null>(null)
+  const [nearbyReviewInput, setNearbyReviewInput] = useState('')
+  const [nearbyReviews, setNearbyReviews] = useState<Record<string, { user: string; rating: number; text: string; date: string }[]>>({
+    '1': [
+      { user: '王女士', rating: 5, text: '服务非常专业，人员态度温和，让家人得到了体面的安葬。', date: '2026-03-28' },
+      { user: '李先生', rating: 4, text: '预约流程顺畅，等候区环境整洁，停车方便。', date: '2026-03-15' },
+    ],
+    '2': [
+      { user: '张先生', rating: 5, text: '24小时接待，深夜处理得也很妥帖，收费透明。', date: '2026-04-01' },
+      { user: '刘女士', rating: 4, text: '工作人员有耐心，帮我们办理了很多繁杂手续。', date: '2026-03-20' },
+    ],
+    '3': [
+      { user: '赵先生', rating: 5, text: '环境优美，依山而建，是老人生前的心愿，非常满意。', date: '2026-03-10' },
+    ],
+    '4': [
+      { user: '陈女士', rating: 4, text: '墓区规划整齐，绿化好，清明扫墓停车位充足。', date: '2026-02-28' },
+    ],
+    '5': [
+      { user: '黄先生', rating: 4, text: '品种齐全，骨灰盒质量不错，价格实在。', date: '2026-03-25' },
+    ],
+    '6': [
+      { user: '吴女士', rating: 5, text: '花束扎得很好看，白菊非常新鲜，配送很及时。', date: '2026-04-02' },
+    ],
+  })
+  // 文化地图
+  const [cultureMapRegion, setCultureMapRegion] = useState<string | null>(null)
+  const [cultureMapProvince, setCultureMapProvince] = useState<string | null>(null)
+  const [cultureUnlocked, setCultureUnlocked] = useState<string[]>([])
+  // 拼单火化
+  const [joinedGroupId, setJoinedGroupId] = useState<string | null>(null)
+  const [groupJoinDone, setGroupJoinDone] = useState(false)
+  // 区块链存证
+  const [willBlockchaining, setWillBlockchaining] = useState<string | null>(null)
+  // AI告别仪式
+  const [funeralMusicGenerating, setFuneralMusicGenerating] = useState(false)
+  const [funeralMusicSuggestions, setFuneralMusicSuggestions] = useState<string[]>([])
+  // 纪念馆家族协作
+  const [memorialInviteId, setMemorialInviteId] = useState<string | null>(null)
+  const [memorialInviteDone, setMemorialInviteDone] = useState<string[]>([])
   // 心理援助状态
   const [counselEmotion, setCounselEmotion] = useState('')
   const [counselActiveTab, setCounselActiveTab] = useState<'consult' | 'tools' | 'groups'>('consult')
@@ -440,10 +506,10 @@ function App() {
   const serviceGrid: ServiceItem[] = [
     { id: '1', title: '临终规划', icon: <Clock className="w-6 h-6" />, color: 'bg-blue-500' },
     { id: '2', title: '数字遗产', icon: <Image className="w-6 h-6" />, color: 'bg-purple-500' },
-    { id: '3', title: 'AR选墓', icon: <MapPin className="w-6 h-6" />, color: 'bg-green-500' },
-    { id: '4', title: '白事商城', icon: <ShoppingCart className="w-6 h-6" />, color: 'bg-orange-500' },
-    { id: '5', title: '生命剧场', icon: <Video className="w-6 h-6" />, color: 'bg-pink-500' },
-    { id: '6', title: '心理援助', icon: <HeartHandshake className="w-6 h-6" />, color: 'bg-red-400' },
+    { id: '3', title: '生命剧场', icon: <Video className="w-6 h-6" />, color: 'bg-pink-500' },
+    { id: '4', title: '在线祭奠', icon: <Heart className="w-6 h-6" />, color: 'bg-green-500' },
+    { id: '5', title: '周边服务', icon: <Navigation className="w-6 h-6" />, color: 'bg-teal-500' },
+    { id: '6', title: '丧葬百科', icon: <BookOpen className="w-6 h-6" />, color: 'bg-indigo-500' },
   ]
 
   // 临终规划模块
@@ -595,6 +661,23 @@ function App() {
   const handleWillToggleActive = (id: string) => {
     setWills(prev => prev.map(w => ({ ...w, isActive: w.id === id })))
   }
+  const handleWillBlockchain = (id: string) => {
+    setWillBlockchaining(id)
+    setWills(prev => prev.map(w => w.id === id ? { ...w, blockchainStatus: 'pending' } : w))
+    setTimeout(() => {
+      const hash = '0x' + Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('') + '...'
+      setWills(prev => prev.map(w => w.id === id ? { ...w, blockchainStatus: 'verified', blockchainTxHash: hash } : w))
+      setWillBlockchaining(null)
+    }, 2000)
+  }
+  const handleFuneralMusicAI = () => {
+    setFuneralMusicGenerating(true)
+    setFuneralMusicSuggestions([])
+    setTimeout(() => {
+      setFuneralMusicSuggestions(['《高山流水》古琴独奏', '《送别》李叔同词·弘一法师', '《梁祝》小提琴协奏曲'])
+      setFuneralMusicGenerating(false)
+    }, 1800)
+  }
 
   // ---- 紧急联系人 CRUD ----
   const openContactAdd = () => {
@@ -714,10 +797,10 @@ function App() {
     switch (id) {
       case '1': setCurrentPage('planning'); break
       case '2': setPrevPage(currentPage); setCurrentPage('legacy'); break
-      case '3': setArOriginTab(activeTab); setActiveTab('soul'); setCurrentPage('soul'); setArPurpose('select'); setShowARView(true); break
-      case '4': setCurrentPage('shop'); break
-      case '5': setCurrentPage('family-tree'); break
-      case '6': setCurrentPage('counsel'); break
+      case '3': setCurrentPage('theater'); break
+      case '4': setCurrentPage('memorial-online'); break
+      case '5': setCurrentPage('nearby-map'); break
+      case '6': setCurrentPage('encyclopedia'); break
     }
   }
 
@@ -908,6 +991,14 @@ function App() {
                           ? <span className="bg-green-100 text-green-600 text-xs px-2 py-0.5 rounded-full">生效中</span>
                           : <span className="bg-gray-100 text-gray-400 text-xs px-2 py-0.5 rounded-full">未生效</span>
                         }
+                        {will.blockchainStatus === 'verified' && (
+                          <span className="bg-blue-50 text-blue-600 text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
+                            <span>⛓</span> 链上存证
+                          </span>
+                        )}
+                        {will.blockchainStatus === 'pending' && (
+                          <span className="bg-yellow-50 text-yellow-600 text-xs px-2 py-0.5 rounded-full">上链中…</span>
+                        )}
                       </div>
                       <p className="text-xs text-gray-400 mt-1">
                         创建 {will.createdAt} · 更新 {will.updatedAt}
@@ -939,14 +1030,36 @@ function App() {
                   )}
                 </div>
 
-                {!will.isActive && (
-                  <button
-                    onClick={() => handleWillToggleActive(will.id)}
-                    className="w-full py-3 border-t border-gray-100 text-sm text-[#2E4E7E] font-medium"
-                  >
-                    设为生效遗嘱
-                  </button>
+                {will.blockchainStatus === 'verified' && will.blockchainTxHash && (
+                  <div className="px-5 pb-3 text-xs text-gray-400 font-mono break-all">
+                    TX: {will.blockchainTxHash}
+                  </div>
                 )}
+
+                <div className="border-t border-gray-100 flex">
+                  {!will.isActive && (
+                    <button
+                      onClick={() => handleWillToggleActive(will.id)}
+                      className="flex-1 py-3 text-sm text-[#2E4E7E] font-medium"
+                    >
+                      设为生效遗嘱
+                    </button>
+                  )}
+                  {(!will.blockchainStatus || will.blockchainStatus === 'none') && (
+                    <button
+                      onClick={() => handleWillBlockchain(will.id)}
+                      className={`flex-1 py-3 text-sm text-blue-600 font-medium ${!will.isActive ? 'border-l border-gray-100' : ''}`}
+                    >
+                      ⛓ 区块链存证
+                    </button>
+                  )}
+                  {will.blockchainStatus === 'pending' && (
+                    <div className="flex-1 py-3 text-sm text-yellow-500 text-center">上链中…</div>
+                  )}
+                  {will.blockchainStatus === 'verified' && (
+                    <div className="flex-1 py-3 text-sm text-blue-500 text-center">✓ 已上链存证</div>
+                  )}
+                </div>
               </>
             )}
           </div>
@@ -1418,7 +1531,16 @@ function App() {
 
         {/* 音乐偏好 */}
         <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h3 className="font-medium text-gray-800 mb-3">音乐偏好</h3>
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-medium text-gray-800">音乐偏好</h3>
+            <button
+              onClick={handleFuneralMusicAI}
+              disabled={funeralMusicGenerating}
+              className="flex items-center gap-1.5 bg-[#2E4E7E]/10 text-[#2E4E7E] text-xs px-3 py-1.5 rounded-full active:scale-95 transition-transform disabled:opacity-50"
+            >
+              {funeralMusicGenerating ? '生成中…' : '✨ AI推荐曲目'}
+            </button>
+          </div>
           <input
             type="text"
             value={funeralPref.musicPreferences}
@@ -1426,6 +1548,20 @@ function App() {
             placeholder="请输入您希望播放的音乐"
             className="w-full p-3 bg-gray-50 rounded-xl text-sm"
           />
+          {funeralMusicSuggestions.length > 0 && (
+            <div className="mt-3 space-y-2">
+              <p className="text-xs text-gray-400">AI 推荐 · 点击采用</p>
+              {funeralMusicSuggestions.map((song, i) => (
+                <button
+                  key={i}
+                  onClick={() => setFuneralPref({...funeralPref, musicPreferences: song})}
+                  className="w-full text-left p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-[#2E4E7E] active:bg-blue-100"
+                >
+                  🎵 {song}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* 花束偏好 */}
@@ -1505,14 +1641,14 @@ function App() {
             </div>
             <div>
               <h1 className="text-white font-bold text-lg">死了么</h1>
-              <p className="text-white/70 text-xs">生命最后一程的守护者</p>
+              <p className="text-white/70 text-xs">让告别成为生命的另一种开始</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <button className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
               <Search className="w-4 h-4 text-white" />
             </button>
-            <button className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center relative">
+            <button onClick={() => setCurrentPage('notifications')} className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center relative">
               <Bell className="w-4 h-4 text-white" />
               <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
             </button>
@@ -1690,7 +1826,20 @@ function App() {
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <h3 className="font-medium text-gray-800 mb-4">增值服务</h3>
           <div className="space-y-3">
-            <div 
+            <div
+              onClick={() => { setArOriginTab(activeTab); setActiveTab('soul'); setCurrentPage('soul'); setArPurpose('select'); setShowARView(true); }}
+              className="flex items-center justify-between p-4 rounded-xl border-2 border-gray-100 active:scale-95 transition-all cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <MapPin className="w-5 h-5 text-[#2E4E7E]" />
+                <div>
+                  <div className="text-sm font-medium">AR选墓</div>
+                  <div className="text-xs text-gray-400">扫描实景叠加虚拟墓碑，沉浸选墓</div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400" />
+            </div>
+            <div
               onClick={() => toggleService('music')}
               className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${
                 additionalServices.includes('music') ? 'border-[#2E4E7E] bg-blue-50' : 'border-gray-100'
@@ -1753,10 +1902,39 @@ function App() {
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-5 bg-white border-t border-gray-100">
-        <button className="w-full py-4 bg-[#2E4E7E] text-white rounded-2xl font-medium">
-          生成预算与协议
-        </button>
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100">
+        {/* 升天宝分期付款 */}
+        <div className="px-5 pt-3">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xs font-medium text-[#C9A962]">✨ 升天宝·分期付款</span>
+            <span className="text-[10px] text-gray-400">最高 12 期免息</span>
+          </div>
+          <div className="flex gap-2">
+            {([null, 3, 6, 12] as const).map(plan => (
+              <button
+                key={String(plan)}
+                onClick={() => setInstallmentPlan(plan)}
+                className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+                  installmentPlan === plan
+                    ? 'bg-[#C9A962] border-[#C9A962] text-white'
+                    : 'bg-gray-50 border-gray-200 text-gray-600'
+                }`}
+              >
+                {plan === null ? '一次付清' : `${plan}期免息`}
+              </button>
+            ))}
+          </div>
+          {installmentPlan && (
+            <p className="text-[10px] text-gray-400 mt-1">
+              每期约 ¥{Math.round(9800 / installmentPlan).toLocaleString()} · 到期自动扣款
+            </p>
+          )}
+        </div>
+        <div className="p-5 pt-3">
+          <button className="w-full py-4 bg-[#2E4E7E] text-white rounded-2xl font-medium">
+            生成预算与协议
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -1786,12 +1964,33 @@ function App() {
     setArSweepActions({ incense: 0, flower: 0, bow: 0 })
     setArSweepShowMsg(false)
     setArSweepFeedback('')
+    setArSweepStage('ar-scan')
+    setArSweepScanning(false)
+    setArSweepOfferings([])
+    setArSweepAiPrayer('')
+    setArSweepAiPrayerLoading(false)
+    setArSweepFamilyShared(false)
   }
   const handleArSweepAction = (type: 'incense' | 'flower' | 'bow') => {
     setArSweepActions(prev => ({ ...prev, [type]: prev[type] + 1 }))
     const msgs: Record<string, string> = { incense: '🕯️ 已上香', flower: '💐 已献花', bow: '🙏 已鞠躬' }
     setArSweepFeedback(msgs[type])
     setTimeout(() => setArSweepFeedback(''), 1500)
+  }
+  const handleArSweepAiPrayer = () => {
+    const m = memorials.find(x => x.id === arSweepMemorialId)
+    if (!m) return
+    setArSweepAiPrayerLoading(true)
+    setArSweepAiPrayer('')
+    setTimeout(() => {
+      const prayers = [
+        `${m.name}，春风送暖，思念如故。愿您在天之灵得以安息，护佑家人平安幸福，岁岁安康。`,
+        `${m.name}，您的音容笑貌始终萦绕心间。今日我们来看您，愿您在彼岸世界无忧无虑，一切安好。`,
+        `${m.name}，虽已天人永隔，但您永远活在我们心中。清风明月寄相思，愿您魂归自在，福在天堂。`,
+      ]
+      setArSweepAiPrayer(prayers[Math.floor(Math.random() * prayers.length)])
+      setArSweepAiPrayerLoading(false)
+    }, 1800)
   }
   const getBookingDates = () => {
     const result = []
@@ -1825,7 +2024,9 @@ function App() {
           {/* Header */}
           <div className="flex items-center justify-between px-4 pt-12 pb-3 bg-black/80 backdrop-blur-sm flex-shrink-0">
             <button
-              onClick={arPurpose === 'sweep' && arSweepMemorialId ? () => setArSweepMemorialId(null) : handleArExit}
+              onClick={arPurpose === 'sweep' && arSweepMemorialId
+                ? () => { setArSweepMemorialId(null); setArSweepStage('ar-scan'); setArSweepScanning(false); setArSweepOfferings([]); setArSweepAiPrayer('') }
+                : handleArExit}
               className="text-white flex items-center gap-1"
             >
               <ChevronRight className="w-5 h-5 rotate-180" />
@@ -2325,48 +2526,14 @@ function App() {
         </div>
       ) : (
         <div className="pt-12 px-5 pb-4">
-          <h1 className="text-white font-bold text-xl mb-4">灵魂世界</h1>
-          <div
-            onClick={() => { setArOriginTab(activeTab); setArPurpose('sweep'); setShowARView(true) }}
-            className="bg-gradient-to-br from-[#C9A962]/20 to-[#C9A962]/5 rounded-2xl p-6 border border-[#C9A962]/30"
-          >
-            <MapPin className="w-10 h-10 text-[#C9A962] mb-3" />
-            <div className="text-white font-medium">AR扫墓</div>
-            <div className="text-white/60 text-sm mt-1">用科技传承思念</div>
-          </div>
+          <h1 className="text-white font-bold text-xl mb-1">灵魂世界</h1>
+          <p className="text-white/50 text-sm">探索生命的另一种可能</p>
         </div>
       )}
 
       <div className="px-5">
-        <h2 className="text-white/80 text-sm font-medium mb-3">我的纪念馆</h2>
-        <div className="space-y-3">
-          {memorials.map(memorial => (
-            <div key={memorial.id} className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
-              <div className="flex items-start gap-4">
-                <div className="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center text-2xl">
-                  {memorial.avatar}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-white font-medium">{memorial.name}</h3>
-                    <span className="text-[#C9A962] text-sm">❤️ {memorial.visits}</span>
-                  </div>
-                  <p className="text-white/50 text-xs mt-1">
-                    {memorial.birthDate} - {memorial.deathDate}
-                  </p>
-                  <p className="text-white/60 text-sm mt-2 line-clamp-2">{memorial.biography}</p>
-                </div>
-              </div>
-              <div className="flex gap-2 mt-4">
-                <button className="flex-1 py-2 bg-[#C9A962]/20 text-[#C9A962] rounded-xl text-sm">点燃蜡烛</button>
-                <button className="flex-1 py-2 bg-white/10 text-white rounded-xl text-sm">进入纪念馆</button>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        <h2 className="text-white/80 text-sm font-medium mt-6 mb-3">灵魂社交</h2>
-        <div className="grid grid-cols-2 gap-3 pb-6">
+        <h2 className="text-white/80 text-sm font-medium mb-3">灵魂社交</h2>
+        <div className="grid grid-cols-2 gap-3">
           <div
             onClick={() => setCurrentPage('soul-match')}
             className="bg-gradient-to-br from-pink-500/30 to-purple-500/30 rounded-2xl p-4 border border-pink-500/20 cursor-pointer active:scale-95 transition-transform"
@@ -2384,14 +2551,60 @@ function App() {
             <div className="text-white/50 text-xs mt-1">直播缅怀，弹幕互动</div>
           </div>
           <div
+            onClick={() => setCurrentPage('ar-graffiti')}
+            className="bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 rounded-2xl p-4 border border-violet-500/20 cursor-pointer active:scale-95 transition-transform"
+          >
+            <Sparkles className="w-6 h-6 text-violet-400 mb-2" />
+            <div className="text-white text-sm font-medium">AR涂鸦墓碑</div>
+            <div className="text-white/50 text-xs mt-1">授权空域投射光影艺术</div>
+          </div>
+          <div
+            onClick={() => setCurrentPage('reincarnation')}
+            className="bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-2xl p-4 border border-amber-500/20 cursor-pointer active:scale-95 transition-transform"
+          >
+            <GitBranch className="w-6 h-6 text-amber-400 mb-2" />
+            <div className="text-white text-sm font-medium">转生模拟器</div>
+            <div className="text-white/50 text-xs mt-1">AI预测你的下一世人生</div>
+          </div>
+        </div>
+
+        <h2 className="text-white/80 text-sm font-medium mt-6 mb-3">灵魂游戏</h2>
+        <div className="space-y-3 pb-6">
+          <div
             onClick={() => setCurrentPage('eco-game')}
-            className="bg-gradient-to-br from-green-600/30 to-emerald-500/30 rounded-2xl p-4 border border-green-500/20 cursor-pointer active:scale-95 transition-transform col-span-2"
+            className="bg-gradient-to-br from-green-600/30 to-emerald-500/30 rounded-2xl p-4 border border-green-500/20 cursor-pointer active:scale-95 transition-transform"
           >
             <div className="flex items-center gap-3">
               <span className="text-3xl">🌱</span>
               <div>
                 <div className="text-white text-sm font-medium">生态葬小游戏</div>
                 <div className="text-white/50 text-xs mt-0.5">种树积分 · 兑换现实墓地维护服务</div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
+            </div>
+          </div>
+          <div
+            onClick={() => setCurrentPage('life-countdown')}
+            className="bg-gradient-to-br from-red-600/30 to-rose-500/30 rounded-2xl p-4 border border-red-500/20 cursor-pointer active:scale-95 transition-transform"
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">⏳</span>
+              <div>
+                <div className="text-white text-sm font-medium">生命倒计时挑战</div>
+                <div className="text-white/50 text-xs mt-0.5">完成人生任务延长寿命 · 积分兑墓地折扣</div>
+              </div>
+              <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
+            </div>
+          </div>
+          <div
+            onClick={() => setCurrentPage('life-script')}
+            className="bg-gradient-to-br from-indigo-600/30 to-sky-500/30 rounded-2xl p-4 border border-indigo-500/20 cursor-pointer active:scale-95 transition-transform"
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-3xl">📜</span>
+              <div>
+                <div className="text-white text-sm font-medium">人生剧本工坊</div>
+                <div className="text-white/50 text-xs mt-0.5">创作第二人生 · AR地理坐标解密</div>
               </div>
               <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
             </div>
@@ -2405,22 +2618,31 @@ function App() {
   const renderEncyclopediaPage = () => (
     <div className="bg-gray-50 min-h-screen pb-20">
       <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <h1 className="text-white font-bold text-xl">生命百科</h1>
-        <p className="text-white/70 text-sm mt-1">了解生命文化，规划从容未来</p>
+        <div className="flex items-center gap-3">
+          <button onClick={() => setCurrentPage('home')} className="text-white">
+            <ChevronRight className="w-5 h-5 rotate-180" />
+          </button>
+          <h1 className="text-white font-bold text-xl">丧葬百科</h1>
+        </div>
+        <p className="text-white/70 text-sm mt-2">了解生命文化，规划从容未来</p>
       </div>
 
       <div className="p-5 pt-0">
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <h3 className="font-medium text-gray-800 mb-4">文化指南</h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-4 gap-3">
             {[
-              { icon: <BookOpen className="w-5 h-5" />, title: '地域风俗', page: null },
-              { icon: <Shield className="w-5 h-5" />, title: '政策解读', page: null },
+              { icon: <MapPin className="w-5 h-5" />, title: '文化地图', page: 'culture-map' as PageType },
+              { icon: <BookOpen className="w-5 h-5" />, title: '地域风俗', page: 'customs' as PageType },
+              { icon: <Shield className="w-5 h-5" />, title: '政策解读', page: 'policy' as PageType },
               { icon: <Users className="w-5 h-5" />, title: '民俗专家', page: 'expert' as PageType },
             ].map((item, i) => (
               <div
                 key={i}
-                onClick={() => item.page && setCurrentPage(item.page)}
+                onClick={() => {
+                  if (item.page === 'culture-map') { setCultureMapRegion(null); setCultureMapProvince(null) }
+                  if (item.page) setCurrentPage(item.page)
+                }}
                 className={`flex flex-col items-center gap-2 ${item.page ? 'cursor-pointer active:scale-95 transition-transform' : ''}`}
               >
                 <div className="w-12 h-12 bg-[#2E4E7E]/10 rounded-xl flex items-center justify-center text-[#2E4E7E]">
@@ -2440,7 +2662,7 @@ function App() {
             {[
               { icon: <Heart className="w-5 h-5" />, title: '心理援助', page: 'counsel' as PageType },
               { icon: <MapPin className="w-5 h-5" />, title: '周边服务', page: 'nearby' as PageType },
-              { icon: <Smile className="w-5 h-5" />, title: '生命教育', page: null },
+              { icon: <Smile className="w-5 h-5" />, title: '生命教育', page: 'life-edu' as PageType },
             ].map((item, i) => (
               <div
                 key={i}
@@ -2461,12 +2683,16 @@ function App() {
         <h3 className="font-medium text-gray-800 mb-3">热门推荐</h3>
         <div className="space-y-3">
           {[
-            { title: '如何撰写一份有效的遗嘱', tag: '临终规划', views: '2.3k' },
-            { title: '各地丧葬习俗大盘点', tag: '文化指南', views: '1.8k' },
-            { title: '心理援助：面对失去挚爱', tag: '心理援助', views: '3.1k' },
-            { title: '数字遗产继承全攻略', tag: '数字遗产', views: '2.5k' },
+            { title: '如何撰写一份有效的遗嘱', tag: '临终规划', views: '2.3k', content: '遗嘱是一个人对自己身后事的法律表达，是保护家人的最后礼物。\n\n一、遗嘱的法律形式\n\n根据《民法典》，遗嘱有五种法定形式：公证遗嘱、自书遗嘱、代书遗嘱、打印遗嘱、录音录像遗嘱。其中，公证遗嘱效力最高，自书遗嘱成本最低。\n\n二、撰写要点\n\n1. 明确列出所有财产：房产、存款、股票、保险、数字资产等；\n2. 指定每份财产的继承人及份额；\n3. 指定遗嘱执行人，负责实际执行；\n4. 注明日期和地点，亲笔签名。\n\n三、常见误区\n\n· 口头遗嘱除非在临终紧急情形，否则法律效力极弱；\n· 夫妻共同财产中，个人遗嘱只能处分自己的那一半；\n· 遗嘱未经公证不代表无效，但公证遗嘱最难被推翻。\n\n四、数字遗产补充\n\n建议在遗嘱附件中列明社交账号、加密货币钱包、云存储等数字资产的访问方式，并指定数字遗产执行人。' },
+            { title: '各地丧葬习俗大盘点', tag: '文化指南', views: '1.8k', content: '中国幅员辽阔，各地丧葬习俗因地域、民族、宗教信仰不同而呈现出丰富多彩的面貌。\n\n【华北地区】\n北京、天津等地讲究"三七"与"五七"烧纸，丧期门口挂白布，出殡时有唢呐引路。近年火化已普及，但骨灰仍回乡安葬者甚多。\n\n【华南地区】\n潮汕地区保留精致的纸扎文化，纸扎品从豪宅、汽车到手机一应俱全；客家人重视"捡金"——数年后开棺将骨骸清洗装坛迁葬，视为对祖先的二次礼遇。\n\n【西南地区】\n四川道教氛围浓厚，"坐夜"守灵通宵达旦；云南部分少数民族有树葬、崖葬等特殊葬式。\n\n【藏区】\n天葬是藏传佛教的神圣仪式，将遗体献给神鹰，象征灵魂升天；地位崇高的活佛则行火葬，骨灰塑入佛塔供奉。\n\n随着城镇化加速，各地传统习俗正在与现代殡葬服务逐步融合。' },
+            { title: '心理援助：面对失去挚爱', tag: '心理援助', views: '3.1k', content: '失去至亲是人生中最沉重的经历之一。哀伤是正常的，但在某些情况下需要专业支持。\n\n一、正常哀伤的表现\n\n哭泣、麻木、愤怒、内疚感、睡眠障碍、食欲下降——这些都是正常反应，通常在数周至数月内逐渐缓解。\n\n二、何时需要专业帮助\n\n· 哀伤持续超过6个月且无改善；\n· 出现伤害自己的念头；\n· 无法正常工作生活；\n· 用酒精或药物麻痹自己。\n\n三、自我照顾建议\n\n1. 允许自己悲伤，不要强迫"振作"；\n2. 维持基本生活规律（睡眠、饮食、运动）；\n3. 寻求家人或朋友的陪伴；\n4. 参加哀伤支持小组，与有类似经历的人交流；\n5. 必要时寻求心理咨询或药物辅助。\n\n四、关于孩子的哀伤\n\n孩子失去亲人的反应因年龄而异，不要回避或隐瞒，用简单诚实的语言解释死亡，维持日常规律给孩子安全感。' },
+            { title: '数字遗产继承全攻略', tag: '数字遗产', views: '2.5k', content: '我们在数字世界积累了大量资产，这些"看不见的财富"同样需要传承规划。\n\n一、什么是数字遗产\n\n· 金融类：支付宝余额、理财账户、加密货币钱包；\n· 社交类：微信、微博、抖音账号及其粉丝资源；\n· 娱乐类：游戏账号、皮肤道具、会员权益；\n· 创作类：公众号、视频频道、版权内容；\n· 存储类：云盘、照片库、邮件归档。\n\n二、如何提前规划\n\n1. 建立数字资产清单，记录账号、密码提示、估值；\n2. 指定数字遗产执行人，最好是懂技术的家人或朋友；\n3. 在遗嘱中明确数字遗产的处置方式（继承、删除或捐赠）；\n4. 使用密码管理器，并将主密码安全托管。\n\n三、平台申请流程\n\n目前国内主流平台支持经公证的继承申请，需提供：死亡证明、亲属关系证明、公证书。处理周期约30-90个工作日。\n\n使用"死了么"APP的数字遗产功能，可一站式管理并提前授权执行人，大幅简化继承流程。' },
           ].map((article, i) => (
-            <div key={i} className="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between">
+            <div
+              key={i}
+              onClick={() => { setSelectedArticle(article); setCurrentPage('article') }}
+              className="bg-white rounded-xl p-4 shadow-sm flex items-center justify-between cursor-pointer active:scale-98 transition-transform"
+            >
               <div>
                 <div className="text-sm font-medium text-gray-800">{article.title}</div>
                 <div className="text-xs text-gray-400 mt-1">{article.tag} · {article.views} 阅读</div>
@@ -2480,96 +2706,246 @@ function App() {
   )
 
   // ========== 个人中心页面 ==========
-  const renderProfilePage = () => (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-8 px-5">
-        <div className="flex items-center gap-4">
-          <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl">
-            👤
-          </div>
-          <div>
-            <h1 className="text-white font-bold text-lg">未设置昵称</h1>
-            <p className="text-white/70 text-sm">点击完善个人资料</p>
-          </div>
-        </div>
-      </div>
+  const renderProfilePage = () => {
+    const planItems = [
+      { label: '遗嘱', done: wills.length > 0 },
+      { label: '紧急联系人', done: emergencyContacts.length > 0 },
+      { label: '医疗意愿', done: medicalSaved },
+      { label: '丧葬偏好', done: funeralSaved },
+      { label: '数字遗产', done: legacyItems.length > 0 },
+    ]
+    const doneCount = planItems.filter(p => p.done).length
+    const progress = Math.round((doneCount / planItems.length) * 100)
 
-      <div className="px-5 -mt-4">
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div 
-            onClick={() => setCurrentPage('checklist')}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <Check className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">生前清单</span>
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-10 px-5">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center text-3xl">
+              👤
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <div className="flex-1">
+              <h1 className="text-white font-bold text-lg">张建国</h1>
+              <p className="text-white/70 text-sm">北京 · 佛教</p>
+            </div>
+            <div className="text-right space-y-1">
+              <div>
+                <div className="text-white/60 text-[10px]">规划完成度</div>
+                <div className="text-white font-bold text-lg">{progress}%</div>
+              </div>
+              <button
+                onClick={() => setCurrentPage('points')}
+                className="flex items-center gap-1 bg-[#C9A962]/20 border border-[#C9A962]/40 rounded-full px-2 py-0.5"
+              >
+                <Award className="w-3 h-3 text-[#C9A962]" />
+                <span className="text-[#C9A962] text-xs font-bold">{treePoints}</span>
+                <span className="text-white/50 text-[10px]">积分</span>
+              </button>
+            </div>
           </div>
-          <div 
-            onClick={() => setCurrentPage('planning')}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">临终规划</span>
+        </div>
+
+        <div className="px-5 -mt-5">
+          {/* 规划完成度进度卡 */}
+          <div className="bg-white rounded-2xl shadow-sm p-4 mb-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-sm font-medium text-gray-700">临终规划进度</span>
+              <span className="text-xs text-[#2E4E7E] font-medium">{doneCount}/{planItems.length} 已完成</span>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden mb-3">
+              <div
+                className="h-full bg-gradient-to-r from-[#2E4E7E] to-[#C9A962] rounded-full transition-all"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <div className="flex gap-2 flex-wrap">
+              {planItems.map(p => (
+                <span
+                  key={p.label}
+                  className={`text-xs px-2 py-1 rounded-full ${p.done ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-400'}`}
+                >
+                  {p.done ? '✓ ' : ''}{p.label}
+                </span>
+              ))}
+            </div>
           </div>
-          <div 
-            onClick={() => setCurrentPage('service-custom')}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">身后事方案</span>
+
+          {/* 我的服务 */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
+            <div className="px-4 pt-3 pb-1">
+              <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">我的服务</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <div
+              onClick={() => setCurrentPage('orders')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Package className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">我的订单</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs px-2 py-0.5 bg-blue-50 text-blue-600 rounded-full">1 进行中</span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
+            </div>
+            <div
+              onClick={() => setCurrentPage('device')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Activity className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">智能监护设备</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-green-500 flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 bg-green-500 rounded-full" />已连接
+                </span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
+            </div>
+            <div
+              onClick={() => setCurrentPage('service-custom')}
+              className="flex items-center justify-between p-4 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Clock className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">身后事方案</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300" />
+            </div>
           </div>
-          <div 
-            onClick={() => { setPrevPage(currentPage); setCurrentPage('legacy') }}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <Image className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">数字遗产</span>
+
+          {/* 规划管理 */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
+            <div className="px-4 pt-3 pb-1">
+              <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">规划管理</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <div
+              onClick={() => setCurrentPage('checklist')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Check className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">生前清单</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400">{checklistItems.filter(i => i.isCompleted).length}/{checklistItems.length}</span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
+            </div>
+            <div
+              onClick={() => setCurrentPage('planning')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <FileText className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">临终规划</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300" />
+            </div>
+            <div
+              onClick={() => { setPrevPage(currentPage); setCurrentPage('legacy') }}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Image className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">数字遗产</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400">{legacyItems.length} 项</span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
+            </div>
+            <div
+              onClick={() => setCurrentPage('memorial')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Heart className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">纪念馆</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-gray-400">{memorials.length} 个</span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
+            </div>
+            <div
+              onClick={() => setCurrentPage('family-tree')}
+              className="flex items-center justify-between p-4 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <GitBranch className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">AI族谱</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300" />
+            </div>
           </div>
-          <div
-            onClick={() => setCurrentPage('memorial')}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <Heart className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">纪念馆</span>
+
+          {/* 设置 */}
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden mb-4">
+            <div className="px-4 pt-3 pb-1">
+              <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">设置</p>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
-          </div>
-          <div
-            onClick={() => setCurrentPage('family-tree')}
-            className="flex items-center justify-between p-4 border-b border-gray-100"
-          >
-            <div className="flex items-center gap-3">
-              <GitBranch className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">AI族谱</span>
+            <div
+              onClick={() => setCurrentPage('points')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Award className="w-5 h-5 text-[#C9A962]" />
+                <div>
+                  <span className="text-gray-800">生命积分中心</span>
+                  <p className="text-xs text-gray-400">互助赚积分，兑换殡葬服务优惠</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-[#C9A962]">{treePoints}</span>
+                <ChevronRight className="w-4 h-4 text-gray-300" />
+              </div>
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
-          </div>
-          <div
-            onClick={() => setCurrentPage('nearby')}
-            className="flex items-center justify-between p-4"
-          >
-            <div className="flex items-center gap-3">
-              <MapPin className="w-5 h-5 text-[#2E4E7E]" />
-              <span className="text-gray-800">周边服务</span>
+            <div
+              onClick={() => setCurrentPage('privacy')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <Shield className="w-5 h-5 text-[#2E4E7E]" />
+                <div>
+                  <span className="text-gray-800">隐私保护</span>
+                  <p className="text-xs text-gray-400">身后数据处理与账号注销</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300" />
             </div>
-            <ChevronRight className="w-4 h-4 text-gray-300" />
+            <div
+              onClick={() => setCurrentPage('nearby')}
+              className="flex items-center justify-between p-4 border-b border-gray-50 cursor-pointer active:bg-gray-50"
+            >
+              <div className="flex items-center gap-3">
+                <MapPin className="w-5 h-5 text-[#2E4E7E]" />
+                <span className="text-gray-800">周边服务</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300" />
+            </div>
+            {/* 哀伤保护模式 */}
+            <div className="flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <Heart className="w-5 h-5 text-pink-400" />
+                <div>
+                  <span className="text-gray-800">哀伤保护模式</span>
+                  <p className="text-xs text-gray-400">开启后界面更温和，减少刺激性内容</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setGriefMode(v => !v)}
+                className={`w-12 h-6 rounded-full transition-colors relative ${griefMode ? 'bg-pink-400' : 'bg-gray-200'}`}
+              >
+                <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${griefMode ? 'translate-x-7' : 'translate-x-1'}`} />
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  )
+    )
+  }
 
   // ========== 生前清单页面 ==========
   const renderChecklistPage = () => (
@@ -3150,6 +3526,126 @@ function App() {
             </button>
           </div>
 
+          {/* 促销活动跑马灯 */}
+          <div className="mt-4 overflow-hidden">
+            {/* 标题行 */}
+            <div className="px-5 flex items-center gap-2 mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+              <span className="text-xs font-medium text-gray-500">限时优惠活动</span>
+            </div>
+            {/* 跑马灯容器：overflow-hidden 裁剪，内部无缝滚动 */}
+            <div className="overflow-hidden">
+              <div className="animate-marquee flex gap-3 w-max px-5">
+                {/* 原始组 */}
+                <div
+                  onClick={() => setCurrentPage('service-custom')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#C9A962] to-amber-500 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">✨</span>
+                    <span className="text-white font-bold text-sm">升天宝·分期付款</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">最高 12 期免息，每月仅需 ¥800 起</p>
+                  <div className="mt-2 text-white/60 text-[10px]">3 / 6 / 12 期可选 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('insurance')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#9C2B2B] to-red-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🔥</span>
+                    <span className="text-white font-bold text-sm">火化险</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">不满意可申请重烧，¥299/年起</p>
+                  <div className="mt-2 text-white/60 text-[10px]">查看保障详情 →</div>
+                </div>
+                <div className="shrink-0 w-52 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl p-4 cursor-pointer">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🪦</span>
+                    <span className="text-white font-bold text-sm">第二碑半价</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">购墓碑后配偶/父母第二块享 5 折</p>
+                  <div className="mt-2 text-white/60 text-[10px]">截至 2026-06-30 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('points')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#2E4E7E] to-blue-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🏆</span>
+                    <span className="text-white font-bold text-sm">积分兑好礼</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">互助赚积分，可抵殡葬服务费用</p>
+                  <div className="mt-2 text-white/60 text-[10px]">当前 {treePoints} 积分 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('group-cremation')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">👥</span>
+                    <span className="text-white font-bold text-sm">拼单火化</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">3人8折·5人7折·10人6折，人越多越省</p>
+                  <div className="mt-2 text-white/60 text-[10px]">4 个团正在拼单 →</div>
+                </div>
+                {/* 无缝复制组（与原始组完全相同） */}
+                <div
+                  onClick={() => setCurrentPage('service-custom')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#C9A962] to-amber-500 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">✨</span>
+                    <span className="text-white font-bold text-sm">升天宝·分期付款</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">最高 12 期免息，每月仅需 ¥800 起</p>
+                  <div className="mt-2 text-white/60 text-[10px]">3 / 6 / 12 期可选 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('insurance')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#9C2B2B] to-red-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🔥</span>
+                    <span className="text-white font-bold text-sm">火化险</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">不满意可申请重烧，¥299/年起</p>
+                  <div className="mt-2 text-white/60 text-[10px]">查看保障详情 →</div>
+                </div>
+                <div className="shrink-0 w-52 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl p-4 cursor-pointer">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🪦</span>
+                    <span className="text-white font-bold text-sm">第二碑半价</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">购墓碑后配偶/父母第二块享 5 折</p>
+                  <div className="mt-2 text-white/60 text-[10px]">截至 2026-06-30 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('points')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-[#2E4E7E] to-blue-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">🏆</span>
+                    <span className="text-white font-bold text-sm">积分兑好礼</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">互助赚积分，可抵殡葬服务费用</p>
+                  <div className="mt-2 text-white/60 text-[10px]">当前 {treePoints} 积分 →</div>
+                </div>
+                <div
+                  onClick={() => setCurrentPage('group-cremation')}
+                  className="shrink-0 w-52 bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 cursor-pointer"
+                >
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <span className="text-base">👥</span>
+                    <span className="text-white font-bold text-sm">拼单火化</span>
+                  </div>
+                  <p className="text-white/80 text-xs leading-relaxed">3人8折·5人7折·10人6折，人越多越省</p>
+                  <div className="mt-2 text-white/60 text-[10px]">4 个团正在拼单 →</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* 应急专区 banner */}
           {shopCategory === '应急物资' && (
             <div className="mx-5 mt-4 bg-red-600 rounded-2xl p-4">
@@ -3503,8 +3999,14 @@ function App() {
             <ChevronRight className="w-5 h-5 rotate-180" />
           </button>
           <h1 className="text-white font-bold text-xl">灵魂匹配</h1>
+          <span className="ml-auto text-white/30 text-xs border border-white/20 px-2 py-0.5 rounded">模拟内容</span>
         </div>
         <p className="text-white/50 text-xs mt-1">匿名连接有相似人生经历的纪念空间 · 仅限18岁以上用户</p>
+        {griefMode && (
+          <div className="mt-2 bg-pink-500/10 border border-pink-400/20 rounded-xl px-3 py-2 text-pink-200 text-xs">
+            🌸 哀伤保护模式已开启 · 慢慢来，不必着急连接
+          </div>
+        )}
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-5 -mt-10">
@@ -4388,6 +4890,1765 @@ function App() {
     )
   }
 
+  // ========== 我的订单页面 ==========
+  const renderOrdersPage = () => {
+    const orders = [
+      { id: 'ORD20260401', service: '殡仪服务预约', status: '进行中', date: '2026-04-01', amount: '¥8,800', statusColor: 'text-blue-600 bg-blue-50', detail: '专属顾问已联系，等待确认服务时间' },
+      { id: 'ORD20260320', service: '墓地认购 — 八达岭陵园', status: '已完成', date: '2026-03-20', amount: '¥32,000', statusColor: 'text-green-600 bg-green-50', detail: '墓地已确认，证书已寄出' },
+      { id: 'ORD20260310', service: '白事商品 × 3件', status: '已完成', date: '2026-03-10', amount: '¥1,260', statusColor: 'text-green-600 bg-green-50', detail: '寿衣、白菊花束、佛珠已发货' },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('profile')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-medium">我的订单</h1>
+          </div>
+        </div>
+        <div className="p-5 space-y-3">
+          {orders.map(order => (
+            <div key={order.id} className="bg-white rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm font-medium text-gray-800">{order.service}</span>
+                <span className={`text-xs px-2 py-1 rounded-full font-medium ${order.statusColor}`}>{order.status}</span>
+              </div>
+              <p className="text-xs text-gray-400 mb-2">{order.detail}</p>
+              <div className="flex items-center justify-between pt-2 border-t border-gray-50">
+                <span className="text-xs text-gray-400">{order.date} · {order.id}</span>
+                <span className="text-sm font-bold text-[#2E4E7E]">{order.amount}</span>
+              </div>
+            </div>
+          ))}
+          {orders.length === 0 && (
+            <div className="text-center py-16 text-gray-400">
+              <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
+              <p>暂无订单</p>
+            </div>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 隐私保护页面 ==========
+  const renderPrivacyPage = () => (
+    <div className="bg-gray-50 min-h-screen pb-20">
+      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+        <div className="flex items-center gap-3">
+          <button onClick={() => setCurrentPage('profile')} className="text-white">
+            <ChevronRight className="w-5 h-5 rotate-180" />
+          </button>
+          <h1 className="text-white font-medium">隐私保护</h1>
+        </div>
+      </div>
+      <div className="p-5 space-y-4">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
+          <Shield className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+          <p className="text-xs text-amber-700">您的隐私保护设置将在系统确认您离世后自动执行，确保个人信息不被滥用。</p>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+          <div className="px-4 py-3 border-b border-gray-100">
+            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">身后数据处理</p>
+          </div>
+          <div className="flex items-center justify-between p-4 border-b border-gray-50">
+            <div>
+              <div className="text-sm font-medium text-gray-800">自动清除手机数据</div>
+              <div className="text-xs text-gray-400 mt-0.5">聊天记录、照片、隐私文件将被安全删除</div>
+            </div>
+            <button
+              onClick={() => setPrivacySettings(s => ({ ...s, autoErase: !s.autoErase }))}
+              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.autoErase ? 'bg-[#9C2B2B]' : 'bg-gray-200'}`}
+            >
+              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.autoErase ? 'translate-x-7' : 'translate-x-1'}`} />
+            </button>
+          </div>
+          <div className="flex items-center justify-between p-4 border-b border-gray-50">
+            <div>
+              <div className="text-sm font-medium text-gray-800">设备锁定保护</div>
+              <div className="text-xs text-gray-400 mt-0.5">离世后设备自动锁定，防止他人访问</div>
+            </div>
+            <button
+              onClick={() => setPrivacySettings(s => ({ ...s, lockDevice: !s.lockDevice }))}
+              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.lockDevice ? 'bg-[#2E4E7E]' : 'bg-gray-200'}`}
+            >
+              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.lockDevice ? 'translate-x-7' : 'translate-x-1'}`} />
+            </button>
+          </div>
+          <div className="flex items-center justify-between p-4">
+            <div>
+              <div className="text-sm font-medium text-gray-800">通知紧急联系人</div>
+              <div className="text-xs text-gray-400 mt-0.5">自动向联系人发送数字遗产移交通知</div>
+            </div>
+            <button
+              onClick={() => setPrivacySettings(s => ({ ...s, notifyContacts: !s.notifyContacts }))}
+              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.notifyContacts ? 'bg-[#2E4E7E]' : 'bg-gray-200'}`}
+            >
+              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.notifyContacts ? 'translate-x-7' : 'translate-x-1'}`} />
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm p-4">
+          <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">数字遗产执行人</p>
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-[#2E4E7E]/10 rounded-full flex items-center justify-center text-[#2E4E7E] font-bold text-sm">
+              {privacySettings.dataExecutorName.slice(0, 1)}
+            </div>
+            <div className="flex-1">
+              <div className="text-sm font-medium text-gray-800">{privacySettings.dataExecutorName}</div>
+              <div className="text-xs text-gray-400">负责执行数字资产移交与数据清理</div>
+            </div>
+            <button
+              onClick={() => setCurrentPage('contacts')}
+              className="text-xs text-[#2E4E7E] font-medium"
+            >
+              更换
+            </button>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-2xl shadow-sm p-4">
+          <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">账号注销计划</p>
+          <div className="space-y-2">
+            {['微信', '支付宝', '微博', '抖音'].map(app => (
+              <div key={app} className="flex items-center justify-between py-1">
+                <span className="text-sm text-gray-700">{app}</span>
+                <span className="text-xs px-2 py-1 bg-green-50 text-green-600 rounded-full">已设置注销</span>
+              </div>
+            ))}
+            <button className="mt-2 w-full py-2 border border-dashed border-gray-300 rounded-xl text-sm text-gray-400 flex items-center justify-center gap-1">
+              <Plus className="w-4 h-4" />
+              添加账号
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+
+  // ========== 地域风俗页面 ==========
+  const renderCustomsPage = () => {
+    const regions = [
+      { name: '北京', custom: '讲究"三七"烧纸、头七守灵，土葬向火化过渡，注重告别仪式排场。', color: 'bg-red-50 text-red-700 border-red-100' },
+      { name: '广东', custom: '潮汕地区保留传统纸扎祭品文化，客家人重视"捡金"迁葬习俗，粤语地区流行海葬。', color: 'bg-orange-50 text-orange-700 border-orange-100' },
+      { name: '四川', custom: '川西坝子盛行"坐夜"守灵，道教影响深，纸钱焚烧量大，出殡队伍讲究仪仗规模。', color: 'bg-blue-50 text-blue-700 border-blue-100' },
+      { name: '山东', custom: '儒家文化影响下重孝道，丧期穿麻衣戴孝，三年忌期有多项祭祀节点。', color: 'bg-green-50 text-green-700 border-green-100' },
+      { name: '西藏', custom: '天葬为藏传佛教传统，视为灵魂升天之路；水葬和火葬因身份地位而异。', color: 'bg-purple-50 text-purple-700 border-purple-100' },
+      { name: '新疆', custom: '穆斯林聚居区遵循伊斯兰土葬礼仪，亡者三日内下葬，禁止焚烧纸钱。', color: 'bg-teal-50 text-teal-700 border-teal-100' },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-2">
+            <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">地域风俗</h1>
+          </div>
+          <p className="text-white/70 text-sm">中国各地殡葬文化与民间习俗</p>
+        </div>
+        <div className="p-5 space-y-3">
+          {regions.map(r => (
+            <div key={r.name} className={`rounded-2xl p-4 border ${r.color}`}>
+              <div className="font-medium text-base mb-1">{r.name}</div>
+              <p className="text-sm leading-relaxed opacity-90">{r.custom}</p>
+            </div>
+          ))}
+          <div className="bg-white rounded-2xl p-4 shadow-sm">
+            <h3 className="font-medium text-gray-800 mb-2">通用禁忌</h3>
+            <ul className="text-sm text-gray-600 space-y-1 list-disc list-inside">
+              <li>忌在丧期举办喜事</li>
+              <li>白事期间忌穿红色</li>
+              <li>守灵期间不可熄灯</li>
+              <li>头七前避免过多迁动遗体</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 政策解读页面 ==========
+  const renderPolicyPage = () => {
+    const policies = [
+      { title: '殡葬管理条例（2012修订版）', summary: '明确火化区范围、骨灰处理方式及殡仪机构资质要求，禁止乱建坟墓。', tag: '国家法规', year: '2012' },
+      { title: '节地生态安葬奖补政策', summary: '各省市对海葬、树葬、草坪葬等生态葬式给予500-5000元不等补贴，鼓励节约土地资源。', tag: '惠民政策', year: '2016' },
+      { title: '民政部殡葬服务价格改革通知', summary: '推进殡仪馆基本服务政府定价，公墓价格备案制，打击价格垄断。', tag: '价格监管', year: '2020' },
+      { title: '数字遗产继承暂行办法（征求意见稿）', summary: '明确社交账号、数字资产、虚拟财产的继承权归属，平台须在60日内配合移交。', tag: '数字权益', year: '2024' },
+      { title: '器官捐献与移植条例', summary: '规范器官捐献登记、摘取、移植全流程，保障捐献者及家属权益。', tag: '器官捐献', year: '2023' },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-2">
+            <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">政策解读</h1>
+          </div>
+          <p className="text-white/70 text-sm">殡葬相关法规与惠民政策</p>
+        </div>
+        <div className="p-5 space-y-3">
+          {policies.map((p, i) => (
+            <div key={i} className="bg-white rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <span className="text-xs px-2 py-0.5 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-full">{p.tag}</span>
+                <span className="text-xs text-gray-400">{p.year}年</span>
+              </div>
+              <h3 className="text-sm font-medium text-gray-800 mb-1">{p.title}</h3>
+              <p className="text-xs text-gray-500 leading-relaxed">{p.summary}</p>
+            </div>
+          ))}
+          <div className="bg-[#C9A962]/10 rounded-2xl p-4 border border-[#C9A962]/30">
+            <p className="text-xs text-[#8B6914]">💡 以上为参考信息，具体执行请以当地民政部门公告为准。</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 生命教育页面 ==========
+  const renderLifeEduPage = () => {
+    const topics = [
+      { icon: '🌱', title: '什么是死亡？', desc: '从生物学、哲学、宗教三个维度理解生命的终结', tag: '基础认知' },
+      { icon: '💬', title: '如何与孩子谈论死亡', desc: '不同年龄段儿童的死亡认知特点及沟通技巧', tag: '家庭教育' },
+      { icon: '🧠', title: '哀伤的五个阶段', desc: '库伯勒-罗斯模型：否认、愤怒、协商、抑郁、接受', tag: '心理健康' },
+      { icon: '📝', title: '生前预嘱的意义', desc: '为什么应该在清醒时写下医疗意愿，如何保障自主决定权', tag: '临终规划' },
+      { icon: '♻️', title: '生态葬与可持续告别', desc: '海葬、树葬、草坪葬的环境影响与实践指南', tag: '环保理念' },
+      { icon: '🌏', title: '世界各地的告别仪式', desc: '从墨西哥亡灵节到日本盂兰盆节，感受多元的死亡文化', tag: '文化多样' },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-2">
+            <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">生命教育</h1>
+          </div>
+          <p className="text-white/70 text-sm">理解死亡，更好地活着</p>
+        </div>
+        <div className="p-5 space-y-3">
+          <div className="bg-white rounded-2xl p-4 shadow-sm text-center">
+            <div className="text-3xl mb-2">🕯️</div>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              "死亡不是生命的对立面，而是生命的一部分。"
+            </p>
+            <p className="text-xs text-gray-400 mt-1">— 村上春树《挪威的森林》</p>
+          </div>
+          {topics.map((t, i) => (
+            <div key={i} className="bg-white rounded-2xl p-4 shadow-sm flex items-start gap-3">
+              <div className="text-2xl">{t.icon}</div>
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-sm font-medium text-gray-800">{t.title}</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-[#C9A962]/15 text-[#8B6914] rounded">{t.tag}</span>
+                </div>
+                <p className="text-xs text-gray-500 leading-relaxed">{t.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 生命剧场页面 ==========
+  const renderTheaterPage = () => {
+    const memories = memorials.length > 0 ? memorials : [
+      { id: 'demo', name: '张建国', birthDate: '1950-03-12', deathDate: '2024-11-05', avatar: '👴', biography: '' }
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-pink-700 to-pink-600 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-2">
+            <button onClick={() => setCurrentPage('home')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">生命剧场</h1>
+          </div>
+          <p className="text-white/80 text-sm">AI 将照片与记忆编织成永恒的故事</p>
+        </div>
+        <div className="p-5 space-y-4">
+          <div className="bg-white rounded-2xl p-4 shadow-sm">
+            <h3 className="font-medium text-gray-800 mb-3">选择主角</h3>
+            <div className="flex gap-3 overflow-x-auto pb-1">
+              {memories.map(m => (
+                <div key={m.id} className="flex flex-col items-center gap-1 shrink-0">
+                  <div className="w-14 h-14 bg-pink-100 rounded-full flex items-center justify-center text-2xl border-2 border-pink-300">
+                    {m.avatar}
+                  </div>
+                  <span className="text-xs text-gray-600 whitespace-nowrap">{m.name}</span>
+                </div>
+              ))}
+              <div
+                onClick={() => setCurrentPage('memorial')}
+                className="flex flex-col items-center gap-1 shrink-0 cursor-pointer"
+              >
+                <div className="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center border-2 border-dashed border-gray-300">
+                  <Plus className="w-5 h-5 text-gray-400" />
+                </div>
+                <span className="text-xs text-gray-400">添加</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 shadow-sm">
+            <h3 className="font-medium text-gray-800 mb-3">选择风格</h3>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { style: '温情纪录片', desc: 'AI 自动剪辑家庭照片，配乐讲述', icon: '🎬', color: 'bg-amber-50 border-amber-200' },
+                { style: '弹幕互动回忆', desc: '亲友实时发送弹幕悼念留言', icon: '💬', color: 'bg-blue-50 border-blue-200' },
+                { style: 'AI 数字分身', desc: '生成数字分身用于告别仪式', icon: '🤖', color: 'bg-purple-50 border-purple-200' },
+                { style: '生命时间线', desc: '重要节点可视化人生地图', icon: '🗺️', color: 'bg-green-50 border-green-200' },
+              ].map((s, i) => (
+                <div key={i} className={`rounded-xl p-3 border ${s.color} cursor-pointer active:scale-95 transition-transform`}>
+                  <div className="text-xl mb-1">{s.icon}</div>
+                  <div className="text-sm font-medium text-gray-800">{s.style}</div>
+                  <div className="text-xs text-gray-500 mt-0.5">{s.desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl p-5 text-white">
+            <div className="text-lg font-bold mb-1">AI 生成预览</div>
+            <p className="text-sm text-white/80 mb-4">上传照片后，AI 将在 5 分钟内生成专属生命故事短片</p>
+            <div className="flex gap-3">
+              <button className="flex-1 py-2.5 bg-white/20 rounded-xl text-sm font-medium">
+                上传照片
+              </button>
+              <button
+                onClick={() => setCurrentPage('vigil')}
+                className="flex-1 py-2.5 bg-white rounded-xl text-sm font-medium text-pink-600"
+              >
+                查看范例
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 文章详情页面 ==========
+  const renderArticlePage = () => {
+    if (!selectedArticle) return null
+    return (
+      <div className="bg-white min-h-screen pb-20">
+        <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => { setSelectedArticle(null); setCurrentPage('encyclopedia') }} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <span className="text-white/80 text-sm">{selectedArticle.tag}</span>
+          </div>
+        </div>
+        <div className="p-5">
+          <h1 className="text-xl font-bold text-gray-900 mb-4 leading-snug">{selectedArticle.title}</h1>
+          <div className="text-sm text-gray-600 leading-7 whitespace-pre-line">{selectedArticle.content}</div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 积分中心页面 ==========
+  const renderPointsPage = () => {
+    const earnTasks = [
+      { id: 'daily-checkin', icon: '📅', title: '每日签到', desc: '每天打开 App 签到', pts: 5, type: '每日' },
+      { id: 'counsel-other', icon: '💬', title: '心理援助他人', desc: '在社区回复一位求助用户', pts: 30, type: '社区互助' },
+      { id: 'fill-will', icon: '📝', title: '完善遗嘱', desc: '填写并保存遗嘱内容', pts: 50, type: '规划' },
+      { id: 'fill-medical', icon: '🏥', title: '填写医疗意愿', desc: '完成医疗意愿表', pts: 50, type: '规划' },
+      { id: 'vigil-candle', icon: '🕯️', title: '参与网络公祭', desc: '为他人点燃一根蜡烛', pts: 15, type: '社区互助' },
+      { id: 'eco-plant', icon: '🌱', title: '生态葬浇水', desc: '在生态游戏中浇水', pts: 10, type: '每日' },
+      { id: 'invite-family', icon: '👨‍👩‍👧', title: '邀请家人加入', desc: '成功邀请一位家人注册', pts: 100, type: '推广' },
+      { id: 'share-article', icon: '📖', title: '分享生命百科', desc: '分享一篇文章给好友', pts: 20, type: '传播' },
+    ]
+    const redeemItems = [
+      { pts: 100, title: '白事商城 ¥10 优惠券', icon: '🎫', color: 'bg-orange-50 border-orange-200', textColor: 'text-orange-700' },
+      { pts: 300, title: '殡葬服务 9 折券', icon: '🎟️', color: 'bg-blue-50 border-blue-200', textColor: 'text-blue-700' },
+      { pts: 500, title: '墓地维护一个月', icon: '🪦', color: 'bg-green-50 border-green-200', textColor: 'text-green-700' },
+      { pts: 800, title: '升天宝免首期', icon: '✨', color: 'bg-purple-50 border-purple-200', textColor: 'text-purple-700' },
+      { pts: 1000, title: '季度鲜花祭奠服务', icon: '💐', color: 'bg-pink-50 border-pink-200', textColor: 'text-pink-700' },
+      { pts: 2000, title: '年度专属祭扫服务', icon: '🏆', color: 'bg-amber-50 border-amber-200', textColor: 'text-amber-700' },
+    ]
+    const categoryColors: Record<string, string> = {
+      '每日': 'bg-green-100 text-green-700',
+      '社区互助': 'bg-blue-100 text-blue-700',
+      '规划': 'bg-purple-100 text-purple-700',
+      '推广': 'bg-orange-100 text-orange-700',
+      '传播': 'bg-pink-100 text-pink-700',
+    }
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        {/* 顶部积分卡 */}
+        <div className="bg-gradient-to-br from-[#2E4E7E] to-[#1a3358] pt-12 pb-8 px-5">
+          <div className="flex items-center gap-3 mb-5">
+            <button onClick={() => setCurrentPage('profile')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">生命积分</h1>
+          </div>
+          <div className="bg-white/10 rounded-2xl p-5 border border-white/20">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-white/60 text-sm">当前积分</p>
+                <div className="text-4xl font-bold text-[#C9A962] mt-1">{treePoints}</div>
+                <p className="text-white/50 text-xs mt-1">积分越高，身后服务越优质</p>
+              </div>
+              <div className="text-right">
+                <div className="text-white/60 text-xs mb-2">本月已获</div>
+                <div className="text-xl font-bold text-white">+{completedTasks.length * 25}</div>
+                <button
+                  onClick={() => setCurrentPage('eco-game')}
+                  className="mt-2 text-xs px-3 py-1 bg-[#C9A962] text-white rounded-full"
+                >
+                  去种树 →
+                </button>
+              </div>
+            </div>
+            {/* 积分进度 */}
+            <div className="mt-4">
+              <div className="flex justify-between text-xs text-white/50 mb-1">
+                <span>距下一等级</span>
+                <span>{Math.max(0, 500 - treePoints)} 分</span>
+              </div>
+              <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#C9A962] rounded-full"
+                  style={{ width: `${Math.min(100, (treePoints / 500) * 100)}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {/* 兑换区 */}
+          <div>
+            <h2 className="text-sm font-semibold text-gray-700 mb-3">积分兑换</h2>
+            <div className="grid grid-cols-2 gap-3">
+              {redeemItems.map((item, i) => {
+                const canRedeem = treePoints >= item.pts
+                return (
+                  <div key={i} className={`rounded-2xl p-3 border ${item.color} relative overflow-hidden`}>
+                    {!canRedeem && <div className="absolute inset-0 bg-white/60" />}
+                    <div className="text-xl mb-1">{item.icon}</div>
+                    <div className={`text-xs font-medium ${item.textColor} leading-tight`}>{item.title}</div>
+                    <div className={`text-xs mt-1.5 font-bold ${canRedeem ? item.textColor : 'text-gray-400'}`}>{item.pts} 积分</div>
+                    {canRedeem && (
+                      <button
+                        onClick={() => setTreePoints(p => p - item.pts)}
+                        className={`mt-2 w-full py-1 text-xs font-medium rounded-lg bg-white/60 ${item.textColor}`}
+                      >
+                        立即兑换
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 赚取任务 */}
+          <div>
+            <h2 className="text-sm font-semibold text-gray-700 mb-3">获取积分</h2>
+            <div className="space-y-2">
+              {earnTasks.map(task => {
+                const done = completedTasks.includes(task.id)
+                return (
+                  <div key={task.id} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
+                    <div className="text-2xl">{task.icon}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-medium text-gray-800">{task.title}</span>
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${categoryColors[task.type] || 'bg-gray-100 text-gray-500'}`}>{task.type}</span>
+                      </div>
+                      <p className="text-xs text-gray-400 mt-0.5 truncate">{task.desc}</p>
+                    </div>
+                    <div className="text-right shrink-0">
+                      {done ? (
+                        <span className="text-xs text-green-500 flex items-center gap-1"><Check className="w-3 h-3" />已完成</span>
+                      ) : (
+                        <button
+                          onClick={() => {
+                            setCompletedTasks(prev => [...prev, task.id])
+                            setTreePoints(p => p + task.pts)
+                          }}
+                          className="text-xs px-3 py-1.5 bg-[#2E4E7E] text-white rounded-full"
+                        >
+                          +{task.pts}分
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 积分说明 */}
+          <div className="bg-[#2E4E7E]/5 rounded-2xl p-4 border border-[#2E4E7E]/10">
+            <h3 className="text-xs font-semibold text-[#2E4E7E] mb-2">积分制度说明</h3>
+            <ul className="text-xs text-gray-500 space-y-1">
+              <li>• 积分永久有效，不设清零规则</li>
+              <li>• 社区互助类任务积分是普通任务的 2 倍</li>
+              <li>• 帮助 10 位以上用户可解锁「守护者」称号，享受全年 9 折</li>
+              <li>• 积分可与「升天宝」分期优惠叠加使用</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 火化险页面 ==========
+  const renderInsurancePage = () => {
+    const plans = [
+      {
+        name: '火化基础险',
+        price: '¥299/年',
+        tag: '最受欢迎',
+        tagColor: 'bg-orange-500',
+        features: ['不满意可申请重烧一次', '服务质量保障金 ¥5,000', '24小时投诉通道', '指定火化师服务'],
+        color: 'border-orange-300 bg-orange-50',
+      },
+      {
+        name: '全程殡葬险',
+        price: '¥699/年',
+        tag: '推荐',
+        tagColor: 'bg-[#2E4E7E]',
+        features: ['火化险全部权益', '殡仪服务延误赔付', '墓地纠纷法律援助', '家属心理援助 3 次', '意外身故极速理赔'],
+        color: 'border-[#2E4E7E] bg-blue-50',
+      },
+      {
+        name: '数字遗产险',
+        price: '¥199/年',
+        tag: '',
+        tagColor: '',
+        features: ['数字账号被盗保障', '遗产继承法律费用赔付', '平台拒绝配合时介入协调', '区块链遗嘱公证费减免'],
+        color: 'border-gray-200 bg-white',
+      },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#9C2B2B] to-[#7A2020] pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-2">
+            <button onClick={() => setCurrentPage('shop')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">殡葬保障险</h1>
+          </div>
+          <p className="text-white/80 text-sm">不满意可申请重烧 · 全程质量护航</p>
+        </div>
+
+        <div className="p-5 space-y-4">
+          <div className="bg-white rounded-2xl p-4 shadow-sm flex items-start gap-3">
+            <div className="text-2xl">🔥</div>
+            <div>
+              <p className="text-sm font-medium text-gray-800">火化险核心保障</p>
+              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
+                若您或家属对火化服务流程、操作规范、骨灰质量不满意，可在 7 日内申请<strong>免费重烧一次</strong>，并由平台专员全程监督。
+              </p>
+            </div>
+          </div>
+
+          {plans.map((plan, i) => (
+            <div key={i} className={`rounded-2xl p-5 border-2 ${plan.color} relative`}>
+              {plan.tag && (
+                <span className={`absolute top-4 right-4 text-[10px] text-white px-2 py-0.5 rounded-full ${plan.tagColor}`}>{plan.tag}</span>
+              )}
+              <div className="flex items-end gap-2 mb-3">
+                <span className="text-lg font-bold text-gray-900">{plan.name}</span>
+                <span className="text-base font-bold text-[#9C2B2B] ml-auto">{plan.price}</span>
+              </div>
+              <ul className="space-y-1.5">
+                {plan.features.map((f, j) => (
+                  <li key={j} className="flex items-start gap-2 text-xs text-gray-600">
+                    <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+              <button className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${i === 1 ? 'bg-[#2E4E7E] text-white' : 'bg-gray-900/10 text-gray-700'}`}>
+                立即投保
+              </button>
+            </div>
+          ))}
+
+          <div className="bg-amber-50 rounded-2xl p-4 border border-amber-200 text-xs text-amber-700 space-y-1">
+            <p className="font-medium">理赔须知</p>
+            <p>• 投保后 30 天内生效，重烧申请需提交现场照片或证明材料</p>
+            <p>• 积分用户享受保费 9.5 折优惠（需 300 积分以上）</p>
+            <p>• 与「升天宝」分期用户可组合购买，首年免保费</p>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 拼单火化页面 ==========
+  const renderGroupCremationPage = () => {
+    const groups = [
+      { id: 'g1', title: '北京八宝山·3人拼单', current: 2, target: 3, discount: '8折', deadline: '剩 2 天', price: 3200, originalPrice: 4000, tags: ['火化+骨灰盒', '家属陪同'], hot: true },
+      { id: 'g2', title: '上海龙华·5人拼单', current: 3, target: 5, discount: '7折', deadline: '剩 4 天', price: 2800, originalPrice: 4000, tags: ['标准火化', '证书快办'], hot: false },
+      { id: 'g3', title: '广州·10人超级拼单', current: 6, target: 10, discount: '6折', deadline: '剩 7 天', price: 2400, originalPrice: 4000, tags: ['大批量优先排班', '家属休息室', '专车接送'], hot: false },
+      { id: 'g4', title: '成都·3人拼单（生态葬）', current: 1, target: 3, discount: '8折', deadline: '剩 3 天', price: 1600, originalPrice: 2000, tags: ['树葬', '环保证书', '积分 ×2'], hot: false },
+    ]
+    const tiers = [
+      { people: 3, discount: '8折', saving: '省约 ¥800' },
+      { people: 5, discount: '7折', saving: '省约 ¥1,200' },
+      { people: 10, discount: '6折', saving: '省约 ¥1,600' },
+    ]
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        {/* 头部 */}
+        <div className="bg-gradient-to-br from-violet-700 to-purple-800 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3 mb-3">
+            <button onClick={() => setCurrentPage('shop')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">拼单火化</h1>
+            <span className="ml-auto text-xs bg-white/20 text-white px-2 py-0.5 rounded-full">人越多越省钱</span>
+          </div>
+          <p className="text-white/70 text-sm">联合多位家庭集中预约，共享档期折扣</p>
+
+          {/* 折扣梯度展示 */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {tiers.map(t => (
+              <div key={t.people} className="bg-white/10 rounded-xl p-2.5 text-center border border-white/20">
+                <div className="text-white font-bold text-lg">{t.discount}</div>
+                <div className="text-white/60 text-[10px] mt-0.5">{t.people}人成团</div>
+                <div className="text-[#C9A962] text-[10px] mt-0.5">{t.saving}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-5 space-y-4">
+          {/* 说明 */}
+          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-xs text-violet-700 space-y-1">
+            <p className="font-medium">📋 参团说明</p>
+            <p>• 拼单成功后，所有成员在同一档期（同一天）完成火化</p>
+            <p>• 家属全程在不同等候室，隐私独立，互不干扰</p>
+            <p>• 若拼单未成功，全额退款，不扣任何手续费</p>
+            <p>• 积分会员额外享受优先排班权益</p>
+          </div>
+
+          {/* 拼团列表 */}
+          <div>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-gray-700">进行中的拼单</h2>
+              <button className="text-xs text-violet-600 font-medium">发起新拼单 +</button>
+            </div>
+            <div className="space-y-3">
+              {groups.map(g => {
+                const isJoined = joinedGroupId === g.id
+                const pct = Math.round((g.current / g.target) * 100)
+                return (
+                  <div key={g.id} className={`bg-white rounded-2xl p-4 shadow-sm border-2 transition-all ${isJoined ? 'border-violet-400' : 'border-transparent'}`}>
+                    {/* 标题行 */}
+                    <div className="flex items-start justify-between mb-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-medium text-gray-800">{g.title}</span>
+                        {g.hot && <span className="text-[10px] bg-red-500 text-white px-1.5 py-0.5 rounded-full">🔥 热拼</span>}
+                        {isJoined && <span className="text-[10px] bg-violet-100 text-violet-700 px-1.5 py-0.5 rounded-full">已参团</span>}
+                      </div>
+                      <span className="text-xs text-gray-400 shrink-0 ml-2">{g.deadline}</span>
+                    </div>
+
+                    {/* 标签 */}
+                    <div className="flex gap-1.5 flex-wrap mb-3">
+                      {g.tags.map(tag => (
+                        <span key={tag} className="text-[10px] bg-gray-100 text-gray-500 px-2 py-0.5 rounded-full">{tag}</span>
+                      ))}
+                    </div>
+
+                    {/* 进度条 */}
+                    <div className="mb-2">
+                      <div className="flex justify-between text-xs text-gray-400 mb-1">
+                        <span>已拼 {g.current} 人</span>
+                        <span>目标 {g.target} 人 · {g.discount}</span>
+                      </div>
+                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-violet-500 to-purple-500 rounded-full transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="text-[10px] text-gray-400 mt-1">还差 {g.target - g.current} 人成团</div>
+                    </div>
+
+                    {/* 价格 + 按钮 */}
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                      <div>
+                        <span className="text-lg font-bold text-violet-700">¥{g.price.toLocaleString()}</span>
+                        <span className="text-xs text-gray-400 line-through ml-1.5">¥{g.originalPrice.toLocaleString()}</span>
+                      </div>
+                      {isJoined ? (
+                        <button
+                          onClick={() => { setJoinedGroupId(null); setGroupJoinDone(false) }}
+                          className="text-xs px-4 py-2 bg-gray-100 text-gray-500 rounded-xl"
+                        >
+                          退出拼单
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => { setJoinedGroupId(g.id); setGroupJoinDone(false) }}
+                          className="text-xs px-4 py-2 bg-violet-600 text-white rounded-xl font-medium"
+                        >
+                          参与拼单
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 已成团 */}
+          <div>
+            <h2 className="text-sm font-semibold text-gray-700 mb-3">近期已成团</h2>
+            <div className="space-y-2">
+              {[
+                { title: '北京·5人团', date: '2026-04-01', saving: '省 ¥1,200', members: 5 },
+                { title: '深圳·3人团', date: '2026-03-28', saving: '省 ¥800', members: 3 },
+              ].map((r, i) => (
+                <div key={i} className="bg-white rounded-xl px-4 py-3 shadow-sm flex items-center justify-between">
+                  <div>
+                    <span className="text-sm text-gray-700">{r.title}</span>
+                    <div className="text-xs text-gray-400 mt-0.5">{r.date} · {r.members}人成功拼单</div>
+                  </div>
+                  <span className="text-xs font-medium text-green-600 bg-green-50 px-2 py-1 rounded-full">{r.saving}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* 参团成功弹窗 */}
+        {joinedGroupId && !groupJoinDone && (
+          <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-5">
+            <div className="bg-white rounded-3xl p-6 w-full max-w-sm text-center">
+              <div className="text-4xl mb-3">🎉</div>
+              <h3 className="text-lg font-bold text-gray-800 mb-1">参团成功！</h3>
+              <p className="text-gray-500 text-sm mb-4">拼单成功后系统将通知您确认档期，全额预付后锁定折扣价</p>
+              <button
+                onClick={() => setGroupJoinDone(true)}
+                className="w-full py-3 bg-violet-600 text-white rounded-2xl font-medium"
+              >
+                好的，等待成团通知
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  // ========== 周边服务地图页面 ==========
+  const renderNearbyMapPage = () => {
+    const locations = [
+      { id: '1', name: '北京市第一殡仪馆', type: '殡仪馆', address: '朝阳区东坝北里1号', phone: '010-88888881', hours: '24小时', distance: '2.3km', rating: 4.5, lat: 38, lng: 62 },
+      { id: '2', name: '长安殡葬服务中心', type: '殡仪馆', address: '海淀区清河中街68号', phone: '010-88888882', hours: '24小时', distance: '5.6km', rating: 4.4, lat: 28, lng: 30 },
+      { id: '3', name: '八达岭陵园', type: '公墓', address: '延庆区八达岭镇延岭路', phone: '010-77777771', hours: '08:00-17:30', distance: '45km', rating: 4.8, lat: 15, lng: 20 },
+      { id: '4', name: '天寿陵园', type: '公墓', address: '昌平区南口镇天寿路', phone: '010-77777772', hours: '07:30-18:00', distance: '38km', rating: 4.6, lat: 20, lng: 45 },
+      { id: '5', name: '裕龙殡葬用品店', type: '殡葬用品', address: '丰台区马家堡东路9号', phone: '010-66666661', hours: '09:00-20:00', distance: '1.1km', rating: 4.3, lat: 72, lng: 50 },
+      { id: '6', name: '思念鲜花店', type: '花店', address: '西城区长椿街42号', phone: '010-55555551', hours: '08:00-21:00', distance: '0.8km', rating: 4.7, lat: 60, lng: 40 },
+      { id: '7', name: '北京八宝山殡仪馆', type: '殡仪馆', address: '石景山区鲁谷路甲1号', phone: '010-88888883', hours: '24小时', distance: '8.2km', rating: 4.9, lat: 50, lng: 22 },
+      { id: '8', name: '永安公墓', type: '公墓', address: '通州区潞城镇永顺路', phone: '010-77777773', hours: '08:00-18:00', distance: '22km', rating: 4.5, lat: 42, lng: 78 },
+    ]
+    const categories = ['全部', '殡仪馆', '公墓', '殡葬用品', '花店']
+    const typeColors: Record<string, string> = {
+      '殡仪馆': 'bg-blue-100 text-blue-700',
+      '公墓': 'bg-green-100 text-green-700',
+      '殡葬用品': 'bg-purple-100 text-purple-700',
+      '花店': 'bg-pink-100 text-pink-700',
+    }
+    const typePinColors: Record<string, string> = {
+      '殡仪馆': 'bg-blue-500',
+      '公墓': 'bg-green-600',
+      '殡葬用品': 'bg-purple-500',
+      '花店': 'bg-pink-500',
+    }
+    const filtered = nearbyMapCategory === '全部' ? locations : locations.filter(l => l.type === nearbyMapCategory)
+    const selected = locations.find(l => l.id === nearbyMapSelected)
+
+    // 评价详情弹窗
+    if (nearbyMapSelected && selected) {
+      const reviews = nearbyReviews[nearbyMapSelected] || []
+      return (
+        <div className="bg-gray-50 min-h-screen pb-20">
+          <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setNearbyMapSelected(null)} className="text-white">
+                <ChevronRight className="w-5 h-5 rotate-180" />
+              </button>
+              <h1 className="text-white font-medium text-lg">{selected.name}</h1>
+            </div>
+          </div>
+          <div className="p-5 space-y-4">
+            {/* 基本信息 */}
+            <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+              <div className="flex items-center justify-between">
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[selected.type]}`}>{selected.type}</span>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className={`w-4 h-4 ${i < Math.floor(selected.rating) ? 'text-amber-400 fill-amber-400' : 'text-gray-200'}`} />
+                  ))}
+                  <span className="text-sm font-bold text-gray-700 ml-1">{selected.rating}</span>
+                </div>
+              </div>
+              <div className="flex items-start gap-2 text-sm text-gray-600">
+                <MapPin className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                <span>{selected.address}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-600">
+                <Clock className="w-4 h-4 text-gray-400 shrink-0" />
+                <span>{selected.hours}</span>
+                <span className="text-gray-300">·</span>
+                <span className="text-[#2E4E7E]">{selected.distance}</span>
+              </div>
+              <a href={`tel:${selected.phone}`} className="flex items-center gap-2 text-sm text-white bg-[#2E4E7E] rounded-xl px-4 py-2.5 w-full justify-center">
+                <Phone className="w-4 h-4" />
+                {selected.phone}
+              </a>
+            </div>
+
+            {/* 用户评价 */}
+            <div className="bg-white rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-medium text-gray-800">用户评价</h3>
+                <span className="text-xs text-gray-400">{reviews.length} 条</span>
+              </div>
+              <div className="space-y-3">
+                {reviews.map((r, i) => (
+                  <div key={i} className="pb-3 border-b border-gray-50 last:border-0 last:pb-0">
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="text-sm font-medium text-gray-700">{r.user}</span>
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: 5 }).map((_, j) => (
+                          <Star key={j} className={`w-3 h-3 ${j < r.rating ? 'text-amber-400 fill-amber-400' : 'text-gray-200'}`} />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 leading-relaxed">{r.text}</p>
+                    <p className="text-[10px] text-gray-300 mt-1">{r.date}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* 写评价 */}
+              <div className="mt-4 pt-3 border-t border-gray-100">
+                <p className="text-xs text-gray-400 mb-2">写下你的评价</p>
+                <textarea
+                  value={nearbyReviewInput}
+                  onChange={e => setNearbyReviewInput(e.target.value)}
+                  placeholder="分享你的使用体验..."
+                  className="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none resize-none focus:border-[#2E4E7E]"
+                  rows={3}
+                />
+                <button
+                  onClick={() => {
+                    if (!nearbyReviewInput.trim()) return
+                    setNearbyReviews(prev => ({
+                      ...prev,
+                      [nearbyMapSelected]: [
+                        { user: '我', rating: 5, text: nearbyReviewInput, date: new Date().toISOString().slice(0, 10) },
+                        ...(prev[nearbyMapSelected] || [])
+                      ]
+                    }))
+                    setNearbyReviewInput('')
+                  }}
+                  className="mt-2 w-full py-2.5 bg-[#2E4E7E] text-white text-sm rounded-xl font-medium"
+                >
+                  发布评价
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        {/* 顶部 */}
+        <div className="bg-[#2E4E7E] pt-12 pb-3 px-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-3">
+              <button onClick={() => setCurrentPage('home')} className="text-white">
+                <ChevronRight className="w-5 h-5 rotate-180" />
+              </button>
+              <h1 className="text-white font-bold text-xl">周边服务</h1>
+            </div>
+            {/* 地图/列表切换 */}
+            <div className="flex bg-white/15 rounded-lg p-0.5">
+              <button
+                onClick={() => setNearbyMapView('map')}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'map' ? 'bg-white text-[#2E4E7E]' : 'text-white/70'}`}
+              >
+                地图
+              </button>
+              <button
+                onClick={() => setNearbyMapView('list')}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'list' ? 'bg-white text-[#2E4E7E]' : 'text-white/70'}`}
+              >
+                列表
+              </button>
+            </div>
+          </div>
+          {/* 分类过滤 */}
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {categories.map(c => (
+              <button
+                key={c}
+                onClick={() => setNearbyMapCategory(c)}
+                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${nearbyMapCategory === c ? 'bg-white text-[#2E4E7E] font-medium' : 'bg-white/20 text-white'}`}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 地图视图 */}
+        {nearbyMapView === 'map' && (
+          <div className="relative mx-4 mt-4 bg-[#E8F0E8] rounded-2xl overflow-hidden border border-gray-200" style={{ height: 260 }}>
+            {/* 网格背景模拟路网 */}
+            <svg className="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2E4E7E" strokeWidth="0.5"/>
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" fill="url(#grid)" />
+              {/* 模拟道路 */}
+              <line x1="0" y1="100" x2="100%" y2="100" stroke="#fff" strokeWidth="5" opacity="0.6"/>
+              <line x1="0" y1="180" x2="100%" y2="180" stroke="#fff" strokeWidth="3" opacity="0.5"/>
+              <line x1="120" y1="0" x2="120" y2="100%" stroke="#fff" strokeWidth="5" opacity="0.6"/>
+              <line x1="260" y1="0" x2="260" y2="100%" stroke="#fff" strokeWidth="3" opacity="0.5"/>
+            </svg>
+            {/* 当前位置 */}
+            <div className="absolute" style={{ left: '50%', top: '50%', transform: 'translate(-50%,-50%)' }}>
+              <div className="w-5 h-5 bg-blue-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
+                <div className="w-2 h-2 bg-white rounded-full" />
+              </div>
+              <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] text-blue-600 whitespace-nowrap font-medium">我的位置</div>
+            </div>
+            {/* 位置标注 */}
+            {filtered.map(loc => (
+              <button
+                key={loc.id}
+                onClick={() => setNearbyMapSelected(loc.id)}
+                style={{ position: 'absolute', left: `${loc.lng}%`, top: `${loc.lat}%`, transform: 'translate(-50%,-100%)' }}
+                className="flex flex-col items-center group"
+              >
+                <div className={`w-7 h-7 ${typePinColors[loc.type]} rounded-full flex items-center justify-center shadow-md border-2 border-white group-active:scale-110 transition-transform`}>
+                  <MapPin className="w-3.5 h-3.5 text-white" />
+                </div>
+                <div className="mt-0.5 bg-white rounded px-1 py-0.5 text-[9px] text-gray-700 shadow whitespace-nowrap font-medium">
+                  {loc.name.length > 8 ? loc.name.slice(0, 8) + '…' : loc.name}
+                </div>
+              </button>
+            ))}
+            {/* 图例 */}
+            <div className="absolute bottom-2 left-2 bg-white/90 rounded-xl px-2 py-1.5 flex flex-col gap-1">
+              {Object.entries(typePinColors).map(([type, color]) => (
+                <div key={type} className="flex items-center gap-1.5">
+                  <div className={`w-2.5 h-2.5 ${color} rounded-full`} />
+                  <span className="text-[9px] text-gray-600">{type}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* 位置卡片列表 */}
+        <div className={`px-4 space-y-3 ${nearbyMapView === 'map' ? 'mt-3' : 'mt-4'}`}>
+          {filtered.map(loc => {
+            const reviews = nearbyReviews[loc.id] || []
+            return (
+              <div
+                key={loc.id}
+                onClick={() => setNearbyMapSelected(loc.id)}
+                className="bg-white rounded-2xl p-4 shadow-sm cursor-pointer active:bg-gray-50 transition-colors"
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span className="text-sm font-medium text-gray-800">{loc.name}</span>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[loc.type]}`}>{loc.type}</span>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-gray-400 mb-1">
+                      <MapPin className="w-3 h-3" />
+                      <span className="truncate">{loc.address}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-xs text-gray-400">
+                      <span>{loc.hours}</span>
+                      <span className="text-[#2E4E7E] font-medium">{loc.distance}</span>
+                    </div>
+                  </div>
+                  <div className="text-right ml-3 shrink-0">
+                    <div className="flex items-center gap-1 justify-end mb-1">
+                      <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+                      <span className="text-sm font-bold text-gray-700">{loc.rating}</span>
+                    </div>
+                    <span className="text-[10px] text-gray-400">{reviews.length} 条评价</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
+                  <span className="text-xs text-gray-400 flex items-center gap-1">
+                    <Phone className="w-3 h-3" />{loc.phone}
+                  </span>
+                  <span className="text-xs text-[#2E4E7E] font-medium">查看评价 →</span>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 文化地图页面 ==========
+  const renderCultureMapPage = () => {
+    const regionsData = [
+      {
+        id: 'northeast', name: '东北', emoji: '🧊', color: 'bg-blue-500', textColor: 'text-blue-700', bg: 'bg-blue-50',
+        desc: '满族萨满·朝鲜族礼仪',
+        mapPos: { left: '68%', top: '6%' },
+        provinces: [
+          { name: '黑龙江', custom: '赫哲族有"鱼皮葬"传统，以鱼皮包裹遗体入土；满族萨满举行"跳神"送魂仪式，鼓声彻夜不停。' },
+          { name: '吉林', custom: '朝鲜族保留传统五跪三叩首礼，亡者着传统白色寿衣，男女分开守灵。' },
+          { name: '辽宁', custom: '沈阳汉族盛行唢呐开路出殡，锦州地区"摔老盆"习俗至今保留。' },
+        ],
+      },
+      {
+        id: 'north', name: '华北', emoji: '🏯', color: 'bg-teal-600', textColor: 'text-teal-700', bg: 'bg-teal-50',
+        desc: '儒家礼制核心·京津冀',
+        mapPos: { left: '55%', top: '20%' },
+        provinces: [
+          { name: '北京', custom: '八宝山是全国最具代表性的火葬场，火化后骨灰葬入公墓是主流；老北京讲究"出大殡"，仪仗队伍绵延数十米。' },
+          { name: '天津', custom: '卫派文化影响下，丧事热闹不亚于喜事，出殡时锣鼓喧天；天后宫周边有专职"白事帮"承接服务。' },
+          { name: '河北', custom: '冀南地区保留土葬习俗，讲究"停尸三日"；白洋淀渔民有"水路出殡"传统。' },
+          { name: '山西', custom: '晋南运城等地讲究"大焰口"超度法事，请和尚道士连做三天三夜；晋中商帮文化影响下，丧葬排场极大。' },
+          { name: '内蒙古', custom: '蒙古族传统为"野葬"——将遗体置于荒野任由飞禽走兽分食，视为魂归天地；王公贵族则行土葬秘墓，不立碑不封土。', locked: true, lockId: 'inner-mongolia-wild', requiredPts: 100 },
+        ],
+      },
+      {
+        id: 'northwest', name: '西北', emoji: '🏜️', color: 'bg-amber-600', textColor: 'text-amber-700', bg: 'bg-amber-50',
+        desc: '丝路文化·伊斯兰葬俗',
+        mapPos: { left: '10%', top: '12%' },
+        provinces: [
+          { name: '新疆', custom: '维吾尔族严格遵循伊斯兰教义，三日内必须下葬，禁止焚烧纸钱；哈萨克族传统为草原土葬，墓上建穹顶石屋。' },
+          { name: '甘肃', custom: '临夏回族自治州是中国穆斯林人口最密集地区，葬礼全程阿訇诵经，亲友齐聚送别；敦煌地区有古老的岩洞壁画记录汉代葬俗。' },
+          { name: '青海', custom: '藏族聚居区以天葬为主，塔葬仅限高僧活佛；土族有"扭达"头饰作为陪葬的传统。' },
+          { name: '宁夏', custom: '回族自治区，穆斯林葬仪为主流：净身（水洗）→缠白布（克凡）→土葬（头朝麦加方向）；禁止任何纸钱祭祀。' },
+          { name: '陕西', custom: '关中"打碗碗"习俗：出殡时长子在路口摔碎瓦碗，象征断绝与阴间联系；秦腔"哭丧调"悲壮凄美，由专业哭丧女演唱。' },
+        ],
+      },
+      {
+        id: 'east', name: '华东', emoji: '🌊', color: 'bg-sky-500', textColor: 'text-sky-700', bg: 'bg-sky-50',
+        desc: '吴越文化·江南水乡',
+        mapPos: { left: '72%', top: '42%' },
+        provinces: [
+          { name: '上海', custom: '城市化程度最高，火葬+骨灰盒+公墓是绝对主流；福寿园等高端生命纪念公园引领现代殡葬美学。' },
+          { name: '江苏', custom: '苏北徐州仍有土葬习俗；苏南吴文化区"做七"仪式每七天一次，共做七轮；昆曲文化影响下有专业"丧曲"演唱团体。' },
+          { name: '浙江', custom: '温州"做功德"道教超度仪式隆重，持续三至七天；宁波有将骨灰撒入东海的海葬传统；金华义乌商人重视"风水地"，不惜重金选穴。' },
+          { name: '安徽', custom: '徽州古村落祠堂祭祀是核心，每逢清明族人聚集；皖北地区"推锅儿"习俗：出殡前用陶锅盛饭，摔碎以断阴阳界。' },
+          { name: '山东', custom: '儒家文化影响最深，三年守孝在农村仍有保留；孔孟之乡曲阜的丧葬礼仪被列为非遗，完整呈现《礼记》所载仪制。' },
+          { name: '福建', custom: '闽南"做功德"法事三至七天；客家人"捡金"（开棺洗骨再葬）是对祖先最高礼遇；妈祖信仰区渔民有"海葬"传统。' },
+        ],
+      },
+      {
+        id: 'central', name: '华中', emoji: '🏞️', color: 'bg-green-600', textColor: 'text-green-700', bg: 'bg-green-50',
+        desc: '含湘西神秘赶尸文化',
+        mapPos: { left: '52%', top: '50%' },
+        provinces: [
+          { name: '河南', custom: '中原是汉族丧葬礼仪发源地；豫东"吹鼓手"班子是核心，唢呐曲目从悲泣到欢快依时序演奏；郑州周边"纸马集"专营祭祀纸扎品。' },
+          { name: '湖北', custom: '武汉有"丧鼓"打丧歌习俗，通宵达旦；土家族"撒尔嗬"是围棺起舞的丧葬歌舞，以欢庆形式送别长者。' },
+          {
+            name: '湖南', custom: '湖南丧葬融合汉、苗、土家多民族风俗，哭嫁与哭丧并重；长沙等地殡葬业发达，是中国殡仪车辆产业中心。',
+            special: { id: 'xiangxi-corpse', name: '湘西赶尸秘术', requiredPts: 200,
+              content: '赶尸（又称"行尸走路"）是湘西苗族巫文化的传奇习俗。\n\n据民间记载，赶尸人（又称"赶尸匠"或"移魂师"）可在夜间驱使死者遗体行走数百里，将客死他乡的游子送回故土安葬。\n\n【核心仪式】\n赶尸启程前，赶尸匠需在死者额头贴符咒，燃点特制香烛，口念苗族咒语。行路时死者戴宽檐斗笠遮面，双手伸前，赶尸匠在前方持铃铛引路，只走夜路、山路，遇人必绕道。\n\n【现代研究】\n多数学者认为赶尸是一种"借尸还乡"的商业服务：由挑夫秘密运输遗体，对外以"赶尸"说法保持神秘以避免盘查。湘西地形崎岖，此法比棺材运输更为灵活。\n\n【现状】\n真正意义上的赶尸仪式已消失，但湘西凤凰古城仍有民俗表演保留这一文化记忆。' }
+          },
+        ],
+      },
+      {
+        id: 'southwest', name: '西南', emoji: '🏔️', color: 'bg-purple-600', textColor: 'text-purple-700', bg: 'bg-purple-50',
+        desc: '多民族神秘葬俗集中地',
+        mapPos: { left: '22%', top: '55%' },
+        provinces: [
+          { name: '四川', custom: '道教重镇，"坐夜"守灵通宵；川西坝子出殡时唢呐锣鼓震天，亲友自发跟随送行；都江堰青城山有道教葬仪传统。' },
+          { name: '重庆', custom: '土家族"撒尔嗬"丧舞是国家级非遗，亲友围棺跳舞歌唱，以欢乐送别有德望的老人；渝东南苗族有"放蛊"等巫文化禁忌。' },
+          { name: '贵州', custom: '苗族"牯藏节"每13年一次的大型祭祖仪式，宰杀水牛数十头；侗族有"停柩候葬"习俗，等待吉日才下葬，最长可停放数年。' },
+          { name: '云南', custom: '纳西族东巴经文超度仪式由东巴（祭司）主持；傣族有佛教火葬与水葬并存；彝族"毕摩"祭司持特制经书念诵，引领亡灵归祖。' },
+          {
+            name: '西藏', custom: '藏传佛教认为人死后灵魂转世，遗体只是空壳；天葬、水葬、火葬、土葬、塔葬五种葬式依身份地位而定。',
+            special: { id: 'tibet-sky-burial', name: '西藏天葬全程纪录', requiredPts: 300,
+              content: '天葬（藏语：བྱ་གཏོར་，意为"喂鸟"）是藏传佛教最神圣的葬式，被视为肉身最后一次布施。\n\n【仪式流程】\n凌晨，家属将遗体以特定姿势捆绑，由天葬师（本觉）引领至天葬台。僧侣诵经超度，燃烧桑烟引来秃鹫（藏人称"达雅"，意为天使）。天葬师将遗体依序分解，确保遗体被完全带走——秃鹫带走越干净，象征亡者业障越轻，转世越顺。\n\n【禁忌】\n· 严禁外人拍照或围观\n· 非佛教徒及家属不得进入天葬台\n· 遗体必须在吉日（由喇嘛择定）后方可处理\n\n【现状与保护】\n天葬台通常位于高山僻静处，西藏自治区政府已立法保护这一传统，禁止商业化和旅游参观。目前仍有约60%的藏族人选择天葬。' }
+          },
+        ],
+      },
+      {
+        id: 'south', name: '华南', emoji: '🌺', color: 'bg-rose-500', textColor: 'text-rose-700', bg: 'bg-rose-50',
+        desc: '粤港澳殡葬文化圈',
+        mapPos: { left: '58%', top: '72%' },
+        provinces: [
+          { name: '广东', custom: '潮汕纸扎文化全国之最，纸扎品从豪宅汽车到iPhone应有尽有；客家"捡金"（数年后开棺洗骨装坛迁葬）是对祖先二次礼遇；粤港澳华人圈盛行豪华殡仪服务。' },
+          { name: '广西', custom: '壮族"二次葬"传统：初葬数年后开棺，将骨骸洗净装入陶坛（金坛）改葬；桂北瑶族有"砍牛祭祖"大型仪式，宰杀十数头水牛。' },
+          { name: '海南', custom: '黎族"船形屋"文化影响葬仪，有"屋内葬"传统；三亚地区受佛教影响深，火化率较高；疍家渔民有将骨灰撒入南海的习俗。' },
+        ],
+      },
+    ]
+
+    const selectedRegionData = regionsData.find(r => r.id === cultureMapRegion)
+    const selectedProvinceData = selectedRegionData?.provinces.find(p => p.name === cultureMapProvince)
+
+    // ── 省份详情层 ──────────────────────────────────────────
+    if (cultureMapProvince && selectedProvinceData) {
+      const hasSpecial = 'special' in selectedProvinceData && selectedProvinceData.special
+      const isUnlocked = hasSpecial && cultureUnlocked.includes((selectedProvinceData as typeof selectedProvinceData & { special?: { id: string } }).special!.id)
+      const sp = hasSpecial ? (selectedProvinceData as typeof selectedProvinceData & { special: { id: string; name: string; requiredPts: number; content: string } }).special : null
+
+      return (
+        <div className="bg-gray-50 min-h-screen pb-20">
+          <div className={`${selectedRegionData!.color} pt-12 pb-5 px-5`}>
+            <div className="flex items-center gap-3 mb-1">
+              <button onClick={() => setCultureMapProvince(null)} className="text-white">
+                <ChevronRight className="w-5 h-5 rotate-180" />
+              </button>
+              <span className="text-white/70 text-sm">{selectedRegionData!.name}</span>
+              <span className="text-white/40 text-sm">/</span>
+              <h1 className="text-white font-bold text-lg">{cultureMapProvince}</h1>
+            </div>
+          </div>
+          <div className="p-5 space-y-4">
+            <div className="bg-white rounded-2xl p-5 shadow-sm">
+              <h3 className="font-medium text-gray-800 mb-3 flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#2E4E7E]" />
+                主要习俗
+              </h3>
+              <p className="text-sm text-gray-600 leading-7">{selectedProvinceData.custom}</p>
+            </div>
+
+            {sp && (
+              <div className={`rounded-2xl overflow-hidden border-2 ${isUnlocked ? 'border-amber-300' : 'border-dashed border-gray-300'}`}>
+                {isUnlocked ? (
+                  <div className="p-5">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-lg">🔓</span>
+                      <h3 className="font-bold text-amber-700">{sp.name}</h3>
+                    </div>
+                    <p className="text-sm text-gray-600 leading-7 whitespace-pre-line">{sp.content}</p>
+                  </div>
+                ) : (
+                  <div className="bg-gray-900/5 p-5 text-center">
+                    <div className="text-3xl mb-2">🔒</div>
+                    <h3 className="font-bold text-gray-700 mb-1">{sp.name}</h3>
+                    <p className="text-xs text-gray-400 mb-4">此内容涉及敏感民俗文化，需消耗积分解锁</p>
+                    <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium mb-3 ${treePoints >= sp.requiredPts ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-400'}`}>
+                      <Award className="w-4 h-4" />
+                      需要 {sp.requiredPts} 积分（当前 {treePoints} 分）
+                    </div>
+                    <button
+                      disabled={treePoints < sp.requiredPts}
+                      onClick={() => {
+                        setTreePoints(p => p - sp.requiredPts)
+                        setCultureUnlocked(prev => [...prev, sp.id])
+                      }}
+                      className={`w-full py-3 rounded-xl font-medium text-sm ${treePoints >= sp.requiredPts ? 'bg-amber-500 text-white active:scale-95 transition-transform' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                    >
+                      {treePoints >= sp.requiredPts ? '消耗积分·立即解锁' : '积分不足，去赚取'}
+                    </button>
+                    {treePoints < sp.requiredPts && (
+                      <button onClick={() => setCurrentPage('points')} className="mt-2 text-xs text-[#2E4E7E] underline">
+                        前往积分中心
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {'locked' in selectedProvinceData && selectedProvinceData.locked && (
+              <div className="bg-gray-100 rounded-2xl p-5 text-center">
+                <div className="text-3xl mb-2">🔒</div>
+                <p className="text-sm text-gray-500">此地区内容需要 {(selectedProvinceData as typeof selectedProvinceData & { requiredPts: number }).requiredPts} 积分解锁</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )
+    }
+
+    // ── 大区层 ──────────────────────────────────────────────
+    if (cultureMapRegion && selectedRegionData) {
+      return (
+        <div className="bg-gray-50 min-h-screen pb-20">
+          <div className={`${selectedRegionData.color} pt-12 pb-5 px-5`}>
+            <div className="flex items-center gap-3 mb-1">
+              <button onClick={() => setCultureMapRegion(null)} className="text-white">
+                <ChevronRight className="w-5 h-5 rotate-180" />
+              </button>
+              <span className="text-2xl">{selectedRegionData.emoji}</span>
+              <h1 className="text-white font-bold text-xl">{selectedRegionData.name}</h1>
+            </div>
+            <p className="text-white/70 text-sm">{selectedRegionData.desc}</p>
+          </div>
+          <div className="p-5 space-y-3">
+            {selectedRegionData.provinces.map(prov => {
+              const hasSpecial = 'special' in prov
+              const isLocked = 'locked' in prov && prov.locked
+              return (
+                <div
+                  key={prov.name}
+                  onClick={() => !isLocked && setCultureMapProvince(prov.name)}
+                  className={`bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3 ${!isLocked ? 'cursor-pointer active:bg-gray-50' : 'opacity-60'}`}
+                >
+                  <div className={`w-10 h-10 rounded-xl ${selectedRegionData.bg} flex items-center justify-center`}>
+                    <span className={`text-sm font-bold ${selectedRegionData.textColor}`}>{prov.name[0]}</span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-gray-800">{prov.name}</span>
+                      {hasSpecial && (
+                        <span className="text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full flex items-center gap-0.5">
+                          🔒 神秘习俗
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">{prov.custom}</p>
+                  </div>
+                  {!isLocked && <ChevronRight className="w-4 h-4 text-gray-300 shrink-0" />}
+                  {isLocked && <Shield className="w-4 h-4 text-gray-300 shrink-0" />}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      )
+    }
+
+    // ── 全国地图层 ───────────────────────────────────────────
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-5 px-5">
+          <div className="flex items-center gap-3 mb-1">
+            <button onClick={() => { setCultureMapRegion(null); setCultureMapProvince(null); setCurrentPage('encyclopedia') }} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">文化地图</h1>
+          </div>
+          <p className="text-white/70 text-sm">点击大区深入探索 · 部分内容需积分解锁</p>
+        </div>
+
+        {/* 伪地图区域 */}
+        <div className="relative mx-5 mt-4 bg-[#EAF2FF] rounded-2xl overflow-hidden border border-[#2E4E7E]/10" style={{ height: 280 }}>
+          {/* 背景网格 */}
+          <div className="absolute inset-0 opacity-10" style={{
+            backgroundImage: 'radial-gradient(circle, #2E4E7E 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }} />
+          <div className="relative w-full h-full">
+            {/* 海洋背景提示 */}
+            <span className="absolute bottom-3 right-3 text-[10px] text-[#2E4E7E]/30 font-medium">太平洋</span>
+            <span className="absolute bottom-12 left-3 text-[10px] text-[#2E4E7E]/30 font-medium">印度洋</span>
+            {regionsData.map(r => (
+              <button
+                key={r.id}
+                onClick={() => setCultureMapRegion(r.id)}
+                style={{ position: 'absolute', left: r.mapPos.left, top: r.mapPos.top }}
+                className={`${r.color} rounded-xl px-2.5 py-1.5 shadow-md active:scale-95 transition-transform`}
+              >
+                <div className="flex items-center gap-1">
+                  <span className="text-sm">{r.emoji}</span>
+                  <span className="text-white text-xs font-bold whitespace-nowrap">{r.name}</span>
+                </div>
+                <div className="text-white/60 text-[9px] mt-0.5">{r.provinces.length} 省市</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 大区卡片列表 */}
+        <div className="px-5 mt-4 space-y-2">
+          <p className="text-xs text-gray-400 mb-2">全部大区 — 点击任意区域开始探索</p>
+          <div className="grid grid-cols-2 gap-2">
+            {regionsData.map(r => {
+              const lockedCount = r.provinces.filter(p => 'special' in p).length
+              return (
+                <div
+                  key={r.id}
+                  onClick={() => setCultureMapRegion(r.id)}
+                  className={`${r.bg} border border-current/10 rounded-2xl p-3 cursor-pointer active:scale-95 transition-transform`}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xl">{r.emoji}</span>
+                    <span className={`font-bold text-sm ${r.textColor}`}>{r.name}</span>
+                  </div>
+                  <p className={`text-xs ${r.textColor} opacity-70 leading-tight`}>{r.desc}</p>
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="text-[10px] text-gray-400">{r.provinces.length} 省市</span>
+                    {lockedCount > 0 && (
+                      <span className="text-[10px] bg-amber-100 text-amber-600 px-1.5 py-0.5 rounded-full">
+                        🔒 {lockedCount} 神秘内容
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 通知消息页面 ==========
+  const renderNotificationsPage = () => {
+    const systemNotifs = [
+      { id: 's1', icon: '📋', title: '遗嘱已安全保存', body: '您的遗嘱文件已加密存储，版本号 v3', time: '10分钟前', read: false },
+      { id: 's2', icon: '🛡️', title: '数字遗产同步完成', body: '已同步 5 项数字资产至安全保险库', time: '2小时前', read: false },
+      { id: 's3', icon: '📦', title: '服务订单状态更新', body: '您的临终规划服务已进入审核阶段', time: '昨天 14:30', read: true },
+      { id: 's4', icon: '🎁', title: '积分到账通知', body: '完成每日签到，获得 +10 积分', time: '昨天 09:00', read: true },
+      { id: 's5', icon: '🔔', title: '清单待办提醒', body: '您有 2 项人生清单即将到期，请及时处理', time: '3天前', read: true },
+    ]
+    const socialNotifs = [
+      { id: 'c1', avatar: '🌸', name: '灵魂匹配', title: '发现新的灵魂伴侣', body: '「林晓晨」与您的人生轨迹匹配度达 87%，快去打个招呼吧', time: '5分钟前', read: false },
+      { id: 'c2', avatar: '🕯️', name: '在线追思会', title: '追思会即将开始', body: '「明月追思专场」将于今晚 20:00 开播，已有 42 人预约', time: '30分钟前', read: false },
+      { id: 'c3', avatar: '✨', name: 'AR涂鸦墓碑', title: '有人为您留言', body: '「王浩然」在人民公园的虚拟墓碑上留下了语音祝福', time: '1小时前', read: true },
+      { id: 'c4', avatar: '🐱', name: '转生模拟器', title: '转生报告已更新', body: '您的最新投胎报告已生成，命运指数发生变化', time: '昨天 18:22', read: true },
+      { id: 'c5', avatar: '📜', name: '人生剧本工坊', title: '剧本获得新解密', body: '您的「唐代行者」剧本在西安坐标被解密 +1 次', time: '2天前', read: true },
+    ]
+    const list = notifTab === 'system' ? systemNotifs : socialNotifs
+    const unreadSystem = systemNotifs.filter(n => !n.read).length
+    const unreadSocial = socialNotifs.filter(n => !n.read).length
+
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('home')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl flex-1">消息通知</h1>
+            <button className="text-white/60 text-xs">全部已读</button>
+          </div>
+          {/* Tab 切换 */}
+          <div className="flex gap-2 mt-4">
+            {([['system', '系统通知', unreadSystem], ['social', '灵魂社交', unreadSocial]] as const).map(([key, label, count]) => (
+              <button
+                key={key}
+                onClick={() => setNotifTab(key)}
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${notifTab === key ? 'bg-white text-[#2E4E7E]' : 'bg-white/20 text-white/70'}`}
+              >
+                {label}
+                {count > 0 && (
+                  <span className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${notifTab === key ? 'bg-red-500 text-white' : 'bg-white/30 text-white'}`}>{count}</span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="divide-y divide-gray-100">
+          {list.map(n => (
+            <div key={n.id} className={`flex items-start gap-4 px-5 py-4 ${!n.read ? 'bg-white' : 'bg-gray-50'}`}>
+              <div className="w-11 h-11 rounded-2xl bg-[#2E4E7E]/10 flex items-center justify-center text-xl flex-shrink-0">
+                {'avatar' in n ? n.avatar : n.icon}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-medium text-gray-800">{n.title}</span>
+                    {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />}
+                  </div>
+                  <span className="text-xs text-gray-400 flex-shrink-0">{n.time}</span>
+                </div>
+                {'name' in n && <div className="text-xs text-[#2E4E7E] mt-0.5">{n.name}</div>}
+                <p className="text-xs text-gray-500 mt-1 leading-relaxed">{n.body}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  // ========== AR涂鸦墓碑页面 ==========
+  const renderArGraffitiPage = () => (
+    <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen pb-20">
+      <div className="pt-12 pb-6 px-5">
+        <div className="flex items-center gap-3">
+          <button onClick={() => setCurrentPage('soul')} className="text-white">
+            <ChevronRight className="w-5 h-5 rotate-180" />
+          </button>
+          <h1 className="text-white font-bold text-xl">AR涂鸦墓碑</h1>
+        </div>
+        <p className="text-white/50 text-sm mt-2">授权空域 · 光影艺术装置</p>
+      </div>
+
+      {/* 授权空域地图 */}
+      <div className="mx-5 bg-white/10 rounded-2xl overflow-hidden border border-white/10">
+        <div className="relative bg-gradient-to-br from-violet-900/60 to-gray-900" style={{ height: 200 }}>
+          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(167,139,250,0.3) 20px,rgba(167,139,250,0.3) 21px),repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(167,139,250,0.3) 20px,rgba(167,139,250,0.3) 21px)' }} />
+          {[{ x: '30%', y: '35%', name: '人民公园' }, { x: '60%', y: '55%', name: '文化广场' }, { x: '45%', y: '70%', name: '滨江绿道' }].map((p, i) => (
+            <div key={i} className="absolute flex flex-col items-center" style={{ left: p.x, top: p.y, transform: 'translate(-50%,-50%)' }}>
+              <div className="w-3 h-3 rounded-full bg-violet-400 shadow-lg shadow-violet-400/50" style={{ animation: 'pulse 2s ease-in-out infinite' }} />
+              <span className="text-[10px] text-violet-300 mt-1 whitespace-nowrap">{p.name}</span>
+            </div>
+          ))}
+          <div className="absolute bottom-3 left-3 bg-black/60 rounded-lg px-2 py-1 text-xs text-white/60">● 已授权空域</div>
+        </div>
+        <div className="p-4">
+          <p className="text-white/70 text-sm">在授权公共空域（公园、广场）投射虚拟墓碑，任何人扫码即可留下语音祝福</p>
+        </div>
+      </div>
+
+      {/* 流程说明 */}
+      <div className="mx-5 mt-4 space-y-3">
+        {[
+          { step: '01', icon: '📍', title: '选择授权空域', desc: '在地图上选择已授权的公共场所' },
+          { step: '02', icon: '🪦', title: '投射虚拟墓碑', desc: '手机朝向空间，AR墓碑即时呈现' },
+          { step: '03', icon: '🎙️', title: '扫码留语音祝福', desc: '路人扫码后可录制15秒语音留言' },
+          { step: '04', icon: '✨', title: 'AI生成光影装置', desc: '内容经AI审核后转化为动态光影艺术' },
+        ].map(s => (
+          <div key={s.step} className="bg-white/10 rounded-xl p-4 flex items-center gap-4 border border-white/5">
+            <div className="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-xl flex-shrink-0">{s.icon}</div>
+            <div className="flex-1">
+              <div className="text-white text-sm font-medium">{s.title}</div>
+              <div className="text-white/50 text-xs mt-0.5">{s.desc}</div>
+            </div>
+            <span className="text-violet-400/50 text-xs font-mono">{s.step}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mx-5 mt-5">
+        <button className="w-full py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-2xl font-medium active:scale-95 transition-transform">
+          开启AR涂鸦模式
+        </button>
+      </div>
+    </div>
+  )
+
+  // ========== 转生模拟器页面 ==========
+  const renderReincarnationPage = () => {
+    const report = { animal: '挪威森林猫', prob: 73, country: '🇳🇴 挪威', era: '现代', trait: '独立、慵懒、擅长伪装深沉', lifespan: '15年', highlight: '将在奥斯陆某咖啡馆度过大半生，偶尔被游客拍照上传社媒' }
+    return (
+      <div className="bg-gradient-to-b from-gray-900 to-amber-950 min-h-screen pb-20">
+        <div className="pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('soul')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">转生模拟器</h1>
+          </div>
+          <p className="text-white/50 text-sm mt-2">基于社交数据的AI投胎报告</p>
+        </div>
+
+        {/* 投胎报告卡 */}
+        <div className="mx-5 bg-gradient-to-br from-amber-900/60 to-gray-900 rounded-3xl p-6 border border-amber-500/20">
+          <div className="text-center mb-5">
+            <div className="text-7xl mb-3">🐱</div>
+            <div className="text-2xl font-bold text-amber-300">下一世：{report.animal}</div>
+            <div className="mt-2 inline-flex items-center gap-2 bg-amber-500/20 rounded-full px-4 py-1.5">
+              <div className="w-2 h-2 rounded-full bg-amber-400" />
+              <span className="text-amber-300 text-sm font-medium">概率 {report.prob}%</span>
+            </div>
+          </div>
+          <div className="space-y-2">
+            {[
+              { label: '转生地点', value: report.country },
+              { label: '所处年代', value: report.era },
+              { label: '核心性格', value: report.trait },
+              { label: '预期寿命', value: report.lifespan },
+            ].map(row => (
+              <div key={row.label} className="flex justify-between py-2 border-b border-white/5">
+                <span className="text-white/40 text-sm">{row.label}</span>
+                <span className="text-white/80 text-sm">{row.value}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 bg-black/30 rounded-xl p-3">
+            <p className="text-white/60 text-xs leading-relaxed">💫 {report.highlight}</p>
+          </div>
+        </div>
+
+        {/* 影响因素 */}
+        <div className="mx-5 mt-4 bg-white/10 rounded-2xl p-4 border border-white/10">
+          <div className="text-white/70 text-sm font-medium mb-3">影响转生结果的因素</div>
+          <div className="space-y-2">
+            {[
+              { label: '社交活跃度', value: 82, color: 'bg-pink-500' },
+              { label: '利他行为指数', value: 65, color: 'bg-blue-500' },
+              { label: '创造力', value: 91, color: 'bg-purple-500' },
+              { label: '执念指数', value: 44, color: 'bg-amber-500' },
+            ].map(f => (
+              <div key={f.label}>
+                <div className="flex justify-between text-xs text-white/50 mb-1">
+                  <span>{f.label}</span><span>{f.value}%</span>
+                </div>
+                <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <div className={`h-full ${f.color} rounded-full`} style={{ width: `${f.value}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mx-5 mt-5">
+          <button className="w-full py-4 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-2xl font-medium active:scale-95 transition-transform">
+            重新测算转生命运
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 生命倒计时挑战页面 ==========
+  const renderLifeCountdownPage = () => {
+    const tasks = [
+      { id: 'parents', emoji: '👴', title: '赡养父母', desc: '每月探望至少2次', pts: 500, done: true },
+      { id: 'career', emoji: '🏆', title: '职业成就', desc: '晋升或创业成功', pts: 800, done: false },
+      { id: 'travel', emoji: '✈️', title: '环游世界', desc: '到访5个国家', pts: 300, done: false },
+      { id: 'legacy', emoji: '📝', title: '留下遗产', desc: '完成遗嘱与数字遗产', pts: 400, done: true },
+      { id: 'friendship', emoji: '🤝', title: '深度友谊', desc: '与挚友保持20年联系', pts: 200, done: false },
+    ]
+    const yearsLeft = 50
+    const completedPts = tasks.filter(t => t.done).reduce((s, t) => s + t.pts, 0)
+    return (
+      <div className="bg-gradient-to-b from-gray-900 to-red-950 min-h-screen pb-20">
+        <div className="pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('soul')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">生命倒计时挑战</h1>
+          </div>
+          <p className="text-white/50 text-sm mt-2">完成任务延长寿命 · 积分兑墓地折扣券</p>
+        </div>
+
+        {/* 倒计时表盘 */}
+        <div className="mx-5 bg-white/10 rounded-3xl p-6 border border-red-500/20 text-center">
+          <div className="text-6xl font-bold text-red-400 tabular-nums">{yearsLeft}</div>
+          <div className="text-white/50 text-sm mt-1">虚拟剩余寿命（年）</div>
+          <div className="mt-4 flex justify-center gap-6 text-sm">
+            <div className="text-center">
+              <div className="text-green-400 font-bold">{completedPts}</div>
+              <div className="text-white/40 text-xs">已积分</div>
+            </div>
+            <div className="text-center">
+              <div className="text-amber-400 font-bold">{tasks.filter(t => t.done).length}/{tasks.length}</div>
+              <div className="text-white/40 text-xs">任务完成</div>
+            </div>
+            <div className="text-center">
+              <div className="text-blue-400 font-bold">+3年</div>
+              <div className="text-white/40 text-xs">已延寿</div>
+            </div>
+          </div>
+        </div>
+
+        {/* 任务列表 */}
+        <div className="mx-5 mt-4 space-y-3">
+          <div className="text-white/70 text-sm font-medium">人生任务清单</div>
+          {tasks.map(t => (
+            <div key={t.id} className={`rounded-2xl p-4 flex items-center gap-4 border ${t.done ? 'bg-green-900/20 border-green-500/20' : 'bg-white/10 border-white/5'}`}>
+              <span className="text-2xl">{t.emoji}</span>
+              <div className="flex-1">
+                <div className="text-white text-sm font-medium">{t.title}</div>
+                <div className="text-white/40 text-xs mt-0.5">{t.desc}</div>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <div className={`text-xs font-medium ${t.done ? 'text-green-400' : 'text-white/40'}`}>+{t.pts}分</div>
+                {t.done && <div className="text-green-400 text-xs mt-0.5">✓ 完成</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mx-5 mt-5 bg-amber-900/30 rounded-2xl p-4 border border-amber-500/20">
+          <div className="flex items-center gap-2 mb-1">
+            <Award className="w-4 h-4 text-amber-400" />
+            <span className="text-amber-300 text-sm font-medium">积分兑换</span>
+          </div>
+          <p className="text-white/50 text-xs">累计满1000分可兑换实体墓地折扣券（最高立减¥3,000）</p>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 人生剧本工坊页面 ==========
+  const renderLifeScriptPage = () => {
+    const scripts = [
+      { id: '1', author: '李明远', title: '唐朝诗人李白转世', era: '唐朝', coord: '陕西·西安', unlocks: 234, preview: '身为诗仙转世，游历山河，醉卧长安…' },
+      { id: '2', author: '张晓雨', title: '宋代女词人', era: '宋朝', coord: '浙江·杭州', unlocks: 187, preview: '临安烟雨，执笔绘下那片江南…' },
+      { id: '3', author: '王浩然', title: '明代航海家郑和随行', era: '明朝', coord: '福建·泉州', unlocks: 312, preview: '七下西洋，见过比大明更大的世界…' },
+    ]
+    return (
+      <div className="bg-gradient-to-b from-gray-900 to-indigo-950 min-h-screen pb-20">
+        <div className="pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('soul')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">人生剧本工坊</h1>
+          </div>
+          <p className="text-white/50 text-sm mt-2">创作第二人生 · AR地理坐标解密</p>
+        </div>
+
+        <div className="mx-5">
+          <button className="w-full py-3.5 bg-gradient-to-r from-indigo-600 to-sky-600 text-white rounded-2xl font-medium text-sm active:scale-95 transition-transform flex items-center justify-center gap-2 mb-5">
+            <Edit3 className="w-4 h-4" /> 创作我的第二人生
+          </button>
+
+          <div className="text-white/70 text-sm font-medium mb-3">热门剧本</div>
+          <div className="space-y-3">
+            {scripts.map(s => (
+              <div key={s.id} className="bg-white/10 rounded-2xl p-4 border border-white/5 cursor-pointer active:scale-95 transition-transform">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex-1">
+                    <div className="text-white font-medium text-sm">{s.title}</div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[10px] bg-indigo-500/30 text-indigo-300 px-2 py-0.5 rounded-full">{s.era}</span>
+                      <span className="text-[10px] text-white/40 flex items-center gap-0.5"><MapPin className="w-3 h-3" />{s.coord}</span>
+                    </div>
+                    <p className="text-white/50 text-xs mt-2 line-clamp-2">{s.preview}</p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
+                  <span className="text-white/30 text-xs">by {s.author}</span>
+                  <div className="flex items-center gap-1 text-sky-400 text-xs">
+                    <Smartphone className="w-3 h-3" />
+                    <span>{s.unlocks} 次AR解密</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  // ========== 在线祭奠页面 ==========
+  const renderMemorialOnlinePage = () => {
+    const offerings = ['鲜花', '香烛', '水果', '酒水', '纸钱', '点心']
+    return (
+      <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
+          <div className="flex items-center gap-3">
+            <button onClick={() => setCurrentPage('home')} className="text-white">
+              <ChevronRight className="w-5 h-5 rotate-180" />
+            </button>
+            <h1 className="text-white font-bold text-xl">在线祭奠</h1>
+          </div>
+          <p className="text-white/70 text-sm mt-2">跨越距离，守护思念</p>
+        </div>
+
+        {/* AR扫墓系统 */}
+        <div className="mx-5 mt-5">
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-gradient-to-r from-[#1a3a5c] to-[#2E4E7E] p-4 flex items-center gap-3">
+              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                <Smartphone className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="text-white font-medium">AR扫墓系统</div>
+                <div className="text-white/70 text-xs">虚实融合·沉浸祭扫</div>
+              </div>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <MapPin className="w-4 h-4 text-[#2E4E7E]" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-800">虚实融合导航</div>
+                  <div className="text-xs text-gray-500 mt-0.5">接入百度/高德地图，扫描墓区实景即可叠加显示虚拟墓碑，精准定位墓位</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Video className="w-4 h-4 text-purple-500" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-800">3D全息影像</div>
+                  <div className="text-xs text-gray-500 mt-0.5">点击虚拟墓碑即可查看逝者生平故事，观看AI生成的3D全息纪念影像</div>
+                </div>
+              </div>
+              <button
+                onClick={() => { setArOriginTab(activeTab); setActiveTab('soul'); setCurrentPage('soul'); setArPurpose('sweep'); setShowARView(true); }}
+                className="w-full py-3 bg-[#2E4E7E] text-white rounded-xl font-medium text-sm active:scale-95 transition-transform flex items-center justify-center gap-2"
+              >
+                <Smartphone className="w-4 h-4" /> 开启AR扫墓
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* 远程祭扫协议 */}
+        <div className="mx-5 mt-4">
+          <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
+            <div className="bg-gradient-to-r from-[#7a4a1a] to-[#C9A962] p-4 flex items-center gap-3">
+              <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                <HeartHandshake className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <div className="text-white font-medium">远程祭扫协议</div>
+                <div className="text-white/70 text-xs">代执行实体祭扫服务</div>
+              </div>
+              <span className="ml-auto text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-full">300+ 公墓合作</span>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-amber-50 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Package className="w-4 h-4 text-amber-500" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-800">购买虚拟贡品</div>
+                  <div className="text-xs text-gray-500 mt-0.5">合作方工作人员代执行实体祭扫，包含摆放鲜花、擦拭墓碑等标准服务</div>
+                </div>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-green-50 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Wifi className="w-4 h-4 text-green-500" />
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-800">LBS打卡 + 视频直播</div>
+                  <div className="text-xs text-gray-500 mt-0.5">服务完成后通过位置打卡与实时视频直播向您确认，全程可追溯</div>
+                </div>
+              </div>
+
+              {/* 贡品选择 */}
+              <div className="pt-1">
+                <div className="text-sm font-medium text-gray-700 mb-2">选择贡品</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {offerings.map(o => (
+                    <div key={o} className="flex flex-col items-center gap-1 p-2 bg-amber-50 rounded-xl active:scale-95 transition-transform cursor-pointer">
+                      <span className="text-2xl">{o === '鲜花' ? '🌸' : o === '香烛' ? '🕯️' : o === '水果' ? '🍎' : o === '酒水' ? '🍶' : o === '纸钱' ? '📜' : '🍰'}</span>
+                      <span className="text-xs text-gray-600">{o}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button className="w-full py-3 bg-[#C9A962] text-white rounded-xl font-medium text-sm active:scale-95 transition-transform flex items-center justify-center gap-2">
+                <HeartHandshake className="w-4 h-4" /> 预约代祭服务
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   // 渲染当前页面
   const renderCurrentPage = () => {
     switch (currentPage) {
@@ -4434,13 +6695,49 @@ function App() {
         return renderExpertPage()
       case 'family-tree':
         return renderFamilyTreePage()
+      case 'orders':
+        return renderOrdersPage()
+      case 'privacy':
+        return renderPrivacyPage()
+      case 'customs':
+        return renderCustomsPage()
+      case 'policy':
+        return renderPolicyPage()
+      case 'life-edu':
+        return renderLifeEduPage()
+      case 'theater':
+        return renderTheaterPage()
+      case 'article':
+        return renderArticlePage()
+      case 'points':
+        return renderPointsPage()
+      case 'insurance':
+        return renderInsurancePage()
+      case 'group-cremation':
+        return renderGroupCremationPage()
+      case 'culture-map':
+        return renderCultureMapPage()
+      case 'nearby-map':
+        return renderNearbyMapPage()
+      case 'memorial-online':
+        return renderMemorialOnlinePage()
+      case 'notifications':
+        return renderNotificationsPage()
+      case 'ar-graffiti':
+        return renderArGraffitiPage()
+      case 'reincarnation':
+        return renderReincarnationPage()
+      case 'life-countdown':
+        return renderLifeCountdownPage()
+      case 'life-script':
+        return renderLifeScriptPage()
       default:
         return renderHomePage()
     }
   }
 
   // 如果是子页面，不显示底部导航
-  const showBottomNav = !['service-custom', 'memorial', 'checklist', 'legacy', 'planning', 'will', 'contacts', 'medical', 'funeral', 'device', 'shop', 'soul-match', 'vigil', 'eco-game', 'counsel', 'nearby', 'expert', 'family-tree'].includes(currentPage)
+  const showBottomNav = !['service-custom', 'memorial', 'checklist', 'legacy', 'planning', 'will', 'contacts', 'medical', 'funeral', 'device', 'soul-match', 'vigil', 'eco-game', 'nearby', 'expert', 'family-tree', 'orders', 'privacy', 'customs', 'policy', 'life-edu', 'theater', 'article', 'points', 'insurance', 'group-cremation', 'culture-map', 'nearby-map', 'memorial-online', 'ar-graffiti', 'reincarnation', 'life-countdown', 'life-script', 'notifications'].includes(currentPage)
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -4449,34 +6746,67 @@ function App() {
       {showBottomNav && (
         <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
           <div className="flex items-center justify-around py-2">
-            <button 
+            <button
               onClick={() => { setActiveTab('home'); setCurrentPage('home'); }}
-              className={`flex flex-col items-center gap-1 py-2 px-4 ${activeTab === 'home' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
+              className={`flex flex-col items-center gap-1 py-2 px-3 ${activeTab === 'home' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
             >
-              <Home className="w-6 h-6" />
+              <Home className="w-5 h-5" />
               <span className="text-xs">生命服务</span>
             </button>
-            <button 
+            <button
               onClick={() => { setActiveTab('soul'); setCurrentPage('soul'); }}
-              className={`flex flex-col items-center gap-1 py-2 px-4 ${activeTab === 'soul' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
+              className={`flex flex-col items-center gap-1 py-2 px-3 ${activeTab === 'soul' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
             >
-              <Sparkles className="w-6 h-6" />
-              <span className="text-xs">灵魂世界</span>
+              <Sparkles className="w-5 h-5" />
+              <span className="text-xs">灵魂广场</span>
             </button>
-            <button 
-              onClick={() => { setActiveTab('encyclopedia'); setCurrentPage('encyclopedia'); }}
-              className={`flex flex-col items-center gap-1 py-2 px-4 ${activeTab === 'encyclopedia' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
+            <button
+              onClick={() => { setActiveTab('shop'); setCurrentPage('shop'); }}
+              className={`flex flex-col items-center gap-1 py-2 px-3 ${activeTab === 'shop' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
             >
-              <BookOpen className="w-6 h-6" />
-              <span className="text-xs">生命百科</span>
+              <ShoppingCart className="w-5 h-5" />
+              <span className="text-xs">白事商城</span>
             </button>
-            <button 
+            <button
               onClick={() => { setActiveTab('profile'); setCurrentPage('profile'); }}
-              className={`flex flex-col items-center gap-1 py-2 px-4 ${activeTab === 'profile' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
+              className={`flex flex-col items-center gap-1 py-2 px-3 ${activeTab === 'profile' ? 'text-[#2E4E7E]' : 'text-gray-400'}`}
             >
-              <User className="w-6 h-6" />
+              <User className="w-5 h-5" />
               <span className="text-xs">我的</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 纪念馆家族协作邀请弹窗 */}
+      {memorialInviteId && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-5">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-sm">
+            <div className="text-center">
+              <div className="text-4xl mb-3">👨‍👩‍👧</div>
+              <h3 className="text-xl font-bold text-gray-800 mb-1">邀请家人共同编辑</h3>
+              <p className="text-gray-500 text-sm mb-4">家人可以补充照片、文字、回忆，共同守护这份纪念</p>
+              <div className="bg-gray-50 rounded-xl p-3 mb-4 font-mono text-sm text-gray-600 break-all">
+                sileme://memorial/{memorialInviteId}?invite=true
+              </div>
+              <div className="flex gap-3">
+                <button
+                  onClick={() => setMemorialInviteId(null)}
+                  className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium"
+                >
+                  关闭
+                </button>
+                <button
+                  onClick={() => {
+                    setMemorialInviteDone(prev => [...prev, memorialInviteId!])
+                    setMemorialInviteId(null)
+                  }}
+                  className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-xl font-medium"
+                >
+                  复制链接
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -4489,15 +6819,20 @@ function App() {
                 <Heart className="w-8 h-8 text-red-500" />
               </div>
               <h3 className="text-xl font-bold text-gray-800 mb-2">确认启动服务</h3>
-              <p className="text-gray-500 text-sm mb-6">您确定要启动身后事服务吗？此操作将联系您的紧急联系人并安排殡仪服务。</p>
+              <p className="text-gray-500 text-sm mb-2">您确定要启动身后事服务吗？此操作将联系您的紧急联系人并安排殡仪服务。</p>
+              <div className="bg-blue-50 rounded-xl px-4 py-2 mb-4 text-left">
+                <p className="text-blue-700 text-xs font-medium">⏱ 15分钟应急承诺</p>
+                <p className="text-blue-600 text-xs mt-0.5">确认后，专属顾问将在 15 分钟内联系您的紧急联系人并协调殡仪安排。</p>
+                <p className="text-blue-400 text-xs mt-1">🔒 您的信息仅用于服务协调，不会用于任何商业用途</p>
+              </div>
               <div className="flex gap-3">
-                <button 
+                <button
                   onClick={() => setShowConfirmModal(false)}
                   className="flex-1 py-3 bg-gray-100 text-gray-600 rounded-xl font-medium"
                 >
                   取消
                 </button>
-                <button 
+                <button
                   onClick={() => { setShowConfirmModal(false); setCurrentPage('service-custom'); }}
                   className="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium"
                 >
