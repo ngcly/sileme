@@ -152,8 +152,14 @@ export default function FuneralPage() {
             value={funeralPref.burialLocation}
             onChange={(e) => setFuneralPref({...funeralPref, burialLocation: e.target.value})}
             placeholder="请输入您希望安葬的地点"
-            className="w-full p-3 bg-gray-50 rounded-xl text-sm"
+            className="w-full p-3 bg-gray-50 rounded-xl text-sm mb-3"
           />
+          <button
+            onClick={() => { setArOriginTab('home'); setArPurpose('select'); setArViewMode('ar'); setActiveTab('soul'); setCurrentPage('soul'); setShowARView(true) }}
+            className="w-full py-2.5 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-xl text-sm font-medium flex items-center justify-center gap-2 active:scale-95 transition-transform"
+          >
+            <MapPin className="w-4 h-4" /> AR实景选墓
+          </button>
         </div>
 
         {/* 棺木类型 */}

@@ -44,6 +44,7 @@ import ArGraffitiPage from '@/pages/ar-graffiti/ArGraffitiPage'
 import ReincarnationPage from '@/pages/reincarnation/ReincarnationPage'
 import LifeCountdownPage from '@/pages/life-countdown/LifeCountdownPage'
 import LifeScriptPage from '@/pages/life-script/LifeScriptPage'
+import LifeStationPage from '@/pages/life-station/LifeStationPage'
 
 function AppContent() {
   const {
@@ -94,6 +95,7 @@ function AppContent() {
       case 'reincarnation': return <ReincarnationPage />
       case 'life-countdown': return <LifeCountdownPage />
       case 'life-script': return <LifeScriptPage />
+      case 'life-station': return <LifeStationPage />
       default: return <HomePage />
     }
   }

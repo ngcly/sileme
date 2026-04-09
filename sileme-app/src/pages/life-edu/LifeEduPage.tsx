@@ -83,7 +83,7 @@ const topics = [
       <div className="bg-gray-50 min-h-screen pb-20">
         <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
           <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
+            <button onClick={() => setCurrentPage('life-station')} className="text-white">
               <ChevronRight className="w-5 h-5 rotate-180" />
             </button>
             <h1 className="text-white font-bold text-xl">生命教育</h1>

@@ -42,6 +42,7 @@ export type PageType =
   | 'life-countdown'
   | 'life-script'
   | 'notifications'
+  | 'life-station'
 
 export interface ServiceItem {
   id: string

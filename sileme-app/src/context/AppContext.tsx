@@ -151,6 +151,7 @@ export interface AppContextValue {
 
   // ---- Checklist ----
   checklistItems: ChecklistItem[]
+  setChecklistItems: React.Dispatch<React.SetStateAction<ChecklistItem[]>>
 
   // ---- Legacy ----
   legacyItems: LegacyItem[]
@@ -421,7 +422,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [funeralMusicSuggestions, setFuneralMusicSuggestions] = useState<string[]>([])
 
   // ---- Checklist ----
-  const [checklistItems] = useState<ChecklistItem[]>(initialChecklistItems)
+  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(initialChecklistItems)
 
   // ---- Legacy ----
   const [legacyItems, setLegacyItems] = useState<LegacyItem[]>(initialLegacyItems)
@@ -920,9 +921,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const handleServiceCardClick = (id: string) => {
     switch (id) {
       case '1': setCurrentPage('planning'); break
-      case '2': setPrevPage(currentPage); setCurrentPage('legacy'); break
+      case '2': setCurrentPage('life-station'); break
       case '3': setCurrentPage('theater'); break
-      case '4': setCurrentPage('memorial-online'); break
       case '5': setCurrentPage('nearby-map'); break
       case '6': setCurrentPage('encyclopedia'); break
     }
@@ -987,7 +987,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     funeralPref, setFuneralPref,
     funeralSaved, handleFuneralSave,
     funeralMusicGenerating, funeralMusicSuggestions, handleFuneralMusicAI,
-    checklistItems,
+    checklistItems, setChecklistItems,
     legacyItems, setLegacyItems,
     legacyFormOpen, setLegacyFormOpen,
     legacyEditingId, setLegacyEditingId,

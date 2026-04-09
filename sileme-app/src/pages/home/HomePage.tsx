@@ -1,10 +1,11 @@
 import { useAppContext } from '@/hooks/useAppContext'
 import type { ServiceItem } from '@/types'
-import { Heart, Search, Bell, Home, Sparkles, BookOpen, User, ChevronRight, ChevronDown, MapPin, Music, Image, Users, Plus, Check, Clock, Shield, Smile, Leaf, ShoppingCart, Video, HeartHandshake, FileText, Phone, Stethoscope, Plane, Save, X, Edit3, Smartphone, Zap, Tv, Star, Send, MessageCircle, Flame, Wifi, WifiOff, Activity, Package, GitBranch, Navigation, Award } from 'lucide-react'
+import { Heart, Search, Bell, Home, Sparkles, BookOpen, User, ChevronRight, ChevronDown, MapPin, Music, Image, Users, Plus, Check, Clock, Shield, Smile, Leaf, ShoppingCart, Video, HeartHandshake, FileText, Phone, Stethoscope, Plane, Save, X, Edit3, Smartphone, Zap, Tv, Star, Send, MessageCircle, Flame, Wifi, WifiOff, Activity, Package, GitBranch, Navigation, Award, Film } from 'lucide-react'
 
 export default function HomePage() {
   const {
     activeTab, setActiveTab, currentPage, setCurrentPage, prevPage, setPrevPage,
+    setChecklistItems,
     expandedSection, setExpandedSection, isLongPressing, longPressProgress,
     showConfirmModal, setShowConfirmModal, handleLongPressStart, handleLongPressEnd,
     selectedDisposal, setSelectedDisposal, additionalServices, toggleService,
@@ -74,12 +75,11 @@ export default function HomePage() {
   } = useAppContext()
 
   const serviceGrid: ServiceItem[] = [
-    { id: '1', title: '临终规划', icon: <Clock className="w-6 h-6" />, color: 'bg-blue-500' },
-    { id: '2', title: '数字遗产', icon: <Image className="w-6 h-6" />, color: 'bg-purple-500' },
-    { id: '3', title: '生命剧场', icon: <Video className="w-6 h-6" />, color: 'bg-pink-500' },
-    { id: '4', title: '在线祭奠', icon: <Heart className="w-6 h-6" />, color: 'bg-green-500' },
-    { id: '5', title: '周边服务', icon: <Navigation className="w-6 h-6" />, color: 'bg-teal-500' },
-    { id: '6', title: '丧葬百科', icon: <BookOpen className="w-6 h-6" />, color: 'bg-indigo-500' },
+    { id: '1', title: '临终规划', icon: <FileText className="w-6 h-6" />, color: 'bg-[#2E4E7E]' },
+    { id: '3', title: '云上灵堂', icon: <Film className="w-6 h-6" />, color: 'bg-amber-500' },
+    { id: '2', title: '生命驿站', icon: <HeartHandshake className="w-6 h-6" />, color: 'bg-teal-500' },
+    { id: '5', title: '周边服务', icon: <MapPin className="w-6 h-6" />, color: 'bg-sky-500' },
+    { id: '6', title: '丧葬百科', icon: <BookOpen className="w-6 h-6" />, color: 'bg-violet-500' },
   ]
 
   const renderServiceCard = (item: ServiceItem) => (
@@ -105,16 +105,12 @@ export default function HomePage() {
             </div>
             <div>
               <h1 className="text-white font-bold text-lg">死了么</h1>
-              <p className="text-white/70 text-xs">让告别成为生命的另一种开始</p>
+              <p className="text-white/70 text-xs">死了别叫妈，就叫死了么</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <button className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
-              <Search className="w-4 h-4 text-white" />
-            </button>
-            <button onClick={() => setCurrentPage('notifications')} className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center relative">
+            <button onClick={() => setCurrentPage('notifications')} className="w-9 h-9 bg-white/20 rounded-full flex items-center justify-center">
               <Bell className="w-4 h-4 text-white" />
-              <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">3</span>
             </button>
           </div>
         </div>
@@ -203,9 +199,15 @@ export default function HomePage() {
             <div className="p-3 space-y-2">
               {checklistItems.map(item => (
                 <div key={item.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
-                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${item.isCompleted ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      setChecklistItems(prev => prev.map(i => i.id === item.id ? { ...i, isCompleted: !i.isCompleted } : i))
+                    }}
+                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${item.isCompleted ? 'bg-green-500 border-green-500' : 'border-gray-300'}`}
+                  >
                     {item.isCompleted && <Check className="w-3 h-3 text-white" />}
-                  </div>
+                  </button>
                   <div className="flex-1">
                     <div className={`text-sm ${item.isCompleted ? 'text-gray-400 line-through' : 'text-gray-800'}`}>{item.title}</div>
                     <div className="text-xs text-gray-400">{item.dueDate}</div>
@@ -230,26 +232,6 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div className="px-5 mt-6 pb-6">
-        <div className="grid grid-cols-2 gap-3">
-          <div 
-            onClick={() => { setPrevPage(currentPage); setCurrentPage('legacy') }}
-            className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl p-4 text-white"
-          >
-            <Image className="w-6 h-6 mb-2" />
-            <div className="font-medium">数字遗产</div>
-            <div className="text-xs text-white/80 mt-1">管理您的数字资产</div>
-          </div>
-          <div 
-            onClick={() => setCurrentPage('memorial')}
-            className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-2xl p-4 text-white"
-          >
-            <Heart className="w-6 h-6 mb-2" />
-            <div className="font-medium">纪念馆</div>
-            <div className="text-xs text-white/80 mt-1">创建永恒纪念空间</div>
-          </div>
-        </div>
-      </div>
     </div>
   
   )

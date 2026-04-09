@@ -588,6 +588,37 @@ export default function SoulPage() {
       )}
 
       <div className="px-5">
+        {/* 灵堂发现 */}
+        <h2 className="text-white/80 text-sm font-medium mb-3">灵堂发现</h2>
+        <div
+          onClick={() => setCurrentPage('memorial-online')}
+          className="bg-gradient-to-br from-[#C9A962]/20 to-amber-900/20 border border-[#C9A962]/25 rounded-2xl p-4 mb-6 cursor-pointer active:scale-98 transition-transform"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <div className="flex -space-x-2">
+              {[
+                'https://api.dicebear.com/7.x/adventurer/png?seed=lixiuzhen&size=60&backgroundColor=1a1a2e',
+                'https://api.dicebear.com/7.x/adventurer/png?seed=wangzhiyuan&size=60&backgroundColor=0d1b2a',
+                'https://api.dicebear.com/7.x/adventurer/png?seed=chenmeihua&size=60&backgroundColor=1c0a00',
+              ].map((url, i) => (
+                <div key={i} className="w-9 h-9 rounded-full overflow-hidden border-2 border-gray-900 flex-shrink-0">
+                  <img src={url} alt="" className="w-full h-full object-cover" />
+                </div>
+              ))}
+            </div>
+            <div className="flex-1">
+              <p className="text-white/85 text-sm font-medium">公开灵堂</p>
+              <p className="text-white/40 text-xs">探索他人的纪念空间，上香留念</p>
+            </div>
+            <ChevronRight className="w-4 h-4 text-white/30 flex-shrink-0" />
+          </div>
+          <div className="flex gap-2">
+            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">搜索逝者</span>
+            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">AI 数字分身</span>
+            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">关注灵堂</span>
+          </div>
+        </div>
+
         <h2 className="text-white/80 text-sm font-medium mb-3">灵魂社交</h2>
         <div className="grid grid-cols-2 gap-3">
           <div

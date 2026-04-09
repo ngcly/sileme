@@ -78,7 +78,7 @@ export default function CounselPage() {
       {/* 顶部 */}
       <div className="bg-gradient-to-b from-[#9C2B2B] to-[#9C2B2B]/80 pt-12 pb-6 px-5">
         <div className="flex items-center gap-3 mb-3">
-          <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
+          <button onClick={() => setCurrentPage('life-station')} className="text-white">
             <ChevronRight className="w-5 h-5 rotate-180" />
           </button>
           <h1 className="text-white font-bold text-xl">心理援助</h1>

@@ -3,13 +3,13 @@ import { useAppContext } from '@/hooks/useAppContext'
 import type { TabType, PageType } from '@/types'
 
 const HIDE_BOTTOM_NAV_PAGES: PageType[] = [
-  'service-custom', 'memorial', 'checklist', 'legacy', 'planning',
-  'will', 'contacts', 'medical', 'funeral', 'device', 'soul-match',
-  'vigil', 'eco-game', 'nearby', 'expert', 'family-tree', 'orders',
-  'privacy', 'customs', 'policy', 'life-edu', 'theater', 'article',
-  'points', 'insurance', 'group-cremation', 'culture-map', 'nearby-map',
-  'memorial-online', 'ar-graffiti', 'reincarnation', 'life-countdown',
-  'life-script', 'notifications',
+  'vigil',          // 全屏沉浸式守夜仪式
+  'theater',        // 全屏视频放映厅
+  'soul-match',     // 全屏滑动匹配
+  'ar-graffiti',    // AR全屏
+  'life-script',    // 全屏创作工坊
+  'reincarnation',  // 全屏游戏
+  'life-countdown', // 全屏倒计时游戏
 ]
 
 export default function BottomNav() {

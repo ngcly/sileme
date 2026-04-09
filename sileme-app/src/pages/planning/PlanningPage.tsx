@@ -74,10 +74,15 @@ export default function PlanningPage() {
   } = useAppContext()
 
   const planningModules = [
-    { id: 'will', title: '遗嘱管理', icon: <FileText className="w-7 h-7" />, color: 'bg-blue-500', desc: '财产分配与法律文件', count: wills.length },
-    { id: 'contacts', title: '紧急联系人', icon: <Phone className="w-7 h-7" />, color: 'bg-green-500', desc: '重要联系人设置', count: emergencyContacts.length },
-    { id: 'medical', title: '医疗意愿', icon: <Stethoscope className="w-7 h-7" />, color: 'bg-red-500', desc: '临终医疗决策', count: 1 },
-    { id: 'funeral', title: '丧葬偏好', icon: <Plane className="w-7 h-7" />, color: 'bg-purple-500', desc: '身后事安排', count: 1 },
+    { id: 'will', title: '遗嘱管理', icon: <FileText className="w-7 h-7" />, color: 'bg-blue-500', desc: '财产分配与法律文件', badge: wills.length > 0 ? '已设置' : undefined },
+    { id: 'contacts', title: '紧急联系人', icon: <Phone className="w-7 h-7" />, color: 'bg-green-500', desc: '重要联系人设置', badge: emergencyContacts.length > 0 ? '已设置' : undefined },
+    { id: 'medical', title: '医疗意愿', icon: <Stethoscope className="w-7 h-7" />, color: 'bg-red-500', desc: '临终医疗决策', badge: medicalSaved ? '已设置' : undefined },
+    { id: 'funeral', title: '丧葬偏好', icon: <Plane className="w-7 h-7" />, color: 'bg-purple-500', desc: '身后事安排', badge: funeralSaved ? '已设置' : undefined },
+    { id: 'legacy', title: '数字遗产', icon: <Image className="w-7 h-7" />, color: 'bg-violet-500', desc: '数字账号与资产交接', badge: legacyItems.length > 0 ? '已设置' : undefined },
+    {
+      id: 'checklist', title: '生前清单', icon: <Check className="w-7 h-7" />, color: 'bg-amber-500', desc: '人生必做任务清单',
+      badge: (() => { const done = checklistItems.filter(i => i.isCompleted).length; return `${done}/${checklistItems.length}` })(),
+    },
   ]
 
   return (
@@ -107,8 +112,8 @@ export default function PlanningPage() {
               <p className="text-sm text-gray-500">{module.desc}</p>
             </div>
             <div className="flex items-center gap-2">
-              {module.count > 0 && (
-                <span className="bg-green-100 text-green-600 text-xs px-2 py-1 rounded-full">已设置</span>
+              {module.badge && (
+                <span className="bg-green-100 text-green-600 text-xs px-2 py-1 rounded-full">{module.badge}</span>
               )}
               <ChevronRight className="w-5 h-5 text-gray-300" />
             </div>

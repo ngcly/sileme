@@ -235,6 +235,34 @@ const locations = [
           </div>
         </div>
 
+        {/* 代祭服务 */}
+        <div className="mx-4 mt-4 bg-white rounded-2xl shadow-sm p-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 bg-amber-50 rounded-xl flex items-center justify-center">
+                <HeartHandshake className="w-4 h-4 text-amber-500" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-gray-800">代祭服务</p>
+                <p className="text-xs text-gray-400">专人代为实地祭扫，300+ 公墓合作</p>
+              </div>
+            </div>
+            <button className="px-3 py-1.5 bg-[#C9A962] text-white rounded-xl text-xs font-medium active:opacity-80">
+              预约
+            </button>
+          </div>
+          <div className="grid grid-cols-6 gap-2">
+            {(['鲜花', '香烛', '水果', '酒水', '纸钱', '点心'] as const).map(o => (
+              <div key={o} className="flex flex-col items-center gap-1">
+                <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center text-lg">
+                  {o === '鲜花' ? '🌸' : o === '香烛' ? '🕯️' : o === '水果' ? '🍎' : o === '酒水' ? '🍶' : o === '纸钱' ? '📜' : '🍰'}
+                </div>
+                <span className="text-[10px] text-gray-500">{o}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* 地图视图 */}
         {nearbyMapView === 'map' && (
           <div className="relative mx-4 mt-4 bg-[#E8F0E8] rounded-2xl overflow-hidden border border-gray-200" style={{ height: 260 }}>
