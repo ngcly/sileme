@@ -1,12 +1,7 @@
 import { useState } from 'react'
 import { useAppContext } from '@/hooks/useAppContext'
-import { ChevronRight, Search, Send, MessageCircle, Sparkles, X, Users, Clock, Film, Heart } from 'lucide-react'
-
-const OFFERINGS = [
-  { key: 'incense', emoji: '🕯️', label: '上香' },
-  { key: 'flowers', emoji: '💐', label: '献花' },
-  { key: 'candles', emoji: '🪔', label: '点灯' },
-]
+import { ChevronRight, ChevronDown, ChevronUp, Search, Send, MessageCircle, Sparkles, X, Users, BookOpen, Film, Heart } from 'lucide-react'
+import MemorialOfferings, { type OfferingKey, OFFERING_DEFAULTS } from '@/components/MemorialOfferings'
 
 const PUBLIC_MEMORIALS = [
   {
@@ -118,13 +113,14 @@ export default function MemorialOnlinePage() {
 
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [shrineTab, setShrineTab] = useState<'tribute' | 'life' | 'memory'>('tribute')
+  const [lifeExpanded, setLifeExpanded] = useState(false)
+  const [filmExpanded, setFilmExpanded] = useState(false)
+  const [showAllMessages, setShowAllMessages] = useState(false)
   const [followed, setFollowed] = useState<Set<string>>(new Set())
 
-  const [offeringCounts, setOfferingCounts] = useState<Record<string, Record<string, number>>>(
-    Object.fromEntries(PUBLIC_MEMORIALS.map(m => [m.id, { incense: 0, flowers: 0, candles: 0 }]))
+  const [offeringCounts, setOfferingCounts] = useState<Record<string, Record<OfferingKey, number>>>(
+    Object.fromEntries(PUBLIC_MEMORIALS.map(m => [m.id, { ...OFFERING_DEFAULTS }]))
   )
-  const [animKey, setAnimKey] = useState<string | null>(null)
   const [msgInput, setMsgInput] = useState('')
   const [extraBarrage, setExtraBarrage] = useState<{ id: string; text: string; top: number; delay: number; duration: number }[]>([])
   const [showBarrage, setShowBarrage] = useState(true)
@@ -136,14 +132,12 @@ export default function MemorialOnlinePage() {
 
   const selected = PUBLIC_MEMORIALS.find(m => m.id === selectedId)
 
-  const addOffering = (key: string) => {
+  const addOffering = (key: OfferingKey) => {
     if (!selectedId) return
     setOfferingCounts(prev => ({
       ...prev,
       [selectedId]: { ...prev[selectedId], [key]: (prev[selectedId]?.[key] ?? 0) + 1 }
     }))
-    setAnimKey(key)
-    setTimeout(() => setAnimKey(null), 600)
   }
 
   const sendMessage = () => {
@@ -157,7 +151,9 @@ export default function MemorialOnlinePage() {
 
   const openDetail = (id: string) => {
     setSelectedId(id)
-    setShrineTab('tribute')
+    setLifeExpanded(false)
+    setFilmExpanded(false)
+    setShowAllMessages(false)
     setExtraBarrage([])
     setShowChat(false)
     setMsgInput('')
@@ -173,7 +169,7 @@ export default function MemorialOnlinePage() {
 
   // ── Detail view ─────────────────────────────────────────────────────────────
   if (selectedId && selected) {
-    const counts = offeringCounts[selectedId] ?? { incense: 0, flowers: 0, candles: 0 }
+    const counts = offeringCounts[selectedId] ?? { ...OFFERING_DEFAULTS }
     const timeline = PUBLIC_TIMELINES[selectedId] ?? []
     const messages = PUBLIC_MESSAGES[selectedId] ?? []
     const baseBarrage = INITIAL_BARRAGE[selectedId] ?? []
@@ -233,187 +229,165 @@ export default function MemorialOnlinePage() {
             <span>{selected.visits + Object.values(counts).reduce((a, b) => a + b, 0)} 人祭拜过</span>
           </div>
 
-          {/* Tab bar */}
-          <div className="flex mx-5 mb-4 bg-white/8 rounded-2xl p-1 border border-white/8">
-            {([
-              { key: 'tribute', label: '祭奠' },
-              { key: 'life',    label: '生平' },
-              { key: 'memory',  label: '留念' },
-            ] as const).map(t => (
-              <button
-                key={t.key}
-                onClick={() => setShrineTab(t.key)}
-                className={`flex-1 py-2 rounded-xl text-sm font-medium transition-all ${
-                  shrineTab === t.key ? 'bg-white/15 text-white' : 'text-white/40'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          {/* ── 祭奠 tab ── */}
-          {shrineTab === 'tribute' && (
-            <>
-              <div className="relative mx-5 rounded-3xl overflow-hidden bg-gradient-to-b from-gray-800 to-gray-950 border border-white/10" style={{ minHeight: 300 }}>
-                {showBarrage && (
-                  <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
-                    {allBarrage.map(msg => (
-                      <span key={msg.id} className="absolute whitespace-nowrap text-sm text-white/65 font-medium px-1"
-                        style={{ top: `${msg.top}%`, animation: `barrageFly ${msg.duration}s linear ${msg.delay}s infinite` }}>
-                        {msg.text}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <div className="relative z-20 flex flex-col items-center py-8 px-4">
-                  <div className="flex items-end justify-center gap-10 mb-5">
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-2xl" style={{ animation: 'candleFlicker 1.8s ease-in-out infinite' }}>🕯️</span>
-                      <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+          {/* ── 灵位 ── */}
+          <div className="relative mx-5 rounded-3xl overflow-hidden bg-gradient-to-b from-gray-800 to-gray-950 border border-white/10" style={{ minHeight: 300 }}>
+            {showBarrage && (
+              <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
+                {allBarrage.map(msg => (
+                  <span key={msg.id} className="absolute whitespace-nowrap text-sm text-white/65 font-medium px-1"
+                    style={{ top: `${msg.top}%`, animation: `barrageFly ${msg.duration}s linear ${msg.delay}s infinite` }}>
+                    {msg.text}
+                  </span>
+                ))}
+              </div>
+            )}
+            <div className="relative z-20 flex flex-col items-center py-8 px-4">
+              <div className="flex items-end justify-center gap-10 mb-5">
+                {/* 左蜡烛 + 生平图标 */}
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-2xl" style={{ animation: 'candleFlicker 1.8s ease-in-out infinite' }}>🕯️</span>
+                  <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+                  <button
+                    onClick={() => { setLifeExpanded(v => !v); setFilmExpanded(false) }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      lifeExpanded ? 'bg-amber-500/30 text-amber-300' : 'bg-white/10 text-white/40 active:bg-white/20'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex flex-col items-center gap-2">
+                  {selected.hasAvatar ? (
+                    <button onClick={() => setShowChat(true)}
+                      className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-400/80 bg-gray-800"
+                      style={{ height: 148, animation: 'avatarFloat 4s ease-in-out infinite, digitalGlow 3s ease-in-out infinite' }}>
+                      <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-none" />
+                      <div className="absolute inset-0 rounded-2xl"
+                        style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px), repeating-linear-gradient(90deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px)', pointerEvents: 'none' }} />
+                      <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-purple-950/80 to-transparent flex items-end justify-center pb-1.5">
+                        <span className="text-purple-300 text-xs flex items-center gap-1"><MessageCircle className="w-3 h-3" />点击对话</span>
+                      </div>
+                      <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
+                        <Sparkles className="w-3 h-3 text-white" />
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-[#C9A962]/50 bg-gray-800"
+                      style={{ height: 148, animation: 'shrineGlow 3s ease-in-out infinite' }}>
+                      <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-none" />
+                      <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-900/60 to-transparent" />
                     </div>
-
-                    <div className="flex flex-col items-center gap-2">
-                      {selected.hasAvatar ? (
-                        <button onClick={() => setShowChat(true)}
-                          className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-400/80 bg-gray-800"
-                          style={{ height: 148, animation: 'avatarFloat 4s ease-in-out infinite, digitalGlow 3s ease-in-out infinite' }}>
-                          <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-none" />
-                          <div className="absolute inset-0 rounded-2xl"
-                            style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px), repeating-linear-gradient(90deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px)', pointerEvents: 'none' }} />
-                          <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-purple-950/80 to-transparent flex items-end justify-center pb-1.5">
-                            <span className="text-purple-300 text-xs flex items-center gap-1"><MessageCircle className="w-3 h-3" />点击对话</span>
-                          </div>
-                          <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
-                            <Sparkles className="w-3 h-3 text-white" />
-                          </div>
-                        </button>
-                      ) : (
-                        <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-[#C9A962]/50 bg-gray-800"
-                          style={{ height: 148, animation: 'shrineGlow 3s ease-in-out infinite' }}>
-                          <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-none" />
-                          <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-900/60 to-transparent" />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex flex-col items-center gap-1">
-                      <span className="text-2xl" style={{ animation: 'candleFlicker 2.2s ease-in-out infinite 0.6s' }}>🕯️</span>
-                      <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
-                    </div>
-                  </div>
-
-                  <h2 className="text-white font-bold text-2xl tracking-widest mb-1">{selected.name}</h2>
-                  <p className="text-[#C9A962]/70 text-xs tracking-wide">{selected.birthDate} — {selected.deathDate}</p>
-                  <button onClick={() => setShowBarrage(v => !v)} className="mt-5 text-xs text-white/25 border border-white/10 px-3 py-1 rounded-full">
-                    {showBarrage ? '关闭弹幕' : '开启弹幕'}
+                  )}
+                </div>
+                {/* 右蜡烛 + 纪录片图标 */}
+                <div className="flex flex-col items-center gap-2">
+                  <span className="text-2xl" style={{ animation: 'candleFlicker 2.2s ease-in-out infinite 0.6s' }}>🕯️</span>
+                  <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+                  <button
+                    onClick={() => { setFilmExpanded(v => !v); setLifeExpanded(false) }}
+                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                      filmExpanded ? 'bg-pink-500/30 text-pink-300' : 'bg-white/10 text-white/40 active:bg-white/20'
+                    }`}
+                  >
+                    <Film className="w-4 h-4" />
                   </button>
                 </div>
               </div>
+              <h2 className="text-white font-bold text-2xl tracking-widest mb-1">{selected.name}</h2>
+              <p className="text-[#C9A962]/70 text-xs tracking-wide">{selected.birthDate} — {selected.deathDate}</p>
+              <button onClick={() => setShowBarrage(v => !v)} className="mt-5 text-xs text-white/25 border border-white/10 px-3 py-1 rounded-full">
+                {showBarrage ? '关闭弹幕' : '开启弹幕'}
+              </button>
+            </div>
+          </div>
 
-              <div className="mx-5 mt-3 bg-white/5 rounded-2xl p-4 border border-white/5">
-                <div className="flex justify-around">
-                  {OFFERINGS.map(o => {
-                    const count = counts[o.key as keyof typeof counts] ?? 0
-                    const isAnim = animKey === o.key
-                    return (
-                      <button key={o.key} onClick={() => addOffering(o.key)} className="flex flex-col items-center gap-1 active:scale-90 transition-transform relative">
-                        <span className={`text-3xl transition-transform duration-150 ${isAnim ? 'scale-125' : ''}`}>{o.emoji}</span>
-                        <span className="text-white/60 text-xs">{o.label}</span>
-                        <span className="text-[#C9A962] text-xs font-medium">{count}</span>
-                        {isAnim && <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[#C9A962] text-xs font-bold">+1</span>}
-                      </button>
-                    )
-                  })}
+          {/* ── 生平展开面板 ── */}
+          {lifeExpanded && (
+            <div className="mx-5 mt-3 bg-amber-500/5 border border-amber-500/15 rounded-2xl p-4">
+              {selected.biography || timeline.length > 0 ? (
+                <>
+                  {selected.biography && (
+                    <p className="text-white/50 text-sm leading-relaxed mb-4">{selected.biography}</p>
+                  )}
+                  {timeline.length > 0 ? (
+                    <div className="relative pl-4 space-y-0">
+                      {timeline.map((entry, i) => (
+                        <div key={i} className="flex gap-3 relative">
+                          {i < timeline.length - 1 && <div className="absolute left-0 top-3 bottom-0 w-px bg-white/10" />}
+                          <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0 relative z-10" />
+                          <div className="flex-1 pb-3">
+                            <span className="text-xs text-amber-500 font-medium">{entry.year} 年</span>
+                            <p className="text-white/60 text-sm">{entry.event}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="flex flex-col items-center py-6 gap-2">
+                  <BookOpen className="w-8 h-8 text-white/15" />
+                  <p className="text-white/30 text-sm">暂无生平记录</p>
+                  <p className="text-white/15 text-xs">家属尚未完善 TA 的故事</p>
                 </div>
-              </div>
-
-              <div className="mx-5 mt-3 flex gap-2">
-                <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="留下一段思念…"
-                  className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50" />
-                <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
-                  <Send className="w-4 h-4 text-white" />
-                </button>
-              </div>
-            </>
+              )}
+            </div>
           )}
 
-          {/* ── 生平 tab ── */}
-          {shrineTab === 'life' && (
-            <div className="px-5 space-y-4">
-              <div className="bg-white/5 border border-white/8 rounded-2xl p-5 flex gap-4">
-                <div className="w-20 rounded-2xl overflow-hidden flex-shrink-0" style={{ height: 106 }}>
-                  <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-2xl" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-white font-bold text-xl tracking-wide mb-1">{selected.name}</h3>
-                  <p className="text-[#C9A962]/70 text-xs mb-2">{selected.birthDate} — {selected.deathDate}</p>
-                  <p className="text-white/55 text-sm leading-relaxed">{selected.biography}</p>
-                </div>
-              </div>
-
-              <div className="bg-white/5 border border-white/8 rounded-2xl p-5">
-                <div className="flex items-center gap-2 mb-4">
-                  <Clock className="w-4 h-4 text-amber-400" />
-                  <span className="text-white/80 font-medium text-sm">生命时间线</span>
-                  <span className="text-white/30 text-xs ml-auto">{timeline.length} 个节点</span>
-                </div>
-                <div className="relative pl-4 space-y-0">
-                  {timeline.map((entry, i) => (
-                    <div key={i} className="flex gap-3 relative">
-                      {i < timeline.length - 1 && <div className="absolute left-0 top-3 bottom-0 w-px bg-white/10" />}
-                      <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0 relative z-10" />
-                      <div className="flex-1 pb-3">
-                        <span className="text-xs text-amber-500 font-medium">{entry.year} 年</span>
-                        <p className="text-white/65 text-sm">{entry.event}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="bg-white/5 border border-white/8 rounded-2xl p-4 flex items-center gap-3">
-                <div className="w-10 h-10 bg-pink-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                  <Film className="w-5 h-5 text-pink-400" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-white/80 text-sm font-medium">AI 生命纪录片</p>
-                  <p className="text-white/35 text-xs mt-0.5">家属制作中，敬请期待</p>
-                </div>
+          {/* ── 纪录片展开面板 ── */}
+          {filmExpanded && (
+            <div className="mx-5 mt-3 bg-pink-500/5 border border-pink-500/15 rounded-2xl p-4">
+              <div className="flex flex-col items-center py-6 gap-2">
+                <Film className="w-8 h-8 text-white/15" />
+                <p className="text-white/30 text-sm">暂无纪录片</p>
+                <p className="text-white/15 text-xs">家属制作中，敬请期待</p>
               </div>
             </div>
           )}
 
-          {/* ── 留念 tab ── */}
-          {shrineTab === 'memory' && (
-            <div className="px-5 space-y-4">
-              <div className="bg-white/5 border border-white/8 rounded-2xl p-5">
-                <p className="text-white/40 text-xs mb-4">留言 · {messages.length} 条</p>
-                <div className="space-y-4">
-                  {messages.map((msg, i) => (
-                    <div key={i} className="flex gap-3">
-                      <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-sm flex-shrink-0">{msg.emoji}</div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-white/70 text-xs font-medium">{msg.name}</span>
-                          <span className="text-white/25 text-xs">{msg.time}</span>
-                        </div>
-                        <p className="text-white/55 text-sm leading-relaxed">{msg.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {/* ── 供奉 ── */}
+          <MemorialOfferings counts={counts} onAdd={addOffering} />
 
-              <div className="flex gap-2">
-                <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
-                  onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="留下一段思念…"
-                  className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50" />
-                <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
-                  <Send className="w-4 h-4 text-white" />
-                </button>
+          {/* ── 留言输入 ── */}
+          <div className="mx-5 mt-3 flex gap-2">
+            <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="留下一段思念…"
+              className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50" />
+            <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
+              <Send className="w-4 h-4 text-white" />
+            </button>
+          </div>
+
+          {/* ── 祭拜动态 ── */}
+          {messages.length > 0 && (
+            <div className="mx-5 mt-5 mb-2">
+              <div className="flex items-center gap-2 mb-3">
+                <div className="flex-1 h-px bg-white/8" />
+                <span className="text-white/20 text-xs px-1">祭拜留言 · {messages.length} 条</span>
+                <div className="flex-1 h-px bg-white/8" />
               </div>
+              <div className="space-y-4">
+                {(showAllMessages ? messages : messages.slice(0, 2)).map((msg, i) => (
+                  <div key={i} className="flex gap-3">
+                    <div className="w-8 h-8 bg-white/8 rounded-full flex items-center justify-center text-sm flex-shrink-0">{msg.emoji}</div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="text-white/60 text-xs font-medium">{msg.name}</span>
+                        <span className="text-white/20 text-xs">{msg.time}</span>
+                      </div>
+                      <p className="text-white/45 text-sm leading-relaxed">{msg.text}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {messages.length > 2 && (
+                <button
+                  onClick={() => setShowAllMessages(v => !v)}
+                  className="mt-4 w-full text-white/25 text-xs border border-white/8 py-2 rounded-xl active:bg-white/5"
+                >
+                  {showAllMessages ? '收起' : `查看更多 ${messages.length - 2} 条留言`}
+                </button>
+              )}
             </div>
           )}
         </div>

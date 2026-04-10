@@ -7,21 +7,12 @@
     <list default="true" id="c01c638e-d9e2-4fe6-933a-9c9dc37340b7" name="更改" comment="change">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/components/layout/BottomNav.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/components/layout/BottomNav.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/context/AppContext.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/context/AppContext.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/counsel/CounselPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/counsel/CounselPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/encyclopedia/EncyclopediaPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/encyclopedia/EncyclopediaPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/funeral/FuneralPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/funeral/FuneralPage.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/home/HomePage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/home/HomePage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/life-edu/LifeEduPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/life-edu/LifeEduPage.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/memorial-online/MemorialOnlinePage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/memorial-online/MemorialOnlinePage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/memorial/MemorialPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/memorial/MemorialPage.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/nearby-map/NearbyMapPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/nearby-map/NearbyMapPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/planning/PlanningPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/planning/PlanningPage.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/soul/SoulPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/soul/SoulPage.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/pages/theater/TheaterPage.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/pages/theater/TheaterPage.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sileme-app/src/types/index.ts" beforeDir="false" afterPath="$PROJECT_DIR$/sileme-app/src/types/index.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/殡葬服务微信小程序设计指南 - DeepSeek.pdf" beforeDir="false" afterPath="$PROJECT_DIR$/殡葬服务微信小程序设计指南.pdf" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,7 +25,7 @@
     </persistenceIdMap>
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="99" />
+    <option name="cachedIndexableFilesCount" value="102" />
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -96,7 +87,9 @@
       <workItem from="1775529877495" duration="20910000" />
       <workItem from="1775606594601" duration="17175000" />
       <workItem from="1775642596933" duration="405000" />
-      <workItem from="1775693033737" duration="25927000" />
+      <workItem from="1775693033737" duration="28715000" />
+      <workItem from="1775779192558" duration="877000" />
+      <workItem from="1775785002934" duration="4989000" />
     </task>
     <task id="LOCAL-00001" summary="init">
       <option name="closed" value="true" />
@@ -130,7 +123,15 @@
       <option name="project" value="LOCAL" />
       <updated>1775642998662</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="change">
+      <option name="closed" value="true" />
+      <created>1775733079056</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1775733079056</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">

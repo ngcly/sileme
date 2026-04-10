@@ -1,12 +1,8 @@
 import { useState, useRef } from 'react'
 import { useAppContext } from '@/hooks/useAppContext'
-import { ChevronRight, Settings, Send, Play, Clock, Film, Upload, Plus, X, Sparkles, Share2, Download, MessageCircle, Copy, Check } from 'lucide-react'
+import { ChevronRight, ChevronDown, ChevronUp, Settings, Send, Play, BookOpen, Film, Upload, Plus, X, Sparkles, Share2, Download, MessageCircle, Copy, Check } from 'lucide-react'
 
-const OFFERINGS = [
-  { key: 'incense' as const, emoji: '🕯️', label: '上香' },
-  { key: 'flowers' as const, emoji: '💐', label: '献花' },
-  { key: 'candles' as const, emoji: '🪔', label: '点灯' },
-]
+import MemorialOfferings, { type OfferingKey, OFFERING_DEFAULTS } from '@/components/MemorialOfferings'
 
 const SAMPLE_VISITORS = [
   { name: '张小明', action: '上了一炷香', time: '10分钟前', emoji: '👦' },
@@ -58,7 +54,6 @@ const DEMO_MESSAGES = [
   { name: '张丽', text: '爸，女儿想您了。您最爱的月季花今年又开了。', time: '3天前', emoji: '👩' },
 ]
 
-type OfferingKey = 'incense' | 'flowers' | 'candles'
 type AvatarStatus = 'none' | 'generating' | 'ready'
 
 const isImgUrl = (s: string) => /^https?:\/\//.test(s) || s.startsWith('/')
@@ -82,9 +77,8 @@ export default function TheaterPage() {
 
   // Offerings
   const [offerings, setOfferings] = useState<Record<string, Record<OfferingKey, number>>>(
-    Object.fromEntries(demoMemorials.map(m => [m.id, { incense: 12, flowers: 8, candles: 5 }]))
+    Object.fromEntries(demoMemorials.map(m => [m.id, { ...OFFERING_DEFAULTS, incense: 12, flowers: 8, candles: 5 }]))
   )
-  const [animKey, setAnimKey] = useState<OfferingKey | null>(null)
   const [avatarReacting, setAvatarReacting] = useState(false)
 
   const addOffering = (key: OfferingKey) => {
@@ -92,8 +86,6 @@ export default function TheaterPage() {
       ...prev,
       [selectedId]: { ...prev[selectedId], [key]: (prev[selectedId]?.[key] ?? 0) + 1 }
     }))
-    setAnimKey(key)
-    setTimeout(() => setAnimKey(null), 600)
     // avatar reacts to offerings
     setAvatarReacting(true)
     setTimeout(() => setAvatarReacting(false), 800)
@@ -169,8 +161,10 @@ export default function TheaterPage() {
 
   const handleGoToMemorial = () => { setPrevPage('theater'); setCurrentPage('memorial') }
 
-  // Tabs
-  const [shrineTab, setShrineTab] = useState<'tribute' | 'life' | 'memory'>('tribute')
+  // Life / film section
+  const [lifeExpanded, setLifeExpanded] = useState(false)
+  const [filmExpanded, setFilmExpanded] = useState(false)
+  const [showAllMessages, setShowAllMessages] = useState(false)
 
   // Share sheet
   const [showShare, setShowShare] = useState(false)
@@ -181,7 +175,7 @@ export default function TheaterPage() {
     setTimeout(() => setCopied(false), 2000)
   }
 
-  const currentOfferings = offerings[selectedId] ?? { incense: 0, flowers: 0, candles: 0 }
+  const currentOfferings = offerings[selectedId] ?? { ...OFFERING_DEFAULTS }
   const allBarrage = [...INITIAL_BARRAGE, ...extraBarrage]
 
   // Empty state
@@ -277,247 +271,212 @@ export default function TheaterPage() {
           </div>
         )}
 
-        {/* ── Tab bar ── */}
-        <div className="flex mx-5 mb-4 bg-white/8 rounded-2xl p-1 border border-white/8">
-          {([
-            { key: 'tribute', label: '祭奠' },
-            { key: 'life',    label: '生平' },
-            { key: 'memory',  label: '留念' },
-          ] as const).map(t => (
-            <button
-              key={t.key}
-              onClick={() => setShrineTab(t.key)}
-              className={`flex-1 py-2 rounded-xl text-sm font-medium transition-all ${
-                shrineTab === t.key
-                  ? 'bg-white/15 text-white'
-                  : 'text-white/40'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        {/* ── 灵位 ── */}
+        <div className="relative mx-5 rounded-3xl overflow-hidden bg-gradient-to-b from-gray-800 to-gray-950 border border-white/10" style={{ minHeight: 300 }}>
+          {showBarrage && (
+            <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
+              {allBarrage.map(msg => (
+                <span key={msg.id} className="absolute whitespace-nowrap text-sm text-white/65 font-medium px-1"
+                  style={{ top: `${msg.top}%`, animation: `barrageFly ${msg.duration}s linear ${msg.delay}s infinite` }}>
+                  {msg.text}
+                </span>
+              ))}
+            </div>
+          )}
+          <div className="relative z-20 flex flex-col items-center py-8 px-4">
+            <div className="flex items-end justify-center gap-10 mb-5">
+              {/* 左蜡烛 + 生平图标 */}
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-2xl" style={{ animation: 'candleFlicker 1.8s ease-in-out infinite' }}>🕯️</span>
+                <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+                <button
+                  onClick={() => { setLifeExpanded(v => !v); setFilmExpanded(false) }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                    lifeExpanded ? 'bg-amber-500/30 text-amber-300' : 'bg-white/10 text-white/40 active:bg-white/20'
+                  }`}
+                >
+                  <BookOpen className="w-4 h-4" />
+                </button>
+              </div>
 
-        {/* ── 祭奠 tab ── */}
-        {shrineTab === 'tribute' && (
-          <>
-            {/* 灵位 + Barrage */}
-            <div className="relative mx-5 rounded-3xl overflow-hidden bg-gradient-to-b from-gray-800 to-gray-950 border border-white/10" style={{ minHeight: 300 }}>
-              {showBarrage && (
-                <div className="absolute inset-0 overflow-hidden pointer-events-none z-10">
-                  {allBarrage.map(msg => (
-                    <span
-                      key={msg.id}
-                      className="absolute whitespace-nowrap text-sm text-white/65 font-medium px-1"
-                      style={{ top: `${msg.top}%`, animation: `barrageFly ${msg.duration}s linear ${msg.delay}s infinite` }}
-                    >
-                      {msg.text}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <div className="relative z-20 flex flex-col items-center py-8 px-4">
-                <div className="flex items-end justify-center gap-10 mb-5">
-                  <div className="flex flex-col items-center gap-1">
-                    <span className="text-2xl" style={{ animation: 'candleFlicker 1.8s ease-in-out infinite' }}>🕯️</span>
-                    <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+              {/* 灵位头像 */}
+              <div className="flex flex-col items-center gap-2">
+                {currentAvatarStatus === 'none' && (
+                  <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-[#C9A962]/50 bg-gray-800"
+                    style={{ height: 148, animation: 'shrineGlow 3s ease-in-out infinite' }}>
+                    <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
+                    <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-900/60 to-transparent" />
                   </div>
+                )}
+                {currentAvatarStatus === 'generating' && (
+                  <>
+                    <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-500/60 bg-gray-800"
+                      style={{ height: 148, animation: 'digitalGlow 2s ease-in-out infinite' }}>
+                      <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
+                      <div className="absolute left-0 right-0 h-8 bg-gradient-to-b from-purple-500/0 via-purple-400/35 to-purple-500/0"
+                        style={{ animation: 'scanLine 1.5s linear infinite' }} />
+                      <div className="absolute inset-0 border-2 border-purple-400/40 rounded-2xl" />
+                    </div>
+                    <span className="text-xs text-purple-400">数字分身生成中…</span>
+                  </>
+                )}
+                {currentAvatarStatus === 'ready' && (
+                  <button
+                    onClick={() => { setShowChat(true); setAvatarReacting(true); setTimeout(() => setAvatarReacting(false), 800) }}
+                    className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-400/80 bg-gray-800"
+                    style={{ height: 148, animation: avatarReacting ? 'avatarReact 0.8s ease-out, digitalGlow 3s ease-in-out infinite' : 'avatarFloat 4s ease-in-out infinite, digitalGlow 3s ease-in-out infinite' }}
+                  >
+                    <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
+                    <div className="absolute inset-0 rounded-2xl"
+                      style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px), repeating-linear-gradient(90deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px)', pointerEvents: 'none' }} />
+                    <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-purple-950/80 to-transparent flex items-end justify-center pb-1.5">
+                      <span className="text-purple-300 text-xs flex items-center gap-1"><MessageCircle className="w-3 h-3" />点击对话</span>
+                    </div>
+                    <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
+                      <Sparkles className="w-3 h-3 text-white" />
+                    </div>
+                  </button>
+                )}
+              </div>
 
-                  <div className="flex flex-col items-center gap-2">
-                    {currentAvatarStatus === 'none' && (
-                      <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-[#C9A962]/50 bg-gray-800"
-                        style={{ height: 148, animation: 'shrineGlow 3s ease-in-out infinite' }}>
-                        <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
-                        <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-900/60 to-transparent" />
-                      </div>
-                    )}
-                    {currentAvatarStatus === 'generating' && (
-                      <>
-                        <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-500/60 bg-gray-800"
-                          style={{ height: 148, animation: 'digitalGlow 2s ease-in-out infinite' }}>
-                          <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
-                          <div className="absolute left-0 right-0 h-8 bg-gradient-to-b from-purple-500/0 via-purple-400/35 to-purple-500/0"
-                            style={{ animation: 'scanLine 1.5s linear infinite' }} />
-                          <div className="absolute inset-0 border-2 border-purple-400/40 rounded-2xl" />
-                        </div>
-                        <span className="text-xs text-purple-400">数字分身生成中…</span>
-                      </>
-                    )}
-                    {currentAvatarStatus === 'ready' && (
-                      <button
-                        onClick={() => { setShowChat(true); setAvatarReacting(true); setTimeout(() => setAvatarReacting(false), 800) }}
-                        className="relative w-28 overflow-hidden rounded-2xl border-2 border-purple-400/80 bg-gray-800"
-                        style={{ height: 148, animation: avatarReacting ? 'avatarReact 0.8s ease-out, digitalGlow 3s ease-in-out infinite' : 'avatarFloat 4s ease-in-out infinite, digitalGlow 3s ease-in-out infinite' }}
-                      >
-                        <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-none" />
-                        <div className="absolute inset-0 rounded-2xl"
-                          style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px), repeating-linear-gradient(90deg, transparent, transparent 7px, rgba(168,85,247,0.07) 7px, rgba(168,85,247,0.07) 8px)', pointerEvents: 'none' }} />
-                        <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-purple-950/80 to-transparent flex items-end justify-center pb-1.5">
-                          <span className="text-purple-300 text-xs flex items-center gap-1"><MessageCircle className="w-3 h-3" />点击对话</span>
-                        </div>
-                        <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-purple-500 rounded-full flex items-center justify-center">
-                          <Sparkles className="w-3 h-3 text-white" />
-                        </div>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="flex flex-col items-center gap-1">
-                    <span className="text-2xl" style={{ animation: 'candleFlicker 2.2s ease-in-out infinite 0.6s' }}>🕯️</span>
-                    <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
-                  </div>
-                </div>
-
-                <h2 className="text-white font-bold text-2xl tracking-widest mb-1">{memorial?.name}</h2>
-                <p className="text-[#C9A962]/70 text-xs tracking-wide">{memorial?.birthDate} — {memorial?.deathDate}</p>
-                <button onClick={() => setShowBarrage(v => !v)} className="mt-5 text-xs text-white/25 border border-white/10 px-3 py-1 rounded-full">
-                  {showBarrage ? '关闭弹幕' : '开启弹幕'}
+              {/* 右蜡烛 + 纪录片图标 */}
+              <div className="flex flex-col items-center gap-2">
+                <span className="text-2xl" style={{ animation: 'candleFlicker 2.2s ease-in-out infinite 0.6s' }}>🕯️</span>
+                <div className="w-1.5 h-10 bg-gradient-to-b from-amber-100/80 to-transparent rounded-sm" />
+                <button
+                  onClick={() => { setFilmExpanded(v => !v); setLifeExpanded(false) }}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+                    filmExpanded ? 'bg-pink-500/30 text-pink-300' : 'bg-white/10 text-white/40 active:bg-white/20'
+                  }`}
+                >
+                  <Film className="w-4 h-4" />
                 </button>
               </div>
             </div>
-
-            <input ref={avatarFileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleAvatarUpload} />
-
-            {/* Offerings */}
-            <div className="mx-5 mt-3 bg-white/5 rounded-2xl p-4 border border-white/5">
-              <div className="flex justify-around">
-                {OFFERINGS.map(o => {
-                  const count = currentOfferings[o.key]
-                  const isAnim = animKey === o.key
-                  return (
-                    <button key={o.key} onClick={() => addOffering(o.key)} className="flex flex-col items-center gap-1 active:scale-90 transition-transform relative">
-                      <span className={`text-3xl transition-transform duration-150 ${isAnim ? 'scale-125' : ''}`}>{o.emoji}</span>
-                      <span className="text-white/60 text-xs">{o.label}</span>
-                      <span className="text-[#C9A962] text-xs font-medium">{count}</span>
-                      {isAnim && <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-[#C9A962] text-xs font-bold">+1</span>}
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Send message */}
-            <div className="mx-5 mt-3 flex gap-2">
-              <input
-                type="text"
-                value={msgInput}
-                onChange={e => setMsgInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && sendMessage()}
-                placeholder="留下一段思念…"
-                className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50"
-              />
-              <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
-                <Send className="w-4 h-4 text-white" />
-              </button>
-            </div>
-          </>
-        )}
-
-        {/* ── 生平 tab ── */}
-        {shrineTab === 'life' && (
-          <div className="px-5 space-y-4">
-            {/* 简介卡 */}
-            <div className="bg-white/5 border border-white/8 rounded-2xl p-5 flex gap-4">
-              <div className="w-20 rounded-2xl overflow-hidden flex-shrink-0" style={{ height: 106 }}>
-                <AvatarImg src={memorial?.avatar ?? ''} size="w-full h-full" rounded="rounded-2xl" />
-              </div>
-              <div className="flex-1">
-                <h3 className="text-white font-bold text-xl tracking-wide mb-1">{memorial?.name}</h3>
-                <p className="text-[#C9A962]/70 text-xs mb-2">{memorial?.birthDate} — {memorial?.deathDate}</p>
-                <p className="text-white/55 text-sm leading-relaxed">{memorial?.biography ?? '暂无简介'}</p>
-              </div>
-            </div>
-
-            {/* 生命时间线 */}
-            <div className="bg-white/5 border border-white/8 rounded-2xl p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <Clock className="w-4 h-4 text-amber-400" />
-                <span className="text-white/80 font-medium text-sm">生命时间线</span>
-                <span className="text-white/30 text-xs ml-auto">{DEMO_TIMELINE.length} 个节点</span>
-              </div>
-              <div className="relative pl-4 space-y-0">
-                {DEMO_TIMELINE.map((entry, i) => (
-                  <div key={i} className="flex gap-3 relative">
-                    {i < DEMO_TIMELINE.length - 1 && <div className="absolute left-0 top-3 bottom-0 w-px bg-white/10" />}
-                    <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0 relative z-10" />
-                    <div className="flex-1 pb-3">
-                      <span className="text-xs text-amber-500 font-medium">{entry.year} 年</span>
-                      <p className="text-white/65 text-sm">{entry.event}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* AI 纪录片入口 */}
-            <button
-              onClick={() => setShowVideoSheet(true)}
-              className="w-full flex items-center gap-3 bg-white/5 border border-white/8 rounded-2xl p-4 active:bg-white/10"
-            >
-              <div className="w-10 h-10 bg-pink-500/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                <Film className="w-5 h-5 text-pink-400" />
-              </div>
-              <div className="flex-1 text-left">
-                <p className="text-white/80 text-sm font-medium">AI 生命纪录片</p>
-                <p className="text-white/35 text-xs mt-0.5">上传照片，生成专属生命故事短片</p>
-              </div>
-              <ChevronRight className="w-4 h-4 text-white/25" />
+            <h2 className="text-white font-bold text-2xl tracking-widest mb-1">{memorial?.name}</h2>
+            <p className="text-[#C9A962]/70 text-xs tracking-wide">{memorial?.birthDate} — {memorial?.deathDate}</p>
+            <button onClick={() => setShowBarrage(v => !v)} className="mt-5 text-xs text-white/25 border border-white/10 px-3 py-1 rounded-full">
+              {showBarrage ? '关闭弹幕' : '开启弹幕'}
             </button>
           </div>
-        )}
+        </div>
 
-        {/* ── 留念 tab ── */}
-        {shrineTab === 'memory' && (
-          <div className="px-5 space-y-4">
-            {/* 留言列表 */}
-            <div className="bg-white/5 border border-white/8 rounded-2xl p-5">
-              <p className="text-white/40 text-xs mb-4">留言 · {DEMO_MESSAGES.length} 条</p>
-              <div className="space-y-4">
-                {DEMO_MESSAGES.map((msg, i) => (
-                  <div key={i} className="flex gap-3">
-                    <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-sm flex-shrink-0">{msg.emoji}</div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-white/70 text-xs font-medium">{msg.name}</span>
-                        <span className="text-white/25 text-xs">{msg.time}</span>
+        <input ref={avatarFileRef} type="file" accept="image/*" multiple className="hidden" onChange={handleAvatarUpload} />
+
+        {/* ── 生平展开面板 ── */}
+        {lifeExpanded && (
+          <div className="mx-5 mt-3 bg-amber-500/5 border border-amber-500/15 rounded-2xl p-4">
+            {(memorial?.biography || DEMO_TIMELINE.length > 0) ? (
+              <>
+                {memorial?.biography && (
+                  <p className="text-white/50 text-sm leading-relaxed mb-4">{memorial.biography}</p>
+                )}
+                {DEMO_TIMELINE.length > 0 && (
+                  <div className="relative pl-4 space-y-0">
+                    {DEMO_TIMELINE.map((entry, i) => (
+                      <div key={i} className="flex gap-3 relative">
+                        {i < DEMO_TIMELINE.length - 1 && <div className="absolute left-0 top-3 bottom-0 w-px bg-white/10" />}
+                        <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0 relative z-10" />
+                        <div className="flex-1 pb-3">
+                          <span className="text-xs text-amber-500 font-medium">{entry.year} 年</span>
+                          <p className="text-white/60 text-sm">{entry.event}</p>
+                        </div>
                       </div>
-                      <p className="text-white/55 text-sm leading-relaxed">{msg.text}</p>
-                    </div>
+                    ))}
                   </div>
-                ))}
+                )}
+              </>
+            ) : (
+              <div className="flex flex-col items-center py-6 gap-2">
+                <BookOpen className="w-8 h-8 text-white/15" />
+                <p className="text-white/30 text-sm">暂无生平记录</p>
+                <p className="text-white/15 text-xs">可前往纪念馆完善 TA 的故事</p>
               </div>
-            </div>
-
-            {/* 祭拜动态 */}
-            <div className="bg-white/5 border border-white/8 rounded-2xl p-5">
-              <p className="text-white/40 text-xs mb-4">近期祭拜</p>
-              <div className="space-y-3">
-                {SAMPLE_VISITORS.map((v, i) => (
-                  <div key={i} className="flex items-center gap-2.5">
-                    <span className="text-base">{v.emoji}</span>
-                    <span className="text-white/65 text-sm flex-1">{v.name} <span className="text-white/35">{v.action}</span></span>
-                    <span className="text-white/25 text-xs">{v.time}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 留言输入 */}
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={msgInput}
-                onChange={e => setMsgInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && sendMessage()}
-                placeholder="留下一段思念…"
-                className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50"
-              />
-              <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
-                <Send className="w-4 h-4 text-white" />
-              </button>
-            </div>
+            )}
           </div>
         )}
+
+        {/* ── 纪录片展开面板 ── */}
+        {filmExpanded && (
+          <div className="mx-5 mt-3 bg-pink-500/5 border border-pink-500/15 rounded-2xl p-4">
+            {generated ? (
+              <div className="flex flex-col items-center py-4 gap-3">
+                <div className="w-12 h-12 bg-pink-500/20 rounded-2xl flex items-center justify-center">
+                  <Play className="w-6 h-6 text-pink-300" />
+                </div>
+                <p className="text-white/60 text-sm font-medium">纪录片已生成</p>
+                <button onClick={() => setShowVideoSheet(true)}
+                  className="px-5 py-2 bg-pink-500/20 border border-pink-500/30 text-pink-300 rounded-xl text-sm active:bg-pink-500/30">
+                  立即观看
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center py-6 gap-2">
+                <Film className="w-8 h-8 text-white/15" />
+                <p className="text-white/30 text-sm">暂无纪录片</p>
+                <p className="text-white/15 text-xs">可在设置中上传照片生成 AI 生命故事短片</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── 供奉 ── */}
+        <MemorialOfferings counts={currentOfferings} onAdd={addOffering} />
+
+        {/* ── 留言输入 ── */}
+        <div className="mx-5 mt-3 flex gap-2">
+          <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="留下一段思念…"
+            className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50" />
+          <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
+            <Send className="w-4 h-4 text-white" />
+          </button>
+        </div>
+
+        {/* ── 祭拜动态（留言 + 访客行为合流） ── */}
+        <div className="mx-5 mt-5 mb-2">
+          <div className="flex items-center gap-2 mb-3">
+            <div className="flex-1 h-px bg-white/8" />
+            <span className="text-white/20 text-xs px-1">祭拜动态 · {DEMO_MESSAGES.length + SAMPLE_VISITORS.length} 条</span>
+            <div className="flex-1 h-px bg-white/8" />
+          </div>
+
+          {/* 合并留言与行为记录 */}
+          {(() => {
+            const feed = [
+              ...DEMO_MESSAGES.map(m => ({ type: 'message' as const, ...m })),
+              ...SAMPLE_VISITORS.map(v => ({ type: 'action' as const, name: v.name, text: v.action, time: v.time, emoji: v.emoji })),
+            ]
+            const visible = showAllMessages ? feed : feed.slice(0, 3)
+            return (
+              <>
+                <div className="space-y-4">
+                  {visible.map((item, i) => (
+                    <div key={i} className="flex gap-3">
+                      <div className="w-8 h-8 bg-white/8 rounded-full flex items-center justify-center text-sm flex-shrink-0">{item.emoji}</div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-white/60 text-xs font-medium">{item.name}</span>
+                          <span className="text-white/20 text-xs">{item.time}</span>
+                        </div>
+                        {item.type === 'message'
+                          ? <p className="text-white/45 text-sm leading-relaxed">{item.text}</p>
+                          : <p className="text-white/30 text-sm">{item.text}</p>
+                        }
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {feed.length > 3 && (
+                  <button onClick={() => setShowAllMessages(v => !v)}
+                    className="mt-4 w-full text-white/25 text-xs border border-white/8 py-2 rounded-xl active:bg-white/5">
+                    {showAllMessages ? '收起' : `查看更多 ${feed.length - 3} 条`}
+                  </button>
+                )}
+              </>
+            )
+          })()}
+        </div>
       </div>
 
       {/* AI 对话 — 全屏沉浸式 */}

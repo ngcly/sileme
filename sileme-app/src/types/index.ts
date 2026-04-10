@@ -43,6 +43,7 @@ export type PageType =
   | 'life-script'
   | 'notifications'
   | 'life-station'
+  | 'funeral-service'
 
 export interface ServiceItem {
   id: string

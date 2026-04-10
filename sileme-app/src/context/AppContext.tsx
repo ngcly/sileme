@@ -923,6 +923,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       case '1': setCurrentPage('planning'); break
       case '2': setCurrentPage('life-station'); break
       case '3': setCurrentPage('theater'); break
+      case '4': setCurrentPage('funeral-service'); break
       case '5': setCurrentPage('nearby-map'); break
       case '6': setCurrentPage('encyclopedia'); break
     }

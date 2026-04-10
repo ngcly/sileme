@@ -78,6 +78,7 @@ export default function HomePage() {
     { id: '1', title: '临终规划', icon: <FileText className="w-6 h-6" />, color: 'bg-[#2E4E7E]' },
     { id: '3', title: '云上灵堂', icon: <Film className="w-6 h-6" />, color: 'bg-amber-500' },
     { id: '2', title: '生命驿站', icon: <HeartHandshake className="w-6 h-6" />, color: 'bg-teal-500' },
+    { id: '4', title: '服务预约', icon: <ShoppingCart className="w-6 h-6" />, color: 'bg-[#9C2B2B]' },
     { id: '5', title: '周边服务', icon: <MapPin className="w-6 h-6" />, color: 'bg-sky-500' },
     { id: '6', title: '丧葬百科', icon: <BookOpen className="w-6 h-6" />, color: 'bg-violet-500' },
   ]
@@ -165,7 +166,7 @@ export default function HomePage() {
             />
           )}
           <span className="text-white font-medium text-sm relative z-10">
-            {isLongPressing ? `${Math.round(longPressProgress)}%` : '长按启动一键入土'}
+            {isLongPressing ? `${Math.round(longPressProgress)}%` : '长按启动一键收尸'}
           </span>
         </div>
       </div>

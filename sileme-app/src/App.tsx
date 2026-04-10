@@ -45,6 +45,7 @@ import ReincarnationPage from '@/pages/reincarnation/ReincarnationPage'
 import LifeCountdownPage from '@/pages/life-countdown/LifeCountdownPage'
 import LifeScriptPage from '@/pages/life-script/LifeScriptPage'
 import LifeStationPage from '@/pages/life-station/LifeStationPage'
+import FuneralServicePage from '@/pages/funeral-service/FuneralServicePage'
 
 function AppContent() {
   const {
@@ -96,6 +97,7 @@ function AppContent() {
       case 'life-countdown': return <LifeCountdownPage />
       case 'life-script': return <LifeScriptPage />
       case 'life-station': return <LifeStationPage />
+      case 'funeral-service': return <FuneralServicePage />
       default: return <HomePage />
     }
   }
