@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation, useSoul } from '@/contexts'
 import { ChevronRight, Plus, Bell, ChevronDown, ChevronUp, Clock, Bot, Upload, X, MessageCircle, Sparkles, Edit3 } from 'lucide-react'
 
 // ── Reminder helpers ──────────────────────────────────────────────────────────
@@ -64,7 +64,8 @@ type SectionKey = 'timeline' | 'avatar' | 'reminder'
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function MemorialPage() {
-  const { setCurrentPage, prevPage, memorials } = useAppContext()
+  const { setCurrentPage, prevPage } = useNavigation()
+  const { memorials } = useSoul()
 
   const demoMemorials = memorials.length > 0 ? memorials : [
     { id: 'demo', name: '张建国', birthDate: '1950-03-12', deathDate: '2024-11-05', avatar: '👴', biography: '一生勤劳朴实，深爱家人。', visits: 128 }

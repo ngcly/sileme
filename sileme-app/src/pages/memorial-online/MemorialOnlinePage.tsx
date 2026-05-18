@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
-import { ChevronRight, ChevronDown, ChevronUp, Search, Send, MessageCircle, Sparkles, X, Users, BookOpen, Film, Heart } from 'lucide-react'
+import { useNavigation } from '@/contexts'
+import { ChevronRight, Search, Send, MessageCircle, Sparkles, X, Users, BookOpen, Film, Heart } from 'lucide-react'
 import MemorialOfferings, { type OfferingKey, OFFERING_DEFAULTS } from '@/components/MemorialOfferings'
 
 const PUBLIC_MEMORIALS = [
@@ -109,7 +109,7 @@ function AvatarImg({ src, size = 'w-full h-full', rounded = 'rounded-full' }: { 
 }
 
 export default function MemorialOnlinePage() {
-  const { setCurrentPage } = useAppContext()
+  const { setCurrentPage } = useNavigation()
 
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(null)

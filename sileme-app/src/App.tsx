@@ -1,6 +1,5 @@
 import { Heart } from 'lucide-react'
-import { AppProvider } from '@/context/AppContext'
-import { useAppContext } from '@/hooks/useAppContext'
+import { CompositeProvider, useNavigation, useSoul, useHome } from '@/contexts'
 import BottomNav from '@/components/layout/BottomNav'
 
 // Pages
@@ -46,13 +45,13 @@ import LifeCountdownPage from '@/pages/life-countdown/LifeCountdownPage'
 import LifeScriptPage from '@/pages/life-script/LifeScriptPage'
 import LifeStationPage from '@/pages/life-station/LifeStationPage'
 import FuneralServicePage from '@/pages/funeral-service/FuneralServicePage'
+import PickupCustomPage from '@/pages/pickup/PickupCustomPage'
 
 function AppContent() {
-  const {
-    currentPage,
-    memorialInviteId, setMemorialInviteId, setMemorialInviteDone,
-    showConfirmModal, setShowConfirmModal, setCurrentPage,
-  } = useAppContext()
+  const { currentPage } = useNavigation()
+  const { memorialInviteId, setMemorialInviteId, setMemorialInviteDone } = useSoul()
+  const { showConfirmModal, setShowConfirmModal } = useHome()
+  const { setCurrentPage } = useNavigation()
 
   const renderCurrentPage = () => {
     switch (currentPage) {
@@ -98,6 +97,7 @@ function AppContent() {
       case 'life-script': return <LifeScriptPage />
       case 'life-station': return <LifeStationPage />
       case 'funeral-service': return <FuneralServicePage />
+      case 'pickup-custom': return <PickupCustomPage />
       default: return <HomePage />
     }
   }
@@ -163,7 +163,7 @@ function AppContent() {
                   取消
                 </button>
                 <button
-                  onClick={() => { setShowConfirmModal(false); setCurrentPage('service-custom') }}
+                  onClick={() => { setShowConfirmModal(false); setCurrentPage('pickup-custom') }}
                   className="flex-1 py-3 bg-red-500 text-white rounded-xl font-medium"
                 >
                   确认
@@ -179,8 +179,8 @@ function AppContent() {
 
 export default function App() {
   return (
-    <AppProvider>
+    <CompositeProvider>
       <AppContent />
-    </AppProvider>
+    </CompositeProvider>
   )
 }

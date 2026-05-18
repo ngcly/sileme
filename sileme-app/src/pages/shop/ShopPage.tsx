@@ -1,46 +1,10 @@
-import { useAppContext } from '@/hooks/useAppContext'
-import { Heart, Search, Bell, Home, Sparkles, BookOpen, User, ChevronRight, ChevronDown, MapPin, Music, Image, Users, Plus, Check, Clock, Shield, Smile, Leaf, ShoppingCart, Video, HeartHandshake, FileText, Phone, Stethoscope, Plane, Save, X, Edit3, Smartphone, Zap, Tv, Star, Send, MessageCircle, Flame, Wifi, WifiOff, Activity, Package, GitBranch, Navigation, Award } from 'lucide-react'
+import { useNavigation, useShop, useSoul } from '@/contexts'
+import { ChevronRight, Check, MessageCircle, Plus, Search, ShoppingCart, X } from 'lucide-react'
 
 export default function ShopPage() {
+  const { setCurrentPage } = useNavigation()
   const {
-    activeTab, setActiveTab, currentPage, setCurrentPage, prevPage, setPrevPage,
-    expandedSection, setExpandedSection, isLongPressing, longPressProgress,
-    showConfirmModal, setShowConfirmModal, handleLongPressStart, handleLongPressEnd,
-    selectedDisposal, setSelectedDisposal, additionalServices, toggleService,
-    showARView, setShowARView, arScanning, arScanDone, arSelectedPlotId, setArSelectedPlotId,
-    arViewMode, setArViewMode, arPlotFilter, setArPlotFilter, favoritePlotIds,
-    arActionMode, setArActionMode, arBookingDate, setArBookingDate,
-    arBookingTime, setArBookingTime, arDoneType, setArDoneType,
-    arPurpose, setArPurpose, arOriginTab, setArOriginTab,
-    arSweepMemorialId, setArSweepMemorialId, arSweepActions, setArSweepActions,
-    arSweepMessage, setArSweepMessage, arSweepShowMsg, setArSweepShowMsg,
-    arSweepFeedback, setArSweepFeedback, arSweepStage, setArSweepStage,
-    arSweepScanning, setArSweepScanning, arSweepOfferings, setArSweepOfferings,
-    arSweepAiPrayer, setArSweepAiPrayer, arSweepAiPrayerLoading, setArSweepAiPrayerLoading,
-    arSweepFamilyShared, setArSweepFamilyShared,
-    handleArStartScan, handleArExit, handleArSweepAction, handleArSweepAiPrayer,
-    handleToggleFavoritePlot, getBookingDates,
-    emergencyContacts, setEmergencyContacts, contactFormOpen, setContactFormOpen,
-    contactEditingId, setContactEditingId, contactForm, setContactForm,
-    contactDeleteId, setContactDeleteId, openContactAdd, openContactEdit,
-    handleContactSave, handleContactDelete, handleContactSetPrimary, handleContactMoveUp,
-    wills, setWills, willFormOpen, setWillFormOpen, willEditingId, setWillEditingId,
-    willForm, setWillForm, willDeleteId, setWillDeleteId, willExpandId, setWillExpandId,
-    openWillAdd, openWillEdit, handleWillSave, handleWillDelete,
-    handleWillToggleActive, handleWillBlockchain, willBlockchaining,
-    medicalWish, setMedicalWish, medicalSaved, handleMedicalSave,
-    funeralPref, setFuneralPref, funeralSaved, handleFuneralSave,
-    funeralMusicGenerating, funeralMusicSuggestions, handleFuneralMusicAI,
-    checklistItems, legacyItems, setLegacyItems,
-    legacyFormOpen, setLegacyFormOpen, legacyEditingId, setLegacyEditingId,
-    legacyForm, setLegacyForm, legacyDeleteId, setLegacyDeleteId,
-    legacyFilter, setLegacyFilter, filteredLegacy,
-    openLegacyAdd, openLegacyEdit, handleLegacySave, handleLegacyDelete,
-    LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META,
-    memorials, memorialInviteId, setMemorialInviteId,
-    memorialInviteDone, setMemorialInviteDone,
-    deviceConnected, setDeviceConnected, alertThreshold, setAlertThreshold,
-    secondDevice, setSecondDevice, shopProducts, shopCategory, setShopCategory,
+    shopProducts, shopCategory, setShopCategory,
     cartItems, setCartItems, shopSearchQuery, setShopSearchQuery,
     shopVoiceActive, setShopVoiceActive, shopARProductId, setShopARProductId,
     shopARStage, setShopARStage, shopARMaterial, setShopARMaterial,
@@ -49,28 +13,8 @@ export default function ShopPage() {
     shopSceneDone, setShopSceneDone, shopCheckoutOpen, setShopCheckoutOpen,
     shopOrderDone, setShopOrderDone, cartTotal, filteredProducts,
     handleAddToCart, handleShopVoiceSearch, handleShopARStart, handleShopARScan, getSceneProducts,
-    matchState, handleSoulMatch,
-    treePoints, setTreePoints, waterCooldown, handleWaterTree, getTreeStage,
-    nearbyFilter, setNearbyFilter, filteredNearby,
-    nearbyMapView, setNearbyMapView, nearbyMapCategory, setNearbyMapCategory,
-    nearbyMapSelected, setNearbyMapSelected, nearbyReviewInput, setNearbyReviewInput,
-    nearbyReviews, setNearbyReviews,
-    familyMembers, setFamilyMembers, aiGenerating, showAddMember, setShowAddMember,
-    newMemberName, setNewMemberName, newMemberRelation, setNewMemberRelation,
-    handleAiGenerate, handleAddFamilyMember,
-    barrageInput, setBarrageInput, barrageMessages, candleCount, setCandleCount,
-    flowerCount, setFlowerCount, handleSendBarrage,
-    griefMode, setGriefMode, privacySettings, setPrivacySettings,
-    selectedArticle, setSelectedArticle,
-    installmentPlan, setInstallmentPlan, completedTasks, setCompletedTasks,
-    notifTab, setNotifTab, joinedGroupId, setJoinedGroupId,
-    groupJoinDone, setGroupJoinDone, cultureMapRegion, setCultureMapRegion,
-    cultureMapProvince, setCultureMapProvince, cultureUnlocked, setCultureUnlocked,
-    counselEmotion, setCounselEmotion, counselActiveTab, setCounselActiveTab,
-    counselingCounselorId, setCounselingCounselorId, counselingMode, setCounselingMode,
-    counselingNote, setCounselingNote, counselingDone, setCounselingDone,
-    handleServiceCardClick,
-  } = useAppContext()
+  } = useShop()
+  const { treePoints } = useSoul()
 const arProduct = shopProducts.find(p => p.id === shopARProductId)
     const sceneProducts = shopSceneDone ? getSceneProducts() : []
     const sceneAge = parseInt(shopSceneAge) || 0

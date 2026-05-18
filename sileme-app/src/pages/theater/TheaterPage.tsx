@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation, useSoul } from '@/contexts'
 import { ChevronRight, ChevronDown, ChevronUp, Settings, Send, Play, BookOpen, Film, Upload, Plus, X, Sparkles, Share2, Download, MessageCircle, Copy, Check } from 'lucide-react'
 
 import MemorialOfferings, { type OfferingKey, OFFERING_DEFAULTS } from '@/components/MemorialOfferings'
@@ -66,7 +66,8 @@ function AvatarImg({ src, size = 'w-full h-full', rounded = 'rounded-full' }: { 
 }
 
 export default function TheaterPage() {
-  const { setCurrentPage, setPrevPage, memorials } = useAppContext()
+  const { setCurrentPage, setPrevPage } = useNavigation()
+  const { memorials } = useSoul()
 
   const demoMemorials = memorials.length > 0 ? memorials : [
     { id: 'demo', name: '张建国', birthDate: '1950-03-12', deathDate: '2024-11-05', avatar: 'https://api.dicebear.com/7.x/adventurer/png?seed=zhangjiangguo&size=400&backgroundColor=0d1b2a', biography: '一生勤劳朴实，深爱家人。', visits: 128 }

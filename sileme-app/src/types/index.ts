@@ -1,4 +1,4 @@
-export type TabType = 'home' | 'soul' | 'shop' | 'counsel' | 'profile'
+export type TabType = 'home' | 'soul' | 'shop' | 'profile'
 export type PageType =
   | 'home'
   | 'service'
@@ -44,6 +44,7 @@ export type PageType =
   | 'notifications'
   | 'life-station'
   | 'funeral-service'
+  | 'pickup-custom'
 
 export interface ServiceItem {
   id: string

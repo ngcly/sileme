@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation, useExplore } from '@/contexts'
 import { ChevronRight, MapPin, BookOpen, Shield, Users, Search, Clock, Eye } from 'lucide-react'
 import type { PageType } from '@/types'
 
@@ -114,7 +114,8 @@ const ARTICLES = [
 const CATEGORIES: Category[] = ['全部', '习俗', '法律', '规划', '科普']
 
 export default function EncyclopediaPage() {
-  const { setCurrentPage, setCultureMapRegion, setCultureMapProvince, setSelectedArticle } = useAppContext()
+  const { setCurrentPage } = useNavigation()
+  const { setCultureMapRegion, setCultureMapProvince, setSelectedArticle } = useExplore()
   const [activeCategory, setActiveCategory] = useState<Category>('全部')
   const [searchQuery, setSearchQuery] = useState('')
 

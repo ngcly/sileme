@@ -1,19 +1,9 @@
 import { Home, Sparkles, ShoppingCart, User } from 'lucide-react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation, HIDE_BOTTOM_NAV_PAGES } from '@/contexts'
 import type { TabType, PageType } from '@/types'
 
-const HIDE_BOTTOM_NAV_PAGES: PageType[] = [
-  'vigil',          // 全屏沉浸式守夜仪式
-  'theater',        // 全屏视频放映厅
-  'soul-match',     // 全屏滑动匹配
-  'ar-graffiti',    // AR全屏
-  'life-script',    // 全屏创作工坊
-  'reincarnation',  // 全屏游戏
-  'life-countdown', // 全屏倒计时游戏
-]
-
 export default function BottomNav() {
-  const { activeTab, setActiveTab, currentPage, setCurrentPage } = useAppContext()
+  const { activeTab, setActiveTab, currentPage, setCurrentPage } = useNavigation()
 
   if (HIDE_BOTTOM_NAV_PAGES.includes(currentPage)) return null
 

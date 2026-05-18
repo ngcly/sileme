@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation } from '@/contexts'
 import { ChevronRight, Shuffle, Check, Sparkles, ShoppingCart, PartyPopper } from 'lucide-react'
 
 // ── 定制数据 ────────────────────────────────────────────────────────────────
@@ -141,7 +141,7 @@ function OptionChip({
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 ${
+      className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 touch-pan-y ${
         selected
           ? 'bg-[#9C2B2B]/15 border-[#9C2B2B]/50 shadow-sm'
           : 'bg-white border-gray-100 active:bg-gray-50'
@@ -179,7 +179,7 @@ function MultiChip({
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 ${
+      className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 touch-pan-y ${
         selected
           ? 'bg-[#2E4E7E]/10 border-[#2E4E7E]/40'
           : 'bg-white border-gray-100 active:bg-gray-50'
@@ -225,7 +225,7 @@ function Section({ title, subtitle, emoji, children }: { title: string; subtitle
 // ── 主组件 ─────────────────────────────────────────────────────────────────
 
 export default function PickupCustomPage() {
-  const { setCurrentPage } = useAppContext()
+  const { setCurrentPage } = useNavigation()
 
   const [mode, setMode] = useState<'default' | 'diy'>('default')
   const [sel, setSel] = useState<Selections>(DEFAULT_SELECTIONS)
@@ -260,7 +260,7 @@ export default function PickupCustomPage() {
   // ── 提交成功 ──────────────────────────────────────────────────────────────
   if (submitted) {
     return (
-      <div className="fixed inset-0 overflow-y-auto bg-gray-50 flex flex-col items-center justify-center px-8 pb-20 text-center">
+      <div className="fixed inset-0 overflow-y-scroll bg-gray-50 flex flex-col items-center justify-center px-8 pb-20 text-center">
         <div className="text-6xl mb-5 animate-bounce">🎉</div>
         <h1 className="text-2xl font-bold text-gray-800 mb-2">订单已提交！</h1>
         <p className="text-gray-500 text-sm mb-1">专属顾问将在 <span className="text-[#9C2B2B] font-medium">15 分钟内</span> 联系您的紧急联系人</p>
@@ -320,7 +320,7 @@ export default function PickupCustomPage() {
 
   // ── 主页面 ────────────────────────────────────────────────────────────────
   return (
-    <div className="fixed inset-0 overflow-y-auto bg-gray-50">
+    <div className="h-screen overflow-y-auto bg-gray-50 pb-32" style={{ WebkitOverflowScrolling: 'touch' }}>
 
       {/* Header */}
       <div className="bg-gradient-to-b from-[#9C2B2B] to-[#7a1f1f] pt-12 pb-5 px-5">
@@ -361,6 +361,7 @@ export default function PickupCustomPage() {
         </div>
       </div>
 
+      {/* 内容区 */}
       <div className="px-5 mt-4">
 
         {/* ── 默认方案 ── */}
@@ -475,7 +476,7 @@ export default function PickupCustomPage() {
       </div>
 
       {/* ── 底部价格栏 + 提交 ── */}
-      <div className="sticky bottom-0 bg-white border-t border-gray-100 px-5 pt-3 pb-8 shadow-lg z-10">
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-5 pt-3 pb-8 shadow-lg z-10">
         <div className="flex items-center justify-between mb-3">
           <div>
             <p className="text-xs text-gray-400">

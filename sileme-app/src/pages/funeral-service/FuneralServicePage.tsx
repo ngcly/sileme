@@ -16,7 +16,7 @@ import {
   Bell,
   Users,
 } from 'lucide-react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation } from '@/contexts'
 
 const PACKAGES = [
   {
@@ -139,7 +139,7 @@ const BILLING_ITEMS = [
 ]
 
 export default function FuneralServicePage() {
-  const { setCurrentPage } = useAppContext()
+  const { setCurrentPage } = useNavigation()
 
   const [view, setView] = useState<'main' | 'order'>('main')
   const [mainTab, setMainTab] = useState<'packages' | 'services' | 'proxy'>('packages')

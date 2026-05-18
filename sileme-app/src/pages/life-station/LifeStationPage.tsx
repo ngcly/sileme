@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useAppContext } from '@/hooks/useAppContext'
+import { useNavigation } from '@/contexts'
 import { ChevronRight, Heart, Smile, Phone } from 'lucide-react'
 
 const MOODS = [
@@ -25,7 +25,7 @@ const HOTLINES = [
 ]
 
 export default function LifeStationPage() {
-  const { setCurrentPage } = useAppContext()
+  const { setCurrentPage } = useNavigation()
   const [mood, setMood] = useState<string | null>(null)
 
   return (
