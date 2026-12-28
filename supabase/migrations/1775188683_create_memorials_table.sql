@@ -13,4 +13,4 @@ CREATE TABLE IF NOT EXISTS memorials (
   is_public BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

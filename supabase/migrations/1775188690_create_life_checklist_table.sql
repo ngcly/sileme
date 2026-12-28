@@ -12,4 +12,4 @@ CREATE TABLE IF NOT EXISTS life_checklist (
   priority TEXT DEFAULT 'normal',
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

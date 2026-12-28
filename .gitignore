@@ -1,4 +1,24 @@
-# wrangler files
+# Dependencies & build outputs
+node_modules
+.pnpm-store
+dist
+dist-ssr
+*.local
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Editor & OS files
+.idea
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+
+# Wrangler & environment files
 .wrangler
 .dev.vars*
 !.dev.vars.example

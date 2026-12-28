@@ -16,4 +16,4 @@ CREATE TABLE IF NOT EXISTS service_orders (
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

@@ -1,16 +1,8 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { TabType, PageType } from '@/types'
+import { HIDE_BOTTOM_NAV_PAGES, type PageType } from '@/routes/registry'
+import type { TabType } from '@/types'
 
-export const HIDE_BOTTOM_NAV_PAGES: PageType[] = [
-  'vigil',
-  'theater',
-  'soul-match',
-  'ar-graffiti',
-  'life-script',
-  'reincarnation',
-  'life-countdown',
-  'pickup-custom',
-]
+export { HIDE_BOTTOM_NAV_PAGES }
 
 interface NavigationContextValue {
   activeTab: TabType

@@ -1,110 +1,30 @@
+import { Suspense } from 'react'
 import { Heart } from 'lucide-react'
 import { CompositeProvider, useNavigation, useSoul, useHome } from '@/contexts'
+import { PAGE_REGISTRY } from '@/routes/registry'
 import BottomNav from '@/components/layout/BottomNav'
 
-// Pages
-import HomePage from '@/pages/home/HomePage'
-import SoulPage from '@/pages/soul/SoulPage'
-import ShopPage from '@/pages/shop/ShopPage'
-import ProfilePage from '@/pages/profile/ProfilePage'
-import PlanningPage from '@/pages/planning/PlanningPage'
-import WillPage from '@/pages/will/WillPage'
-import ContactsPage from '@/pages/contacts/ContactsPage'
-import MedicalPage from '@/pages/medical/MedicalPage'
-import FuneralPage from '@/pages/funeral/FuneralPage'
-import ServiceCustomPage from '@/pages/service/ServiceCustomPage'
-import EncyclopediaPage from '@/pages/encyclopedia/EncyclopediaPage'
-import ChecklistPage from '@/pages/checklist/ChecklistPage'
-import LegacyPage from '@/pages/legacy/LegacyPage'
-import MemorialPage from '@/pages/memorial/MemorialPage'
-import DevicePage from '@/pages/device/DevicePage'
-import SoulMatchPage from '@/pages/soul-match/SoulMatchPage'
-import VigilPage from '@/pages/vigil/VigilPage'
-import EcoGamePage from '@/pages/eco-game/EcoGamePage'
-import CounselPage from '@/pages/counsel/CounselPage'
-import NearbyPage from '@/pages/nearby/NearbyPage'
-import ExpertPage from '@/pages/expert/ExpertPage'
-import FamilyTreePage from '@/pages/family-tree/FamilyTreePage'
-import OrdersPage from '@/pages/orders/OrdersPage'
-import PrivacyPage from '@/pages/privacy/PrivacyPage'
-import CustomsPage from '@/pages/customs/CustomsPage'
-import PolicyPage from '@/pages/policy/PolicyPage'
-import LifeEduPage from '@/pages/life-edu/LifeEduPage'
-import TheaterPage from '@/pages/theater/TheaterPage'
-import ArticlePage from '@/pages/article/ArticlePage'
-import PointsPage from '@/pages/points/PointsPage'
-import InsurancePage from '@/pages/insurance/InsurancePage'
-import GroupCremationPage from '@/pages/group-cremation/GroupCremationPage'
-import CultureMapPage from '@/pages/culture-map/CultureMapPage'
-import NearbyMapPage from '@/pages/nearby-map/NearbyMapPage'
-import MemorialOnlinePage from '@/pages/memorial-online/MemorialOnlinePage'
-import NotificationsPage from '@/pages/notifications/NotificationsPage'
-import ArGraffitiPage from '@/pages/ar-graffiti/ArGraffitiPage'
-import ReincarnationPage from '@/pages/reincarnation/ReincarnationPage'
-import LifeCountdownPage from '@/pages/life-countdown/LifeCountdownPage'
-import LifeScriptPage from '@/pages/life-script/LifeScriptPage'
-import LifeStationPage from '@/pages/life-station/LifeStationPage'
-import FuneralServicePage from '@/pages/funeral-service/FuneralServicePage'
-import PickupCustomPage from '@/pages/pickup/PickupCustomPage'
+function PageFallback() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 text-gray-400 text-sm">
+      页面加载中...
+    </div>
+  )
+}
 
 function AppContent() {
-  const { currentPage } = useNavigation()
+  const { currentPage, setCurrentPage } = useNavigation()
   const { memorialInviteId, setMemorialInviteId, setMemorialInviteDone } = useSoul()
   const { showConfirmModal, setShowConfirmModal } = useHome()
-  const { setCurrentPage } = useNavigation()
 
-  const renderCurrentPage = () => {
-    switch (currentPage) {
-      case 'planning': return <PlanningPage />
-      case 'will': return <WillPage />
-      case 'contacts': return <ContactsPage />
-      case 'medical': return <MedicalPage />
-      case 'funeral': return <FuneralPage />
-      case 'service':
-      case 'service-custom': return <ServiceCustomPage />
-      case 'soul': return <SoulPage />
-      case 'memorial': return <MemorialPage />
-      case 'encyclopedia': return <EncyclopediaPage />
-      case 'profile': return <ProfilePage />
-      case 'checklist': return <ChecklistPage />
-      case 'legacy': return <LegacyPage />
-      case 'device': return <DevicePage />
-      case 'shop': return <ShopPage />
-      case 'soul-match': return <SoulMatchPage />
-      case 'vigil': return <VigilPage />
-      case 'eco-game': return <EcoGamePage />
-      case 'counsel': return <CounselPage />
-      case 'nearby': return <NearbyPage />
-      case 'expert': return <ExpertPage />
-      case 'family-tree': return <FamilyTreePage />
-      case 'orders': return <OrdersPage />
-      case 'privacy': return <PrivacyPage />
-      case 'customs': return <CustomsPage />
-      case 'policy': return <PolicyPage />
-      case 'life-edu': return <LifeEduPage />
-      case 'theater': return <TheaterPage />
-      case 'article': return <ArticlePage />
-      case 'points': return <PointsPage />
-      case 'insurance': return <InsurancePage />
-      case 'group-cremation': return <GroupCremationPage />
-      case 'culture-map': return <CultureMapPage />
-      case 'nearby-map': return <NearbyMapPage />
-      case 'memorial-online': return <MemorialOnlinePage />
-      case 'notifications': return <NotificationsPage />
-      case 'ar-graffiti': return <ArGraffitiPage />
-      case 'reincarnation': return <ReincarnationPage />
-      case 'life-countdown': return <LifeCountdownPage />
-      case 'life-script': return <LifeScriptPage />
-      case 'life-station': return <LifeStationPage />
-      case 'funeral-service': return <FuneralServicePage />
-      case 'pickup-custom': return <PickupCustomPage />
-      default: return <HomePage />
-    }
-  }
+  // Note: Active page is resolved via PAGE_REGISTRY — see .agents/notes/implemented/architecture/2026-12-28-page-registry-and-code-splitting.md
+  const ActivePage = PAGE_REGISTRY[currentPage].component
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {renderCurrentPage()}
+      <Suspense fallback={<PageFallback />}>
+        <ActivePage />
+      </Suspense>
 
       <BottomNav />
 
@@ -128,7 +48,7 @@ function AppContent() {
                 </button>
                 <button
                   onClick={() => {
-                    setMemorialInviteDone(prev => [...prev, memorialInviteId!])
+                    setMemorialInviteDone(prev => [...prev, memorialInviteId])
                     setMemorialInviteId(null)
                   }}
                   className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-xl font-medium"

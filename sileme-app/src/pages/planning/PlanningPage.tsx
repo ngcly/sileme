@@ -1,14 +1,13 @@
-import { useNavigation, usePlanning, useSoul } from '@/contexts'
+import { useNavigation, usePlanning } from '@/contexts'
 import type { PageType } from '@/types'
 import { Check, ChevronRight, FileText, Image, Phone, Plane, Stethoscope } from 'lucide-react'
 
 export default function PlanningPage() {
-  const { setCurrentPage, handleServiceCardClick } = useNavigation()
+  const { setCurrentPage } = useNavigation()
   const {
     emergencyContacts, wills, medicalSaved, funeralSaved,
-    checklistItems, legacyItems, legacyFilter, setLegacyFilter, filteredLegacy,
+    checklistItems, legacyItems,
   } = usePlanning()
-  const { LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META } = useSoul()
 
   const planningModules = [
     { id: 'will', title: '遗嘱管理', icon: <FileText className="w-7 h-7" />, color: 'bg-blue-500', desc: '财产分配与法律文件', badge: wills.length > 0 ? '已设置' : undefined },

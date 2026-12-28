@@ -12,4 +12,4 @@ CREATE TABLE IF NOT EXISTS emergency_contacts (
   notify_order INTEGER DEFAULT 1,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

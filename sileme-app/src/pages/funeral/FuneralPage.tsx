@@ -1,13 +1,23 @@
+import { useState } from 'react'
 import { useNavigation, usePlanning, useAR } from '@/contexts'
 import { Check, ChevronRight, MapPin, Save } from 'lucide-react'
 
 export default function FuneralPage() {
-  const { activeTab, setActiveTab, setCurrentPage, handleServiceCardClick } = useNavigation()
-  const {
-    funeralPref, setFuneralPref, funeralSaved, handleFuneralSave,
-    funeralMusicGenerating, funeralMusicSuggestions, handleFuneralMusicAI,
-  } = usePlanning()
+  const { setActiveTab, setCurrentPage } = useNavigation()
+  const { funeralPref, setFuneralPref, funeralSaved, handleFuneralSave } = usePlanning()
   const { setArOriginTab, setArPurpose, setArViewMode, setShowARView } = useAR()
+
+  const [musicGenerating, setMusicGenerating] = useState(false)
+  const [musicSuggestions, setMusicSuggestions] = useState<string[]>([])
+
+  const handleMusicAI = () => {
+    setMusicGenerating(true)
+    setMusicSuggestions([])
+    setTimeout(() => {
+      setMusicSuggestions(['《高山流水》古琴独奏', '《送别》李叔同词·弘一法师', '《梁祝》小提琴协奏曲'])
+      setMusicGenerating(false)
+    }, 1800)
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen pb-20">
@@ -124,11 +134,11 @@ export default function FuneralPage() {
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-medium text-gray-800">音乐偏好</h3>
             <button
-              onClick={handleFuneralMusicAI}
-              disabled={funeralMusicGenerating}
+              onClick={handleMusicAI}
+              disabled={musicGenerating}
               className="flex items-center gap-1.5 bg-[#2E4E7E]/10 text-[#2E4E7E] text-xs px-3 py-1.5 rounded-full active:scale-95 transition-transform disabled:opacity-50"
             >
-              {funeralMusicGenerating ? '生成中…' : '✨ AI推荐曲目'}
+              {musicGenerating ? '生成中…' : '✨ AI推荐曲目'}
             </button>
           </div>
           <input
@@ -138,10 +148,10 @@ export default function FuneralPage() {
             placeholder="请输入您希望播放的音乐"
             className="w-full p-3 bg-gray-50 rounded-xl text-sm"
           />
-          {funeralMusicSuggestions.length > 0 && (
+          {musicSuggestions.length > 0 && (
             <div className="mt-3 space-y-2">
               <p className="text-xs text-gray-400">AI 推荐 · 点击采用</p>
-              {funeralMusicSuggestions.map((song, i) => (
+              {musicSuggestions.map((song, i) => (
                 <button
                   key={i}
                   onClick={() => setFuneralPref({...funeralPref, musicPreferences: song})}

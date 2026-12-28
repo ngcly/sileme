@@ -10,4 +10,4 @@ CREATE TABLE IF NOT EXISTS end_of_life_plans (
   is_active BOOLEAN DEFAULT true,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

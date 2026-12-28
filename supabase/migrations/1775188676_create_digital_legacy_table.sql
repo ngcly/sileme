@@ -12,4 +12,4 @@ CREATE TABLE IF NOT EXISTS digital_legacy (
   notes TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

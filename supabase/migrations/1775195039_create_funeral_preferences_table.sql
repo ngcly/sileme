@@ -18,4 +18,4 @@ CREATE TABLE IF NOT EXISTS funeral_preferences (
   special_instructions TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

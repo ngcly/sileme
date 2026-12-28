@@ -11,4 +11,4 @@ CREATE TABLE IF NOT EXISTS profiles (
   health_devices JSONB DEFAULT '[]',
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);

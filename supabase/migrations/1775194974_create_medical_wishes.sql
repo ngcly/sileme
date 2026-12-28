@@ -13,4 +13,4 @@ CREATE TABLE IF NOT EXISTS medical_wishes (
   additional_notes TEXT,
   created_at TIMESTAMPTZ DEFAULT now(),
   updated_at TIMESTAMPTZ DEFAULT now()
-);;
+);
