@@ -16,9 +16,9 @@ const groups = [
       { people: 10, discount: '6折', saving: '省约 ¥1,600' },
     ]
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
+      <div className="bg-surface min-h-screen pb-20">
         {/* 头部 */}
-        <div className="bg-gradient-to-br from-violet-700 to-purple-800 pt-12 pb-6 px-5">
+        <div className="bg-gradient-to-br from-brand to-brand-deep pt-12 pb-6 px-5">
           <div className="flex items-center gap-3 mb-3">
             <button onClick={() => setCurrentPage('shop')} className="text-white">
               <ChevronRight className="w-5 h-5 rotate-180" />
@@ -34,7 +34,7 @@ const groups = [
               <div key={t.people} className="bg-white/10 rounded-xl p-2.5 text-center border border-white/20">
                 <div className="text-white font-bold text-lg">{t.discount}</div>
                 <div className="text-white/60 text-[10px] mt-0.5">{t.people}人成团</div>
-                <div className="text-[#C9A962] text-[10px] mt-0.5">{t.saving}</div>
+                <div className="text-accent text-[10px] mt-0.5">{t.saving}</div>
               </div>
             ))}
           </div>
@@ -42,7 +42,7 @@ const groups = [
 
         <div className="p-5 space-y-4">
           {/* 说明 */}
-          <div className="bg-violet-50 border border-violet-200 rounded-2xl p-4 text-xs text-violet-700 space-y-1">
+          <div className="bg-brand/10 border border-brand/20 rounded-2xl p-4 text-xs text-brand space-y-1">
             <p className="font-medium">📋 参团说明</p>
             <p>• 拼单成功后，所有成员在同一档期（同一天）完成火化</p>
             <p>• 家属全程在不同等候室，隐私独立，互不干扰</p>

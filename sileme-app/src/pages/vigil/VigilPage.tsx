@@ -9,7 +9,7 @@ export default function VigilPage() {
   } = useSoul()
 
   return (
-    <div className="bg-gray-900 min-h-screen pb-20 flex flex-col">
+    <div className="bg-immersive min-h-screen pb-20 flex flex-col">
       <div className="pt-12 px-5 pb-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button onClick={() => setCurrentPage('soul')} className="text-white">
@@ -116,7 +116,7 @@ export default function VigilPage() {
         />
         <button
           onClick={handleSendBarrage}
-          className="w-10 h-10 bg-[#2E4E7E] rounded-full flex items-center justify-center flex-shrink-0"
+          className="w-10 h-10 bg-brand rounded-full flex items-center justify-center flex-shrink-0"
         >
           <Send className="w-4 h-4 text-white" />
         </button>

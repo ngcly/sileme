@@ -1,5 +1,5 @@
 import { useNavigation } from '@/contexts'
-import { ChevronRight } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function CustomsPage() {
   const { setCurrentPage } = useNavigation()
@@ -12,16 +12,13 @@ const regions = [
       { name: '新疆', custom: '穆斯林聚居区遵循伊斯兰土葬礼仪，亡者三日内下葬，禁止焚烧纸钱。', color: 'bg-teal-50 text-teal-700 border-teal-100' },
     ]
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-          <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">地域风俗</h1>
-          </div>
-          <p className="text-white/70 text-sm">中国各地殡葬文化与民间习俗</p>
-        </div>
+      <div className="bg-surface min-h-screen pb-20">
+        <PageHeader
+          title="地域风俗"
+          subtitle="中国各地殡葬文化与民间习俗"
+          variant="gradient"
+          onBack={() => setCurrentPage('encyclopedia')}
+        />
         <div className="p-5 space-y-3">
           {regions.map(r => (
             <div key={r.name} className={`rounded-2xl p-4 border ${r.color}`}>

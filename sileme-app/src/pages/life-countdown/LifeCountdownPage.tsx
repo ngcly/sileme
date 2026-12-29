@@ -13,7 +13,7 @@ const tasks = [
     const yearsLeft = 50
     const completedPts = tasks.filter(t => t.done).reduce((s, t) => s + t.pts, 0)
     return (
-      <div className="bg-gradient-to-b from-gray-900 to-red-950 min-h-screen pb-20">
+      <div className="bg-immersive min-h-screen pb-20">
         <div className="pt-12 pb-6 px-5">
           <div className="flex items-center gap-3">
             <button onClick={() => setCurrentPage('soul')} className="text-white">

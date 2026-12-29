@@ -1,5 +1,5 @@
 import { useNavigation } from '@/contexts'
-import { ChevronRight } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function LifeEduPage() {
   const { setCurrentPage } = useNavigation()
@@ -12,16 +12,13 @@ const topics = [
       { icon: '🌏', title: '世界各地的告别仪式', desc: '从墨西哥亡灵节到日本盂兰盆节，感受多元的死亡文化', tag: '文化多样' },
     ]
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-          <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => setCurrentPage('life-station')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">生命教育</h1>
-          </div>
-          <p className="text-white/70 text-sm">理解死亡，更好地活着</p>
-        </div>
+      <div className="bg-surface min-h-screen pb-20">
+        <PageHeader
+          title="生命教育"
+          subtitle="理解死亡，更好地活着"
+          variant="gradient"
+          onBack={() => setCurrentPage('life-station')}
+        />
         <div className="p-5 space-y-3">
           <div className="bg-white rounded-2xl p-4 shadow-sm text-center">
             <div className="text-3xl mb-2">🕯️</div>
@@ -36,7 +33,7 @@ const topics = [
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-sm font-medium text-gray-800">{t.title}</span>
-                  <span className="text-xs px-1.5 py-0.5 bg-[#C9A962]/15 text-[#8B6914] rounded">{t.tag}</span>
+                  <span className="text-xs px-1.5 py-0.5 bg-accent/15 text-accent-deep rounded">{t.tag}</span>
                 </div>
                 <p className="text-xs text-gray-500 leading-relaxed">{t.desc}</p>
               </div>

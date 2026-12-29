@@ -33,9 +33,9 @@ const earnTasks = [
       '传播': 'bg-pink-100 text-pink-700',
     }
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
+      <div className="bg-surface min-h-screen pb-20">
         {/* 顶部积分卡 */}
-        <div className="bg-gradient-to-br from-[#2E4E7E] to-[#1a3358] pt-12 pb-8 px-5">
+        <div className="bg-gradient-to-br from-brand to-brand-deep pt-12 pb-8 px-5">
           <div className="flex items-center gap-3 mb-5">
             <button onClick={() => setCurrentPage('profile')} className="text-white">
               <ChevronRight className="w-5 h-5 rotate-180" />
@@ -46,7 +46,7 @@ const earnTasks = [
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-white/60 text-sm">当前积分</p>
-                <div className="text-4xl font-bold text-[#C9A962] mt-1">{treePoints}</div>
+                <div className="text-4xl font-bold text-accent mt-1">{treePoints}</div>
                 <p className="text-white/50 text-xs mt-1">积分越高，身后服务越优质</p>
               </div>
               <div className="text-right">
@@ -54,7 +54,7 @@ const earnTasks = [
                 <div className="text-xl font-bold text-white">+{completedTasks.length * 25}</div>
                 <button
                   onClick={() => setCurrentPage('eco-game')}
-                  className="mt-2 text-xs px-3 py-1 bg-[#C9A962] text-white rounded-full"
+                  className="mt-2 text-xs px-3 py-1 bg-accent text-white rounded-full"
                 >
                   去种树 →
                 </button>
@@ -68,7 +68,7 @@ const earnTasks = [
               </div>
               <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-[#C9A962] rounded-full"
+                  className="h-full bg-accent rounded-full"
                   style={{ width: `${Math.min(100, (treePoints / 500) * 100)}%` }}
                 />
               </div>
@@ -128,7 +128,7 @@ const earnTasks = [
                             setCompletedTasks(prev => [...prev, task.id])
                             setTreePoints(p => p + task.pts)
                           }}
-                          className="text-xs px-3 py-1.5 bg-[#2E4E7E] text-white rounded-full"
+                          className="text-xs px-3 py-1.5 bg-brand text-white rounded-full"
                         >
                           +{task.pts}分
                         </button>
@@ -141,8 +141,8 @@ const earnTasks = [
           </div>
 
           {/* 积分说明 */}
-          <div className="bg-[#2E4E7E]/5 rounded-2xl p-4 border border-[#2E4E7E]/10">
-            <h3 className="text-xs font-semibold text-[#2E4E7E] mb-2">积分制度说明</h3>
+          <div className="bg-brand/5 rounded-2xl p-4 border border-brand/10">
+            <h3 className="text-xs font-semibold text-brand mb-2">积分制度说明</h3>
             <ul className="text-xs text-gray-500 space-y-1">
               <li>• 积分永久有效，不设清零规则</li>
               <li>• 社区互助类任务积分是普通任务的 2 倍</li>

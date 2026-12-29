@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type { Memorial, FamilyMember } from '@/types'
+import { initialHallId } from '@/services/hallEntry'
 import { initialMemorials } from '@/mock/memorials'
 import { initialFamilyMembers, initialBarrageMessages } from '@/mock/soul'
 import { LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META } from '@/mock/legacy'
@@ -7,6 +8,8 @@ import { LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META } from '@/mock/legacy'
 interface SoulContextValue {
   // Memorials
   memorials: Memorial[]
+  selectedMemorialId: string
+  setSelectedMemorialId: (id: string) => void
   memorialInviteId: string | null
   setMemorialInviteId: (v: string | null) => void
   memorialInviteDone: string[]
@@ -58,6 +61,7 @@ const SoulContext = createContext<SoulContextValue | null>(null)
 export function SoulProvider({ children }: { children: ReactNode }) {
   // Memorials
   const [memorials] = useState<Memorial[]>(initialMemorials)
+  const [selectedMemorialId, setSelectedMemorialId] = useState(initialHallId ?? initialMemorials[0]?.id ?? '')
   const [memorialInviteId, setMemorialInviteId] = useState<string | null>(null)
   const [memorialInviteDone, setMemorialInviteDone] = useState<string[]>([])
 
@@ -129,6 +133,7 @@ export function SoulProvider({ children }: { children: ReactNode }) {
   return (
     <SoulContext.Provider value={{
       memorials,
+      selectedMemorialId, setSelectedMemorialId,
       memorialInviteId, setMemorialInviteId,
       memorialInviteDone, setMemorialInviteDone,
       matchState, setMatchState, handleSoulMatch,

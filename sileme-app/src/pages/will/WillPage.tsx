@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronRight, Edit3, Plus, X } from 'lucide-react'
+import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 import type { Will } from '@/types'
 
 const EMPTY_WILL = { title: '', content: '' }
@@ -40,22 +41,16 @@ export default function WillPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setCurrentPage('planning')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-medium">遗嘱管理</h1>
-          </div>
-          <span className="text-white/60 text-sm">{wills.length} 份</span>
-        </div>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="遗嘱管理"
+        onBack={() => setCurrentPage('planning')}
+        right={<span className="text-white/60 text-sm">{wills.length} 份</span>}
+      />
 
       <div className="p-5 space-y-4">
         {formOpen && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border-2 border-[#2E4E7E]">
+          <div className="bg-white rounded-2xl p-5 shadow-sm border-2 border-brand">
             <h3 className="font-medium text-gray-800 mb-4">{editingId ? '编辑遗嘱' : '新增遗嘱'}</h3>
             <div className="space-y-3">
               <div>
@@ -64,7 +59,7 @@ export default function WillPage() {
                   value={form.title}
                   onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                   placeholder="例：主遗嘱、补充遗嘱…"
-                  className="w-full p-3 bg-gray-50 rounded-xl text-sm outline-none border border-transparent focus:border-[#2E4E7E]"
+                  className="w-full p-3 bg-gray-50 rounded-xl text-sm outline-none border border-transparent focus:border-brand"
                 />
               </div>
               <div>
@@ -74,7 +69,7 @@ export default function WillPage() {
                   onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
                   placeholder="请详细描述您的财产分配意愿及其他遗嘱内容…"
                   rows={5}
-                  className="w-full p-3 bg-gray-50 rounded-xl text-sm resize-none outline-none border border-transparent focus:border-[#2E4E7E]"
+                  className="w-full p-3 bg-gray-50 rounded-xl text-sm resize-none outline-none border border-transparent focus:border-brand"
                 />
               </div>
               <div className="flex gap-3">
@@ -90,7 +85,7 @@ export default function WillPage() {
                 <button
                   onClick={handleSave}
                   disabled={!form.title.trim() || !form.content.trim()}
-                  className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-xl text-sm font-medium disabled:opacity-40"
+                  className="flex-1 py-3 bg-brand text-white rounded-xl text-sm font-medium disabled:opacity-40"
                 >
                   保存
                 </button>
@@ -153,7 +148,7 @@ export default function WillPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3 ml-2">
-                      <button onClick={() => openEdit(will)} className="text-[#2E4E7E]">
+                      <button onClick={() => openEdit(will)} className="text-brand">
                         <Edit3 className="w-4 h-4" />
                       </button>
                       <button onClick={() => setDeleteId(will.id)} className="text-red-400">
@@ -173,7 +168,7 @@ export default function WillPage() {
                   {will.content.length > 60 && (
                     <button
                       onClick={() => setExpandId(expandId === will.id ? null : will.id)}
-                      className="text-xs text-[#2E4E7E] mt-1"
+                      className="text-xs text-brand mt-1"
                     >
                       {expandId === will.id ? '收起' : '展开全文'}
                     </button>
@@ -190,7 +185,7 @@ export default function WillPage() {
                   {!will.isActive && (
                     <button
                       onClick={() => setActiveWill(will.id)}
-                      className="flex-1 py-3 text-sm text-[#2E4E7E] font-medium"
+                      className="flex-1 py-3 text-sm text-brand font-medium"
                     >
                       设为生效遗嘱
                     </button>
@@ -220,7 +215,7 @@ export default function WillPage() {
         {!formOpen && (
           <button
             onClick={openAdd}
-            className="w-full py-4 border-2 border-dashed border-[#2E4E7E] text-[#2E4E7E] rounded-2xl font-medium flex items-center justify-center gap-2"
+            className="w-full py-4 border-2 border-dashed border-brand text-brand rounded-2xl font-medium flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
             添加新遗嘱

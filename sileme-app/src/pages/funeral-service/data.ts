@@ -13,8 +13,8 @@ export const PACKAGES = [
     name: '传统型',
     price: 18800,
     tag: '家庭首选',
-    tagColor: 'bg-blue-50 text-[#2E4E7E]',
-    gradient: 'from-[#2E4E7E] to-[#1a3a5c]',
+    tagColor: 'bg-blue-50 text-brand',
+    gradient: 'from-brand to-brand-deep',
     items: ['专用灵车接运', '传统告别仪式（3小时）', '火化服务', '骨灰盒（精选红木）', '殡仪馆使用 4 小时', '鲜花布置', '悼词代写', '遗像制作'],
   },
   {
@@ -22,8 +22,8 @@ export const PACKAGES = [
     name: '定制型',
     price: 38800,
     tag: '尊享定制',
-    tagColor: 'bg-amber-50 text-[#8B6914]',
-    gradient: 'from-[#8B6914] to-[#C9A962]',
+    tagColor: 'bg-amber-50 text-accent-deep',
+    gradient: 'from-accent-deep to-accent',
     items: ['一对一全程服务顾问', '个性化灵车选择', '定制告别仪式（全天）', 'AI 生命纪录片', '虚拟纪念馆建设', '元宇宙陵园选购', '法事超度（可选）', '全程摄影摄像'],
   },
 ] as const

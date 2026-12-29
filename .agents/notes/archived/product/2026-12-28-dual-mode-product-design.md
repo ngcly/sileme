@@ -1,3 +1,5 @@
+> Superseded by `.agents/notes/proposed/product/2026-12-28-unified-ia-and-release-roadmap.md` and `.agents/notes/implemented/product/2026-12-28-serious-mode-and-unified-skeleton.md`. Frozen and immutable.
+
 # Dual-Mode Product Design v2.0 (吃瓜模式 vs. 办事模式)
 
 > Status: **Proposed** (migrated from raw product discussion previously stored in `sileme-app/README.md`; not yet implemented in code).

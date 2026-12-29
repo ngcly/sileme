@@ -1,9 +1,10 @@
-import { useNavigation, useExplore } from '@/contexts'
-import { ChevronRight } from 'lucide-react'
+import { useNavigation, useExplore, useProfile } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 
 export default function NotificationsPage() {
   const { setCurrentPage } = useNavigation()
   const { notifTab, setNotifTab } = useExplore()
+  const { seriousMode } = useProfile()
 const systemNotifs = [
       { id: 's1', icon: '📋', title: '遗嘱已安全保存', body: '您的遗嘱文件已加密存储，版本号 v3', time: '10分钟前', read: false },
       { id: 's2', icon: '🛡️', title: '数字遗产同步完成', body: '已同步 5 项数字资产至安全保险库', time: '2小时前', read: false },
@@ -18,27 +19,25 @@ const systemNotifs = [
       { id: 'c4', avatar: '🐱', name: '转生模拟器', title: '转生报告已更新', body: '您的最新投胎报告已生成，命运指数发生变化', time: '昨天 18:22', read: true },
       { id: 'c5', avatar: '📜', name: '人生剧本工坊', title: '剧本获得新解密', body: '您的「唐代行者」剧本在西安坐标被解密 +1 次', time: '2天前', read: true },
     ]
-    const list = notifTab === 'system' ? systemNotifs : socialNotifs
+    const activeTab = seriousMode ? 'system' : notifTab
+    const list = activeTab === 'system' ? systemNotifs : socialNotifs
     const unreadSystem = systemNotifs.filter(n => !n.read).length
     const unreadSocial = socialNotifs.filter(n => !n.read).length
 
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setCurrentPage('home')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl flex-1">消息通知</h1>
-            <button className="text-white/60 text-xs">全部已读</button>
-          </div>
-          {/* Tab 切换 */}
-          <div className="flex gap-2 mt-4">
-            {([['system', '系统通知', unreadSystem], ['social', '灵魂社交', unreadSocial]] as const).map(([key, label, count]) => (
-              <button
-                key={key}
-                onClick={() => setNotifTab(key)}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${notifTab === key ? 'bg-white text-[#2E4E7E]' : 'bg-white/20 text-white/70'}`}
+      <div className="bg-surface min-h-screen pb-20">
+        <PageHeader
+          title="消息通知"
+          onBack={() => setCurrentPage('home')}
+          right={<button className="text-white/60 text-xs">全部已读</button>}
+        >
+          {!seriousMode && (
+            <div className="flex gap-2 mt-4">
+              {([['system', '系统通知', unreadSystem], ['social', '灵魂社交', unreadSocial]] as const).map(([key, label, count]) => (
+                <button
+                  key={key}
+                  onClick={() => setNotifTab(key)}
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${notifTab === key ? 'bg-white text-brand' : 'bg-white/20 text-white/70'}`}
               >
                 {label}
                 {count > 0 && (
@@ -46,13 +45,14 @@ const systemNotifs = [
                 )}
               </button>
             ))}
-          </div>
-        </div>
+            </div>
+          )}
+        </PageHeader>
 
         <div className="divide-y divide-gray-100">
           {list.map(n => (
             <div key={n.id} className={`flex items-start gap-4 px-5 py-4 ${!n.read ? 'bg-white' : 'bg-gray-50'}`}>
-              <div className="w-11 h-11 rounded-2xl bg-[#2E4E7E]/10 flex items-center justify-center text-xl flex-shrink-0">
+              <div className="w-11 h-11 rounded-2xl bg-brand/10 flex items-center justify-center text-xl flex-shrink-0">
                 {'avatar' in n ? n.avatar : n.icon}
               </div>
               <div className="flex-1 min-w-0">
@@ -63,7 +63,7 @@ const systemNotifs = [
                   </div>
                   <span className="text-xs text-gray-400 flex-shrink-0">{n.time}</span>
                 </div>
-                {'name' in n && <div className="text-xs text-[#2E4E7E] mt-0.5">{n.name}</div>}
+                {'name' in n && <div className="text-xs text-brand mt-0.5">{n.name}</div>}
                 <p className="text-xs text-gray-500 mt-1 leading-relaxed">{n.body}</p>
               </div>
             </div>

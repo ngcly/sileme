@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronRight, Edit3, Plus, X } from 'lucide-react'
+import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 import type { EmergencyContact } from '@/types'
 
 const EMPTY_CONTACT = { name: '', relationship: '', phone: '', email: '', isPrimary: false }
@@ -51,18 +52,12 @@ export default function ContactsPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setCurrentPage('planning')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-medium">紧急联系人</h1>
-          </div>
-          <span className="text-white/60 text-sm">{emergencyContacts.length} 人</span>
-        </div>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="紧急联系人"
+        onBack={() => setCurrentPage('planning')}
+        right={<span className="text-white/60 text-sm">{emergencyContacts.length} 人</span>}
+      />
 
       <div className="p-5 space-y-3">
         <p className="text-xs text-gray-400">系统将按通知顺序联系紧急联系人，可上移调整顺序</p>
@@ -193,7 +188,7 @@ export default function ContactsPage() {
                   </div>
 
                   <div className="flex flex-col gap-2 ml-1">
-                    <button onClick={() => openEdit(contact)} className="text-[#2E4E7E]">
+                    <button onClick={() => openEdit(contact)} className="text-brand">
                       <Edit3 className="w-4 h-4" />
                     </button>
                     <button onClick={() => setDeleteId(contact.id)} className="text-red-400">
@@ -221,7 +216,7 @@ export default function ContactsPage() {
                   )}
                   <button
                     onClick={() => openEdit(contact)}
-                    className="flex-1 py-2 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-xl text-xs"
+                    className="flex-1 py-2 bg-brand/10 text-brand rounded-xl text-xs"
                   >
                     编辑
                   </button>

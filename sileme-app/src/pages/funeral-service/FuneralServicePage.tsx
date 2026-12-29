@@ -2,13 +2,14 @@ import { useState } from 'react'
 import {
   Check,
   ChevronDown,
-  ChevronRight,
   ChevronUp,
   MessageCircle,
   Phone,
   Sparkles,
 } from 'lucide-react'
 import { useNavigation } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { SeriousModeHint } from '@/components/SeriousModeHint'
 import { BookingSheet, type BookingTarget } from './BookingSheet'
 import { ConsultantChatModal } from './ConsultantChatModal'
 import { MOCK_ORDER, PACKAGES, SERVICE_CATEGORIES, SERVICES } from './data'
@@ -29,30 +30,28 @@ export default function FuneralServicePage() {
     serviceCategory === '全部' ? SERVICES : SERVICES.filter((s) => s.category === serviceCategory)
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
+    <div className="bg-surface min-h-screen pb-20">
       {view === 'order' ? (
         <OrderTrackingView onBack={() => setView('main')} />
       ) : (
         <>
-          <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setCurrentPage('home')}
-                className="flex items-center text-white/80"
-              >
-                <ChevronRight className="w-6 h-6 rotate-180" />
-              </button>
-              <h1 className="text-white text-lg font-bold">殡葬服务</h1>
-              <button onClick={() => setShowChat(true)} className="text-white/80">
+          <PageHeader
+            title="殡葬服务"
+            centered
+            onBack={() => setCurrentPage('home')}
+            right={
+              <button onClick={() => setShowChat(true)} aria-label="在线咨询" className="text-white/80">
                 <Phone className="w-5 h-5" />
               </button>
-            </div>
-          </div>
+            }
+          />
 
-          <div className="mx-5 mt-4 bg-white rounded-2xl p-4 shadow-sm border-l-4 border-[#C9A962]">
+          <SeriousModeHint />
+
+          <div className="mx-5 mt-4 surface-card border-accent/35 p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs text-[#C9A962] font-medium">进行中订单</p>
+                <p className="text-xs text-accent font-medium">进行中订单</p>
                 <p className="text-sm font-bold text-gray-800 mt-0.5">
                   {MOCK_ORDER.deceasedName} · {MOCK_ORDER.packageName}
                 </p>
@@ -63,7 +62,7 @@ export default function FuneralServicePage() {
               </div>
               <button
                 onClick={() => setView('order')}
-                className="bg-[#2E4E7E] text-white text-xs px-3 py-2 rounded-xl font-medium"
+                className="bg-brand text-white text-xs px-3 py-2 rounded-xl font-medium"
               >
                 查看进度
               </button>
@@ -74,7 +73,7 @@ export default function FuneralServicePage() {
             <button
               onClick={() => setMainTab('packages')}
               className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-                mainTab === 'packages' ? 'bg-[#2E4E7E] text-white' : 'text-gray-500'
+                mainTab === 'packages' ? 'bg-brand text-white' : 'text-gray-500'
               }`}
             >
               套餐推荐
@@ -82,7 +81,7 @@ export default function FuneralServicePage() {
             <button
               onClick={() => setMainTab('services')}
               className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-                mainTab === 'services' ? 'bg-[#2E4E7E] text-white' : 'text-gray-500'
+                mainTab === 'services' ? 'bg-brand text-white' : 'text-gray-500'
               }`}
             >
               单项服务
@@ -90,7 +89,7 @@ export default function FuneralServicePage() {
             <button
               onClick={() => setMainTab('proxy')}
               className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-                mainTab === 'proxy' ? 'bg-[#C9A962] text-white' : 'text-gray-500'
+                mainTab === 'proxy' ? 'bg-accent text-white' : 'text-gray-500'
               }`}
             >
               代祭扫墓
@@ -183,7 +182,7 @@ export default function FuneralServicePage() {
                     onClick={() => setServiceCategory(cat)}
                     className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
                       serviceCategory === cat
-                        ? 'bg-[#2E4E7E] text-white'
+                        ? 'bg-brand text-white'
                         : 'bg-white text-gray-500 shadow-sm'
                     }`}
                   >
@@ -211,12 +210,12 @@ export default function FuneralServicePage() {
                       <p className="text-xs text-gray-400 mt-0.5 truncate">{svc.desc}</p>
                     </div>
                     <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                      <span className="text-sm font-bold text-[#2E4E7E]">
+                      <span className="text-sm font-bold text-brand">
                         {svc.price === 0 ? '免费咨询' : `¥${svc.price.toLocaleString()}`}
                       </span>
                       <button
                         onClick={() => setBookingTarget({ packageId: null, serviceId: svc.id })}
-                        className="bg-[#2E4E7E] text-white text-xs px-3 py-1 rounded-lg"
+                        className="bg-brand text-white text-xs px-3 py-1 rounded-lg"
                       >
                         预约
                       </button>
@@ -235,7 +234,7 @@ export default function FuneralServicePage() {
         <div className="fixed bottom-24 right-5 z-40">
           <button
             onClick={() => setShowChat(true)}
-            className="w-12 h-12 bg-[#2E4E7E] rounded-full shadow-lg flex items-center justify-center relative"
+            className="w-12 h-12 bg-brand rounded-full shadow-lg flex items-center justify-center relative"
           >
             <MessageCircle className="w-6 h-6 text-white" />
             <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold px-1 py-0.5 rounded-full leading-none">

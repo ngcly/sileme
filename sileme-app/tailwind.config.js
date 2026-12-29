@@ -16,39 +16,60 @@ module.exports = {
 			},
 		},
 		extend: {
+			fontFamily: {
+				editorial: [
+					'"Songti SC"',
+					'"STSong"',
+					'"Noto Serif SC"',
+					'"Source Han Serif SC"',
+					'Georgia',
+					'serif',
+				],
+			},
 			colors: {
-				border: 'hsl(var(--border))',
-				input: 'hsl(var(--input))',
-				ring: 'hsl(var(--ring))',
-				background: 'hsl(var(--background))',
-				foreground: 'hsl(var(--foreground))',
-				primary: {
-					DEFAULT: '#2B5D3A',
-					foreground: 'hsl(var(--primary-foreground))',
+				// Semantic theme tokens backed by CSS variables in src/index.css
+				// Note: See .agents/notes/implemented/architecture/2026-12-29-unified-semantic-design-tokens.md
+				surface: {
+					DEFAULT: 'rgb(var(--surface-canvas) / <alpha-value>)',
+					card: 'rgb(var(--surface-card) / <alpha-value>)',
+					subtle: 'rgb(var(--surface-subtle) / <alpha-value>)',
+					border: 'rgb(var(--surface-border) / <alpha-value>)',
 				},
-				secondary: {
-					DEFAULT: '#4A90E2',
-					foreground: 'hsl(var(--secondary-foreground))',
+				brand: {
+					DEFAULT: 'rgb(var(--brand-rgb) / <alpha-value>)',
+					deep: 'rgb(var(--brand-deep-rgb) / <alpha-value>)',
+					foreground: '#FFFFFF',
+				},
+				alert: {
+					DEFAULT: 'rgb(var(--alert-rgb) / <alpha-value>)',
+					deep: 'rgb(var(--alert-deep-rgb) / <alpha-value>)',
+					foreground: '#FFFFFF',
 				},
 				accent: {
-					DEFAULT: '#F5A623',
-					foreground: 'hsl(var(--accent-foreground))',
+					DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+					deep: 'rgb(var(--accent-deep-rgb) / <alpha-value>)',
+					foreground: '#FFFFFF',
+				},
+				immersive: {
+					DEFAULT: 'rgb(var(--immersive-rgb) / <alpha-value>)',
+					card: 'rgb(var(--immersive-card-rgb) / <alpha-value>)',
+				},
+				border: 'rgb(var(--surface-border) / <alpha-value>)',
+				input: 'rgb(var(--surface-border) / <alpha-value>)',
+				ring: 'rgb(var(--brand-rgb) / <alpha-value>)',
+				background: 'rgb(var(--surface-canvas) / <alpha-value>)',
+				foreground: 'rgb(var(--ink-primary) / <alpha-value>)',
+				primary: {
+					DEFAULT: 'rgb(var(--brand-rgb) / <alpha-value>)',
+					foreground: '#FFFFFF',
 				},
 				destructive: {
-					DEFAULT: 'hsl(var(--destructive))',
-					foreground: 'hsl(var(--destructive-foreground))',
-				},
-				muted: {
-					DEFAULT: 'hsl(var(--muted))',
-					foreground: 'hsl(var(--muted-foreground))',
-				},
-				popover: {
-					DEFAULT: 'hsl(var(--popover))',
-					foreground: 'hsl(var(--popover-foreground))',
+					DEFAULT: 'rgb(var(--alert-rgb) / <alpha-value>)',
+					foreground: '#FFFFFF',
 				},
 				card: {
-					DEFAULT: 'hsl(var(--card))',
-					foreground: 'hsl(var(--card-foreground))',
+					DEFAULT: 'rgb(var(--surface-card) / <alpha-value>)',
+					foreground: 'rgb(var(--ink-primary) / <alpha-value>)',
 				},
 			},
 			borderRadius: {

@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react'
 import { useNavigation, useSoul } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { ChevronRight, Plus, Bell, ChevronDown, ChevronUp, Clock, Bot, Upload, X, MessageCircle, Sparkles, Edit3 } from 'lucide-react'
 
 // ── Reminder helpers ──────────────────────────────────────────────────────────
@@ -64,8 +65,8 @@ type SectionKey = 'timeline' | 'avatar' | 'reminder'
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export default function MemorialPage() {
-  const { setCurrentPage, prevPage } = useNavigation()
-  const { memorials } = useSoul()
+  const { setCurrentPage, prevPage, setPrevPage } = useNavigation()
+  const { memorials, setSelectedMemorialId } = useSoul()
 
   const demoMemorials = memorials.length > 0 ? memorials : [
     { id: 'demo', name: '张建国', birthDate: '1950-03-12', deathDate: '2024-11-05', avatar: '👴', biography: '一生勤劳朴实，深爱家人。', visits: 128 }
@@ -126,15 +127,8 @@ export default function MemorialPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage(prevPage || 'soul')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-medium">虚拟纪念馆</h1>
-        </div>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader title="纪念馆管理" onBack={() => setCurrentPage(prevPage || 'profile')} />
 
       <div className="p-5 space-y-4">
         {demoMemorials.map(memorial => {
@@ -162,10 +156,19 @@ export default function MemorialPage() {
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
                   <span className="text-sm text-gray-400">访问量: {memorial.visits ?? 0}</span>
                   <div className="flex gap-2">
-                    <button className="px-4 py-2 bg-[#C9A962]/10 text-[#C9A962] rounded-xl text-sm">祭奠</button>
+                    <button
+                      onClick={() => {
+                        setPrevPage('home')
+                        setSelectedMemorialId(memorial.id)
+                        setCurrentPage('theater')
+                      }}
+                      className="px-4 py-2 bg-accent/15 text-accent-deep rounded-xl text-sm font-medium"
+                    >
+                      去祭奠
+                    </button>
                     <button
                       onClick={() => editingId === memorial.id ? setEditingId(null) : openEdit(memorial)}
-                      className={`px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 ${editingId === memorial.id ? 'bg-[#2E4E7E] text-white' : 'bg-[#2E4E7E]/10 text-[#2E4E7E]'}`}
+                      className={`px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 ${editingId === memorial.id ? 'bg-brand text-white' : 'bg-brand/10 text-brand'}`}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       {editingId === memorial.id ? '完成' : '编辑'}
@@ -181,7 +184,7 @@ export default function MemorialPage() {
                       <input
                         value={editForm[memorial.id]?.name ?? ''}
                         onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], name: e.target.value } }))}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#2E4E7E]"
+                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-2">
@@ -191,7 +194,7 @@ export default function MemorialPage() {
                           type="date"
                           value={editForm[memorial.id]?.birthDate ?? ''}
                           onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], birthDate: e.target.value } }))}
-                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#2E4E7E]"
+                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
                         />
                       </div>
                       <div className="space-y-1">
@@ -200,7 +203,7 @@ export default function MemorialPage() {
                           type="date"
                           value={editForm[memorial.id]?.deathDate ?? ''}
                           onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], deathDate: e.target.value } }))}
-                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#2E4E7E]"
+                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
                         />
                       </div>
                     </div>
@@ -210,7 +213,7 @@ export default function MemorialPage() {
                         rows={2}
                         value={editForm[memorial.id]?.biography ?? ''}
                         onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], biography: e.target.value } }))}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#2E4E7E] resize-none"
+                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand resize-none"
                       />
                     </div>
 
@@ -400,10 +403,10 @@ export default function MemorialPage() {
                   className="w-full flex items-center justify-between px-5 py-3"
                 >
                   <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-[#2E4E7E]" />
+                    <Bell className="w-4 h-4 text-brand" />
                     <span className="text-sm font-medium text-gray-700">纪念日提醒</span>
                     {(r.deathOn || r.birthOn) && (
-                      <span className="text-xs bg-[#2E4E7E]/10 text-[#2E4E7E] px-2 py-0.5 rounded-full">
+                      <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full">
                         {[r.deathOn && '忌日', r.birthOn && '生日'].filter(Boolean).join(' · ')}
                       </span>
                     )}
@@ -414,7 +417,7 @@ export default function MemorialPage() {
                 {section === 'reminder' && (
                   <div className="px-5 pb-4 space-y-3">
                     {/* 忌日 */}
-                    <div className={`rounded-xl border p-4 ${r.deathOn ? 'border-[#2E4E7E]/30 bg-[#2E4E7E]/5' : 'border-gray-100 bg-gray-50'}`}>
+                    <div className={`rounded-xl border p-4 ${r.deathOn ? 'border-brand/30 bg-brand/5' : 'border-gray-100 bg-gray-50'}`}>
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <div className="flex items-center gap-2">
@@ -423,7 +426,7 @@ export default function MemorialPage() {
                           </div>
                           <p className="text-xs text-gray-400 mt-0.5">{formatMMDD(memorial.deathDate)}</p>
                         </div>
-                        <button onClick={() => setR(memorial.id, { deathOn: !r.deathOn })} className={`w-11 h-6 rounded-full transition-colors relative ${r.deathOn ? 'bg-[#2E4E7E]' : 'bg-gray-200'}`}>
+                        <button onClick={() => setR(memorial.id, { deathOn: !r.deathOn })} className={`w-11 h-6 rounded-full transition-colors relative ${r.deathOn ? 'bg-brand' : 'bg-gray-200'}`}>
                           <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${r.deathOn ? 'left-5' : 'left-0.5'}`} />
                         </button>
                       </div>
@@ -432,7 +435,7 @@ export default function MemorialPage() {
                           <div className="flex gap-1.5 flex-wrap mb-3">
                             {NOTIFY_OPTIONS.map(o => (
                               <button key={o.value} onClick={() => setR(memorial.id, { deathDays: o.value })}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${r.deathDays === o.value ? 'bg-[#2E4E7E] text-white border-[#2E4E7E]' : 'bg-white text-gray-500 border-gray-200'}`}>
+                                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${r.deathDays === o.value ? 'bg-brand text-white border-brand' : 'bg-white text-gray-500 border-gray-200'}`}>
                                 {o.label}
                               </button>
                             ))}
@@ -489,7 +492,7 @@ export default function MemorialPage() {
           )
         })}
 
-        <button className="w-full py-4 border-2 border-dashed border-[#C9A962] text-[#C9A962] rounded-2xl font-medium flex items-center justify-center gap-2">
+        <button className="w-full py-4 border-2 border-dashed border-accent text-accent rounded-2xl font-medium flex items-center justify-center gap-2">
           <Plus className="w-5 h-5" />
           创建纪念馆
         </button>

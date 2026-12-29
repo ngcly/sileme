@@ -9,7 +9,7 @@ const scripts = [
       { id: '3', author: '王浩然', title: '明代航海家郑和随行', era: '明朝', coord: '福建·泉州', unlocks: 312, preview: '七下西洋，见过比大明更大的世界…' },
     ]
     return (
-      <div className="bg-gradient-to-b from-gray-900 to-indigo-950 min-h-screen pb-20">
+      <div className="bg-immersive min-h-screen pb-20">
         <div className="pt-12 pb-6 px-5">
           <div className="flex items-center gap-3">
             <button onClick={() => setCurrentPage('soul')} className="text-white">

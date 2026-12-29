@@ -11,8 +11,8 @@ export default function FamilyTreePage() {
 const generations = [1, 2, 3, 4]
     const genLabels: Record<number, string> = { 1: '祖父母辈', 2: '父母辈', 3: '本人', 4: '子女辈' }
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
+      <div className="bg-surface min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button onClick={() => setCurrentPage('profile')} className="text-white">
@@ -55,7 +55,7 @@ const generations = [1, 2, 3, 4]
                           key={member.id}
                           className={`flex flex-col items-center px-3 py-2 rounded-xl min-w-[64px] ${
                             member.isUser
-                              ? 'bg-[#2E4E7E] text-white'
+                              ? 'bg-brand text-white'
                               : 'bg-gray-100 text-gray-700'
                           }`}
                         >
@@ -86,7 +86,7 @@ const generations = [1, 2, 3, 4]
             <h3 className="font-medium text-gray-800">家族成员 ({familyMembers.length}人)</h3>
             <button
               onClick={() => setShowAddMember(!showAddMember)}
-              className="flex items-center gap-1 text-[#2E4E7E] text-sm"
+              className="flex items-center gap-1 text-brand text-sm"
             >
               <Plus className="w-4 h-4" />
               添加成员
@@ -107,7 +107,7 @@ const generations = [1, 2, 3, 4]
                     key={i}
                     onClick={() => setNewMemberRelation(String(i + 1))}
                     className={`flex-1 py-2 rounded-xl text-xs transition-all ${
-                      newMemberRelation === String(i + 1) ? 'bg-[#2E4E7E] text-white' : 'bg-gray-100 text-gray-600'
+                      newMemberRelation === String(i + 1) ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600'
                     }`}
                   >
                     {label}
@@ -116,7 +116,7 @@ const generations = [1, 2, 3, 4]
               </div>
               <button
                 onClick={handleAddFamilyMember}
-                className="w-full py-3 bg-[#2E4E7E] text-white rounded-xl text-sm font-medium"
+                className="w-full py-3 bg-brand text-white rounded-xl text-sm font-medium"
               >
                 确认添加
               </button>
@@ -141,7 +141,7 @@ const generations = [1, 2, 3, 4]
 
         {/* 导出按钮 */}
         <div className="px-5 mt-5">
-          <button className="w-full py-4 bg-gradient-to-r from-[#C9A962] to-amber-500 text-white rounded-2xl font-medium flex items-center justify-center gap-2">
+          <button className="w-full py-4 bg-gradient-to-r from-accent to-amber-500 text-white rounded-2xl font-medium flex items-center justify-center gap-2">
             <Save className="w-5 h-5" />
             导出族谱
           </button>

@@ -5,7 +5,7 @@ export default function ReincarnationPage() {
   const { setCurrentPage } = useNavigation()
 const report = { animal: '挪威森林猫', prob: 73, country: '🇳🇴 挪威', era: '现代', trait: '独立、慵懒、擅长伪装深沉', lifespan: '15年', highlight: '将在奥斯陆某咖啡馆度过大半生，偶尔被游客拍照上传社媒' }
     return (
-      <div className="bg-gradient-to-b from-gray-900 to-amber-950 min-h-screen pb-20">
+      <div className="bg-immersive min-h-screen pb-20">
         <div className="pt-12 pb-6 px-5">
           <div className="flex items-center gap-3">
             <button onClick={() => setCurrentPage('soul')} className="text-white">

@@ -1,5 +1,20 @@
-import { useNavigation, useShop, useSoul } from '@/contexts'
-import { ChevronRight, Check, MessageCircle, Plus, Search, ShoppingCart, X } from 'lucide-react'
+import { useNavigation, useShop, useSoul, useProfile } from '@/contexts'
+import { SectionHeading, StampBadge } from '@/components/ui/EditorialPrimitives'
+import { getCopy } from '@/lib/copy'
+import {
+  Award,
+  Check,
+  ChevronRight,
+  Flame,
+  MessageCircle,
+  Plus,
+  Search,
+  ShoppingCart,
+  Siren,
+  Sparkles,
+  Users,
+  X,
+} from 'lucide-react'
 
 export default function ShopPage() {
   const { setCurrentPage } = useNavigation()
@@ -15,6 +30,8 @@ export default function ShopPage() {
     handleAddToCart, handleShopVoiceSearch, handleShopARStart, handleShopARScan, getSceneProducts,
   } = useShop()
   const { treePoints } = useSoul()
+  const { seriousMode } = useProfile()
+  const copy = getCopy(seriousMode)
 const arProduct = shopProducts.find(p => p.id === shopARProductId)
     const sceneProducts = shopSceneDone ? getSceneProducts() : []
     const sceneAge = parseInt(shopSceneAge) || 0
@@ -30,39 +47,46 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
     }
     return (
       <>
-        <div className="bg-gray-50 min-h-screen pb-32">
-          {/* 顶部 */}
-          <div className="bg-[#2E4E7E] pt-12 pb-3 px-5">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <button onClick={() => { setCurrentPage('home'); setShopVoiceActive('idle'); setShopSearchQuery('') }} className="text-white">
-                  <ChevronRight className="w-5 h-5 rotate-180" />
-                </button>
-                <h1 className="text-white font-bold text-xl">白事商城</h1>
+        <div className="bg-surface min-h-screen pb-32">
+          {/* 顶部：与其余主 Tab 统一的新中式弧底页头 */}
+          <div className="tab-hero-header pb-5">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="font-editorial text-white font-bold text-[22px] tracking-wide leading-tight">
+                  {copy.shopTitle}
+                </h1>
+                <p className="text-white/75 text-xs mt-0.5 tracking-wide">
+                  {seriousMode ? '严选丧葬用品与透明服务' : '器物甄选 · 应急直达与非遗匠作'}
+                </p>
               </div>
-              <button className="relative" onClick={() => setShopCheckoutOpen(true)}>
-                <ShoppingCart className="w-6 h-6 text-white" />
+              <button
+                className="relative w-9 h-9 bg-white/15 border border-white/15 rounded-full flex items-center justify-center"
+                onClick={() => setShopCheckoutOpen(true)}
+                aria-label="购物车"
+              >
+                <ShoppingCart className="w-4 h-4 text-white" strokeWidth={1.75} />
                 {cartItems.length > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-alert border border-white rounded-full text-[10px] text-white flex items-center justify-center tabular-nums">
                     {cartItems.reduce((s, i) => s + i.quantity, 0)}
                   </span>
                 )}
               </button>
             </div>
             {/* 搜索栏 */}
-            <div className="flex items-center bg-white/15 rounded-xl px-3 py-2 gap-2">
-              <Search className="w-4 h-4 text-white/60 flex-shrink-0" />
+            <div className="flex items-center bg-white/15 border border-white/15 rounded-xl px-3.5 py-2.5 gap-2">
+              <Search className="w-4 h-4 text-white/65 flex-shrink-0" strokeWidth={1.75} />
               <input
                 value={shopVoiceActive === 'done' ? '急需接尸用品' : shopSearchQuery}
                 onChange={e => { setShopSearchQuery(e.target.value); setShopVoiceActive('idle') }}
-                placeholder="搜索商品..."
-                className="flex-1 bg-transparent text-white text-sm placeholder-white/50 outline-none"
+                placeholder="搜索用品、花束或非遗器物..."
+                className="flex-1 bg-transparent text-white text-sm placeholder-white/55 outline-none"
               />
               <button
                 onClick={handleShopVoiceSearch}
-                className={`flex-shrink-0 ${shopVoiceActive === 'listening' ? 'text-red-300' : 'text-white/60'}`}
+                aria-label="语音搜索"
+                className={`flex-shrink-0 ${shopVoiceActive === 'listening' ? 'text-accent' : 'text-white/65'}`}
               >
-                <MessageCircle className="w-4 h-4" />
+                <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
               </button>
             </div>
           </div>
@@ -84,185 +108,133 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
             </div>
           )}
 
-          {/* 三大专区入口 */}
-          <div className="px-5 mt-4 grid grid-cols-3 gap-2">
-            <button
-              onClick={() => { setShopCategory('应急物资'); setShopVoiceActive('idle') }}
-              className="bg-red-500 rounded-2xl p-3 flex flex-col items-center gap-1 active:scale-95 transition-transform"
-            >
-              <span className="text-xl">🚨</span>
-              <span className="text-white text-xs font-medium">应急专区</span>
-              <span className="text-red-200 text-[10px]">30分钟达</span>
-            </button>
-            <button
-              onClick={() => { setShopSceneOpen(true); setShopSceneDone(false) }}
-              className="bg-gradient-to-b from-[#C9A962] to-amber-500 rounded-2xl p-3 flex flex-col items-center gap-1 active:scale-95 transition-transform"
-            >
-              <span className="text-xl">🤖</span>
-              <span className="text-white text-xs font-medium">AI推荐</span>
-              <span className="text-white/70 text-[10px]">场景定制</span>
-            </button>
-            <button
-              onClick={() => setShopCategory('非遗制品')}
-              className="bg-gradient-to-b from-purple-600 to-purple-700 rounded-2xl p-3 flex flex-col items-center gap-1 active:scale-95 transition-transform"
-            >
-              <span className="text-xl">🏮</span>
-              <span className="text-white text-xs font-medium">非遗匠人</span>
-              <span className="text-purple-200 text-[10px]">手作认证</span>
-            </button>
+          {/* 三大专区入口：与首页同源的细线白卡 */}
+          <div className="px-5 mt-5">
+            <SectionHeading title="甄选专区" meta="按场景快速选购" />
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                onClick={() => { setShopCategory('应急物资'); setShopVoiceActive('idle') }}
+                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-alert/10 text-alert flex items-center justify-center">
+                  <Siren className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <span className="text-gray-800 text-xs font-semibold">应急专区</span>
+                <span className="text-gray-400 text-[10px]">30 分钟直达</span>
+              </button>
+              <button
+                onClick={() => { setShopSceneOpen(true); setShopSceneDone(false) }}
+                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <span className="text-gray-800 text-xs font-semibold">AI 场景配</span>
+                <span className="text-gray-400 text-[10px]">按礼俗定制</span>
+              </button>
+              <button
+                onClick={() => setShopCategory('非遗制品')}
+                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
+                  <Award className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <span className="text-gray-800 text-xs font-semibold">非遗匠作</span>
+                <span className="text-gray-400 text-[10px]">手作认证</span>
+              </button>
+            </div>
           </div>
 
-          {/* 促销活动跑马灯 */}
-          <div className="mt-4 overflow-hidden">
-            {/* 标题行 */}
-            <div className="px-5 flex items-center gap-2 mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-              <span className="text-xs font-medium text-gray-500">限时优惠活动</span>
+          {/* 素雅票券式专题横滑（正经版隐藏恶搞促销） */}
+          {!seriousMode && (
+          <div className="mt-6">
+            <div className="px-5">
+              <SectionHeading title="特别企划" meta="趣味福利 · 仅供体验" />
             </div>
-            {/* 跑马灯容器：overflow-hidden 裁剪，内部无缝滚动 */}
-            <div className="overflow-hidden">
-              <div className="animate-marquee flex gap-3 w-max px-5">
-                {/* 原始组 */}
-                <div
-                  onClick={() => setCurrentPage('service-custom')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#C9A962] to-amber-500 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">✨</span>
-                    <span className="text-white font-bold text-sm">升天宝·分期付款</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">最高 12 期免息，每月仅需 ¥800 起</p>
-                  <div className="mt-2 text-white/60 text-[10px]">3 / 6 / 12 期可选 →</div>
+            <div className="flex gap-2.5 overflow-x-auto px-5 pb-1 scrollbar-hide">
+              <button
+                onClick={() => setCurrentPage('service-custom')}
+                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <StampBadge variant="gold">分期</StampBadge>
+                  <Sparkles className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
                 </div>
-                <div
-                  onClick={() => setCurrentPage('insurance')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#9C2B2B] to-red-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🔥</span>
-                    <span className="text-white font-bold text-sm">火化险</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">不满意可申请重烧，¥299/年起</p>
-                  <div className="mt-2 text-white/60 text-[10px]">查看保障详情 →</div>
+                <div className="font-editorial text-gray-900 font-bold text-sm">升天宝·免息分期</div>
+                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">最高 12 期免息，每月 ¥800 起</p>
+              </button>
+              <button
+                onClick={() => setCurrentPage('insurance')}
+                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <StampBadge variant="seal">保障</StampBadge>
+                  <Flame className="w-4 h-4 text-alert" strokeWidth={1.75} />
                 </div>
-                <div className="shrink-0 w-52 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl p-4 cursor-pointer">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🪦</span>
-                    <span className="text-white font-bold text-sm">第二碑半价</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">购墓碑后配偶/父母第二块享 5 折</p>
-                  <div className="mt-2 text-white/60 text-[10px]">截至 2026-06-30 →</div>
+                <div className="font-editorial text-gray-900 font-bold text-sm">火化险</div>
+                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">不满意可申请重烧，¥299/年起</p>
+              </button>
+              <button
+                onClick={() => setCurrentPage('group-cremation')}
+                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <StampBadge variant="ink">团购</StampBadge>
+                  <Users className="w-4 h-4 text-brand" strokeWidth={1.75} />
                 </div>
-                <div
-                  onClick={() => setCurrentPage('points')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#2E4E7E] to-blue-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🏆</span>
-                    <span className="text-white font-bold text-sm">积分兑好礼</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">互助赚积分，可抵殡葬服务费用</p>
-                  <div className="mt-2 text-white/60 text-[10px]">当前 {treePoints} 积分 →</div>
+                <div className="font-editorial text-gray-900 font-bold text-sm">拼单火化</div>
+                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">3 人 8 折 · 5 人 7 折 · 10 人 6 折</p>
+              </button>
+              <button
+                onClick={() => setCurrentPage('points')}
+                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <StampBadge variant="gold">积分</StampBadge>
+                  <Award className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
                 </div>
-                <div
-                  onClick={() => setCurrentPage('group-cremation')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">👥</span>
-                    <span className="text-white font-bold text-sm">拼单火化</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">3人8折·5人7折·10人6折，人越多越省</p>
-                  <div className="mt-2 text-white/60 text-[10px]">4 个团正在拼单 →</div>
-                </div>
-                {/* 无缝复制组（与原始组完全相同） */}
-                <div
-                  onClick={() => setCurrentPage('service-custom')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#C9A962] to-amber-500 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">✨</span>
-                    <span className="text-white font-bold text-sm">升天宝·分期付款</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">最高 12 期免息，每月仅需 ¥800 起</p>
-                  <div className="mt-2 text-white/60 text-[10px]">3 / 6 / 12 期可选 →</div>
-                </div>
-                <div
-                  onClick={() => setCurrentPage('insurance')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#9C2B2B] to-red-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🔥</span>
-                    <span className="text-white font-bold text-sm">火化险</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">不满意可申请重烧，¥299/年起</p>
-                  <div className="mt-2 text-white/60 text-[10px]">查看保障详情 →</div>
-                </div>
-                <div className="shrink-0 w-52 bg-gradient-to-br from-slate-600 to-slate-700 rounded-2xl p-4 cursor-pointer">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🪦</span>
-                    <span className="text-white font-bold text-sm">第二碑半价</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">购墓碑后配偶/父母第二块享 5 折</p>
-                  <div className="mt-2 text-white/60 text-[10px]">截至 2026-06-30 →</div>
-                </div>
-                <div
-                  onClick={() => setCurrentPage('points')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-[#2E4E7E] to-blue-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">🏆</span>
-                    <span className="text-white font-bold text-sm">积分兑好礼</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">互助赚积分，可抵殡葬服务费用</p>
-                  <div className="mt-2 text-white/60 text-[10px]">当前 {treePoints} 积分 →</div>
-                </div>
-                <div
-                  onClick={() => setCurrentPage('group-cremation')}
-                  className="shrink-0 w-52 bg-gradient-to-br from-violet-600 to-purple-700 rounded-2xl p-4 cursor-pointer"
-                >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span className="text-base">👥</span>
-                    <span className="text-white font-bold text-sm">拼单火化</span>
-                  </div>
-                  <p className="text-white/80 text-xs leading-relaxed">3人8折·5人7折·10人6折，人越多越省</p>
-                  <div className="mt-2 text-white/60 text-[10px]">4 个团正在拼单 →</div>
-                </div>
-              </div>
+                <div className="font-editorial text-gray-900 font-bold text-sm">积分兑礼</div>
+                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed tabular-nums">当前可用 {treePoints} 积分</p>
+              </button>
             </div>
           </div>
+          )}
 
           {/* 应急专区 banner */}
           {shopCategory === '应急物资' && (
-            <div className="mx-5 mt-4 bg-red-600 rounded-2xl p-4">
+            <div className="mx-5 mt-4 surface-card border-alert/30 bg-alert/10 p-4">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xl">🚨</span>
-                <span className="text-white font-bold">应急物资专区</span>
-                <span className="ml-auto text-xs bg-white/20 text-white px-2 py-0.5 rounded-full">30分钟达</span>
+                <Siren className="w-4 h-4 text-alert" strokeWidth={1.75} />
+                <span className="font-editorial text-gray-900 font-bold text-sm">应急物资专区</span>
+                <StampBadge variant="seal" className="ml-auto">30 分钟达</StampBadge>
               </div>
-              <p className="text-red-100 text-xs">覆盖北上广深等主要城市 · 24小时配送 · 专业殡仪级别</p>
+              <p className="text-gray-600 text-xs">覆盖北上广深等主要城市 · 24 小时配送 · 专业殡仪级别</p>
             </div>
           )}
 
           {/* 非遗专区 banner */}
           {shopCategory === '非遗制品' && (
-            <div className="mx-5 mt-4 bg-gradient-to-r from-purple-700 to-purple-600 rounded-2xl p-4">
+            <div className="mx-5 mt-4 surface-card border-accent/35 bg-accent/10 p-4">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xl">🏮</span>
-                <span className="text-white font-bold">非遗匠人专区</span>
-                <span className="ml-auto text-xs bg-white/20 text-white px-2 py-0.5 rounded-full">大师证书验证</span>
+                <Award className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
+                <span className="font-editorial text-gray-900 font-bold text-sm">非遗匠人专区</span>
+                <StampBadge variant="gold" className="ml-auto">大师认证</StampBadge>
               </div>
-              <p className="text-purple-100 text-xs">景泰蓝 · 苏绣 · 蜀锦 · 景德镇青花 — 传承千年工艺，致敬生命尊严</p>
+              <p className="text-gray-600 text-xs">景泰蓝 · 苏绣 · 蜀锦 · 景德镇青花 — 传承千年工艺，致敬生命尊严</p>
             </div>
           )}
 
           {/* 分类 Tab */}
-          <div className="px-5 mt-4 flex gap-2 overflow-x-auto pb-1">
+          <div className="px-5 mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
             {['全部', '应急物资', '骨灰盒', '寿衣', '鲜花', '祭祀用品', '非遗制品'].map(cat => (
               <button
                 key={cat}
                 onClick={() => { setShopCategory(cat); setShopVoiceActive('idle'); setShopSearchQuery('') }}
-                className={`flex-shrink-0 px-3 py-1.5 rounded-full text-sm transition-all ${shopCategory === cat ? 'bg-[#2E4E7E] text-white' : 'bg-white text-gray-600 shadow-sm'}`}
+                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  shopCategory === cat
+                    ? 'bg-brand border-brand text-white'
+                    : 'bg-surface-card border-surface-border text-gray-600'
+                }`}
               >
                 {cat}
               </button>
@@ -276,30 +248,41 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
               return (
                 <div
                   key={product.id}
-                  className={`bg-white rounded-2xl p-3 shadow-sm relative overflow-hidden ${product.isEmergency ? 'border border-red-200' : ''} ${product.isHeritage ? 'border border-purple-200' : ''}`}
+                  className="surface-card p-3.5 relative overflow-hidden flex flex-col"
                 >
-                  {/* 角标 */}
-                  {product.isEmergency && <span className="absolute top-2 left-2 bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">急</span>}
-                  {product.isHeritage && <span className="absolute top-2 left-2 bg-purple-600 text-white text-[9px] px-1.5 py-0.5 rounded-full">非遗</span>}
-                  {product.isRecommended && !product.isEmergency && !product.isHeritage && (
-                    <span className="absolute top-2 right-2 bg-[#C9A962] text-white text-[9px] px-1.5 py-0.5 rounded-full">推荐</span>
-                  )}
-                  {product.deliveryTime && (
-                    <span className="absolute top-2 right-2 bg-orange-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">{product.deliveryTime}</span>
-                  )}
-                  <div className="text-4xl mb-2 text-center mt-2">{product.emoji}</div>
-                  <div className="font-medium text-gray-800 text-xs leading-tight">{product.name}</div>
+                  <div className="flex items-center justify-between gap-1 min-h-[20px]">
+                    {product.isEmergency ? (
+                      <StampBadge variant="seal">急送</StampBadge>
+                    ) : product.isHeritage ? (
+                      <StampBadge variant="gold">非遗</StampBadge>
+                    ) : product.isRecommended ? (
+                      <StampBadge variant="ink">推荐</StampBadge>
+                    ) : (
+                      <span />
+                    )}
+                    {product.deliveryTime && (
+                      <span className="text-[10px] text-gray-400">{product.deliveryTime}</span>
+                    )}
+                  </div>
+                  <div className="text-3xl my-3 text-center">{product.emoji}</div>
+                  <div className="font-semibold text-gray-800 text-xs leading-snug">{product.name}</div>
                   {product.craftsmanName && (
-                    <div className="text-purple-600 text-[10px] mt-0.5">✦ {product.craftsmanName} · {product.craftsmanCert}</div>
+                    <div className="text-accent-deep text-[10px] mt-0.5 truncate">
+                      {product.craftsmanName} · {product.craftsmanCert}
+                    </div>
                   )}
                   {product.pattern && !product.isHeritage && (
-                    <div className="text-[#C9A962] text-[10px] mt-0.5">纹样：{product.pattern}</div>
+                    <div className="text-gray-400 text-[10px] mt-0.5">纹样：{product.pattern}</div>
                   )}
-                  <div className="flex items-center justify-between mt-2">
-                    <span className="text-[#9C2B2B] font-bold text-sm">¥{product.price.toLocaleString()}</span>
+                  <div className="flex items-center justify-between mt-auto pt-3">
+                    <span className="font-editorial text-alert font-bold text-sm tabular-nums">
+                      ¥{product.price.toLocaleString()}
+                    </span>
                     <button
                       onClick={() => handleAddToCart(product.id)}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all flex-shrink-0 ${inCart ? 'bg-[#2E4E7E] text-white' : 'bg-gray-100 text-gray-600'}`}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all flex-shrink-0 ${
+                        inCart ? 'bg-brand text-white' : 'bg-surface text-gray-600 border border-surface-border'
+                      }`}
                     >
                       {inCart ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                     </button>
@@ -307,12 +290,12 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                   {product.canARTryOn && (
                     <button
                       onClick={() => handleShopARStart(product.id)}
-                      className="w-full mt-2 py-1.5 border border-[#2E4E7E] text-[#2E4E7E] rounded-lg text-xs font-medium"
+                      className="w-full mt-2 py-1.5 border border-brand/30 bg-brand/5 text-brand rounded-lg text-[11px] font-medium"
                     >
-                      👗 AR试穿
+                      AR 实景试穿
                     </button>
                   )}
-                  {inCart && <div className="text-[10px] text-[#2E4E7E] mt-1 text-right">已加 ×{inCart.quantity}</div>}
+                  {inCart && <div className="text-[10px] text-brand mt-1 text-right tabular-nums">已加 ×{inCart.quantity}</div>}
                 </div>
               )
             })}
@@ -322,16 +305,16 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
           {cartItems.length > 0 && (
             <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-5 py-3 flex items-center gap-4">
               <button className="relative" onClick={() => setShopCheckoutOpen(true)}>
-                <ShoppingCart className="w-7 h-7 text-[#2E4E7E]" />
+                <ShoppingCart className="w-7 h-7 text-brand" />
                 <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">
                   {cartItems.reduce((s, i) => s + i.quantity, 0)}
                 </span>
               </button>
               <div>
                 <div className="text-xs text-gray-400">合计</div>
-                <div className="text-[#9C2B2B] font-bold">¥{cartTotal.toLocaleString()}</div>
+                <div className="text-alert font-bold">¥{cartTotal.toLocaleString()}</div>
               </div>
-              <button onClick={() => setShopCheckoutOpen(true)} className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-2xl font-medium">
+              <button onClick={() => setShopCheckoutOpen(true)} className="flex-1 py-3 bg-brand text-white rounded-2xl font-medium">
                 去结算
               </button>
             </div>
@@ -352,7 +335,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
 
             <div className="flex-1 relative overflow-hidden">
               <div
-                className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900"
+                className="absolute inset-0 bg-immersive"
                 style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,100,0.03) 3px, rgba(0,255,100,0.03) 4px)' }}
               />
               {/* 取景框 */}
@@ -366,8 +349,8 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                   <div className="text-8xl mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(201,169,98,0.4))' }}>🧍</div>
                   <p className="text-white font-medium text-lg mb-2">AR试穿</p>
                   <p className="text-white/50 text-sm mb-2 text-center px-8">{arProduct.name}</p>
-                  {arProduct.pattern && <p className="text-[#C9A962] text-xs mb-8">纹样：{arProduct.pattern}</p>}
-                  <button onClick={handleShopARScan} className="px-10 py-3 bg-[#C9A962] text-white rounded-full font-medium">
+                  {arProduct.pattern && <p className="text-accent text-xs mb-8">纹样：{arProduct.pattern}</p>}
+                  <button onClick={handleShopARScan} className="px-10 py-3 bg-accent text-white rounded-full font-medium">
                     开始体型扫描
                   </button>
                 </div>
@@ -400,7 +383,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                   >
                     {arProduct.emoji === '🧵' || arProduct.emoji === '🧶' ? '👘' : arProduct.emoji}
                   </div>
-                  <p className="text-[#C9A962] font-medium text-base">{arProduct.name}</p>
+                  <p className="text-accent font-medium text-base">{arProduct.name}</p>
                   {arProduct.pattern && <p className="text-white/50 text-xs mt-0.5">纹样：{arProduct.pattern}</p>}
                 </div>
               )}
@@ -415,7 +398,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                     <button
                       key={m}
                       onClick={() => setShopARMaterial(m)}
-                      className={`py-2 rounded-xl text-xs transition-colors ${shopARMaterial === m ? 'bg-[#C9A962] text-white' : 'bg-white/10 text-white/60'}`}
+                      className={`py-2 rounded-xl text-xs transition-colors ${shopARMaterial === m ? 'bg-accent text-white' : 'bg-white/10 text-white/60'}`}
                     >
                       <div>{materialMeta[m].label}</div>
                       <div className="text-[10px] mt-0.5 opacity-70">{materialMeta[m].reflect}</div>
@@ -423,18 +406,18 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                   ))}
                 </div>
                 {/* 反光滑块 */}
-                <p className="text-white/60 text-xs mb-1">反光强度 <span className="text-[#C9A962]">{shopARReflect}%</span></p>
+                <p className="text-white/60 text-xs mb-1">反光强度 <span className="text-accent">{shopARReflect}%</span></p>
                 <input
                   type="range" min={0} max={100} value={shopARReflect}
                   onChange={e => setShopARReflect(Number(e.target.value))}
-                  className="w-full accent-[#C9A962] mb-3"
+                  className="w-full accent-accent mb-3"
                 />
                 <div className="text-white/40 text-xs mb-3">{materialMeta[shopARMaterial].desc}</div>
                 <div className="flex gap-3">
                   <button onClick={() => setShopARProductId(null)} className="flex-1 py-3 border border-white/20 text-white/60 rounded-xl text-sm">取消</button>
                   <button
                     onClick={() => { handleAddToCart(arProduct.id); setShopARProductId(null) }}
-                    className="flex-1 py-3 bg-[#C9A962] text-white rounded-xl text-sm font-medium"
+                    className="flex-1 py-3 bg-accent text-white rounded-xl text-sm font-medium"
                   >
                     加入购物车
                   </button>
@@ -462,7 +445,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                       <button
                         key={g}
                         onClick={() => setShopSceneGender(g)}
-                        className={`py-3 rounded-xl border text-sm font-medium transition-colors ${shopSceneGender === g ? 'bg-[#2E4E7E] border-[#2E4E7E] text-white' : 'border-gray-200 text-gray-600'}`}
+                        className={`py-3 rounded-xl border text-sm font-medium transition-colors ${shopSceneGender === g ? 'bg-brand border-brand text-white' : 'border-gray-200 text-gray-600'}`}
                       >
                         {g === 'male' ? '👴 男性' : '👵 女性'}
                       </button>
@@ -478,7 +461,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                   />
                   <button
                     onClick={() => shopSceneAge ? setShopSceneDone(true) : null}
-                    className={`w-full py-3 rounded-xl font-medium text-sm ${shopSceneAge ? 'bg-[#C9A962] text-white' : 'bg-gray-100 text-gray-400'}`}
+                    className={`w-full py-3 rounded-xl font-medium text-sm ${shopSceneAge ? 'bg-accent text-white' : 'bg-gray-100 text-gray-400'}`}
                   >
                     生成推荐方案
                   </button>
@@ -495,9 +478,9 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                         <span className="text-2xl">{p.emoji}</span>
                         <div className="flex-1">
                           <div className="text-sm font-medium text-gray-800">{p.name}</div>
-                          {p.pattern && <div className="text-xs text-[#C9A962]">纹样：{p.pattern}</div>}
+                          {p.pattern && <div className="text-xs text-accent">纹样：{p.pattern}</div>}
                         </div>
-                        <span className="text-[#9C2B2B] font-bold text-sm">¥{p.price.toLocaleString()}</span>
+                        <span className="text-alert font-bold text-sm">¥{p.price.toLocaleString()}</span>
                       </div>
                     ))}
                   </div>
@@ -505,7 +488,7 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                     <button onClick={() => setShopSceneDone(false)} className="flex-1 py-3 border border-gray-200 text-gray-600 rounded-xl text-sm">重新选择</button>
                     <button
                       onClick={() => { sceneProducts.forEach(p => handleAddToCart(p.id)); setShopSceneOpen(false); setShopSceneDone(false) }}
-                      className="flex-1 py-3 bg-[#C9A962] text-white rounded-xl text-sm font-medium"
+                      className="flex-1 py-3 bg-accent text-white rounded-xl text-sm font-medium"
                     >
                       一键加入套餐
                     </button>
@@ -536,18 +519,18 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
                         <div className="text-sm font-medium text-gray-800">{p.name}</div>
                         <div className="text-xs text-gray-400">×{item.quantity}</div>
                       </div>
-                      <span className="text-[#9C2B2B] font-bold text-sm">¥{(p.price * item.quantity).toLocaleString()}</span>
+                      <span className="text-alert font-bold text-sm">¥{(p.price * item.quantity).toLocaleString()}</span>
                     </div>
                   )
                 })}
               </div>
               <div className="flex justify-between items-center py-3 border-t border-gray-100 mb-4">
                 <span className="text-gray-600 font-medium">合计</span>
-                <span className="text-[#9C2B2B] font-bold text-xl">¥{cartTotal.toLocaleString()}</span>
+                <span className="text-alert font-bold text-xl">¥{cartTotal.toLocaleString()}</span>
               </div>
               <button
                 onClick={() => setShopOrderDone(true)}
-                className="w-full py-3 bg-[#2E4E7E] text-white rounded-2xl font-medium"
+                className="w-full py-3 bg-brand text-white rounded-2xl font-medium"
               >
                 确认下单
               </button>
@@ -562,10 +545,10 @@ const arProduct = shopProducts.find(p => p.id === shopARProductId)
               </div>
               <h2 className="font-bold text-gray-800 text-xl mb-2">订单已提交</h2>
               <p className="text-gray-400 text-sm mb-1">专属顾问将在30分钟内联系您确认配送</p>
-              <p className="text-[#2E4E7E] font-medium text-sm mb-6">¥{cartTotal.toLocaleString()}</p>
+              <p className="text-brand font-medium text-sm mb-6">¥{cartTotal.toLocaleString()}</p>
               <button
                 onClick={() => { setShopOrderDone(false); setShopCheckoutOpen(false); setCartItems([]) }}
-                className="w-full py-3 bg-[#2E4E7E] text-white rounded-xl font-medium"
+                className="w-full py-3 bg-brand text-white rounded-xl font-medium"
               >
                 完成
               </button>

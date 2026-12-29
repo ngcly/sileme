@@ -29,10 +29,10 @@ export default function LifeStationPage() {
   const [mood, setMood] = useState<string | null>(null)
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
+    <div className="bg-surface min-h-screen pb-20">
 
       {/* Header + 情绪打卡 */}
-      <div className="bg-gradient-to-b from-rose-700 to-rose-500 pt-12 pb-6 px-5">
+      <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5">
         <div className="flex items-center gap-3 mb-1">
           <button onClick={() => setCurrentPage('home')} className="text-white">
             <ChevronRight className="w-5 h-5 rotate-180" />
@@ -70,14 +70,14 @@ export default function LifeStationPage() {
           onClick={() => setCurrentPage('counsel')}
           className="bg-white rounded-2xl shadow-sm overflow-hidden cursor-pointer active:scale-98 transition-transform"
         >
-          <div className="bg-gradient-to-r from-rose-500 to-rose-400 px-5 pt-5 pb-10">
+          <div className="bg-gradient-to-r from-brand to-brand-deep px-5 pt-5 pb-10">
             <Heart className="w-7 h-7 text-white mb-2" />
             <h3 className="text-white font-bold text-lg">心理援助</h3>
             <p className="text-white/80 text-sm mt-1">专业哀伤辅导，情绪陪伴与悲伤疏导</p>
           </div>
-          <div className="-mt-5 mx-4 mb-4 bg-white rounded-xl shadow-sm px-4 py-3 flex items-center justify-between">
+          <div className="-mt-5 mx-4 mb-4 bg-white rounded-xl border border-surface-border px-4 py-3 flex items-center justify-between">
             <div className="flex gap-2">
-              <span className="text-xs bg-rose-50 text-rose-500 px-2 py-1 rounded-full">在线咨询</span>
+              <span className="text-xs bg-brand/10 text-brand px-2 py-1 rounded-full">在线咨询</span>
               <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">专业认证</span>
               <span className="text-xs bg-gray-100 text-gray-500 px-2 py-1 rounded-full">匿名保密</span>
             </div>
@@ -108,8 +108,8 @@ export default function LifeStationPage() {
         {/* 紧急援助热线 */}
         <div className="bg-white rounded-2xl shadow-sm p-5">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-7 h-7 bg-[#2E4E7E]/10 rounded-lg flex items-center justify-center">
-              <Phone className="w-4 h-4 text-[#2E4E7E]" />
+            <div className="w-7 h-7 bg-brand/10 rounded-lg flex items-center justify-center">
+              <Phone className="w-4 h-4 text-brand" />
             </div>
             <h3 className="font-medium text-gray-800">紧急援助热线</h3>
             <span className="ml-auto text-xs text-gray-400">24小时 · 免费</span>
@@ -121,7 +121,7 @@ export default function LifeStationPage() {
                 <a
                   href={`tel:${h.number}`}
                   onClick={e => e.stopPropagation()}
-                  className="flex items-center gap-1.5 bg-[#2E4E7E]/8 text-[#2E4E7E] px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0"
+                  className="flex items-center gap-1.5 bg-brand/10 text-brand px-3 py-1.5 rounded-full text-xs font-medium flex-shrink-0"
                 >
                   <Phone className="w-3 h-3" />{h.number}
                 </a>

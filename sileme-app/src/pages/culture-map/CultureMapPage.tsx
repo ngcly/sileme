@@ -108,7 +108,7 @@ const regionsData = [
       const sp = hasSpecial ? (selectedProvinceData as typeof selectedProvinceData & { special: { id: string; name: string; requiredPts: number; content: string } }).special : null
 
       return (
-        <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-surface min-h-screen pb-20">
           <div className={`${selectedRegionData!.color} pt-12 pb-5 px-5`}>
             <div className="flex items-center gap-3 mb-1">
               <button onClick={() => setCultureMapProvince(null)} className="text-white">
@@ -122,7 +122,7 @@ const regionsData = [
           <div className="p-5 space-y-4">
             <div className="bg-white rounded-2xl p-5 shadow-sm">
               <h3 className="font-medium text-gray-800 mb-3 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#2E4E7E]" />
+                <BookOpen className="w-4 h-4 text-brand" />
                 主要习俗
               </h3>
               <p className="text-sm text-gray-600 leading-7">{selectedProvinceData.custom}</p>
@@ -158,7 +158,7 @@ const regionsData = [
                       {treePoints >= sp.requiredPts ? '消耗积分·立即解锁' : '积分不足，去赚取'}
                     </button>
                     {treePoints < sp.requiredPts && (
-                      <button onClick={() => setCurrentPage('points')} className="mt-2 text-xs text-[#2E4E7E] underline">
+                      <button onClick={() => setCurrentPage('points')} className="mt-2 text-xs text-brand underline">
                         前往积分中心
                       </button>
                     )}
@@ -181,7 +181,7 @@ const regionsData = [
     // ── 大区层 ──────────────────────────────────────────────
     if (cultureMapRegion && selectedRegionData) {
       return (
-        <div className="bg-gray-50 min-h-screen pb-20">
+        <div className="bg-surface min-h-screen pb-20">
           <div className={`${selectedRegionData.color} pt-12 pb-5 px-5`}>
             <div className="flex items-center gap-3 mb-1">
               <button onClick={() => setCultureMapRegion(null)} className="text-white">
@@ -228,8 +228,8 @@ const regionsData = [
 
     // ── 全国地图层 ───────────────────────────────────────────
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-5 px-5">
+      <div className="bg-surface min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-5 px-5">
           <div className="flex items-center gap-3 mb-1">
             <button onClick={() => { setCultureMapRegion(null); setCultureMapProvince(null); setCurrentPage('encyclopedia') }} className="text-white">
               <ChevronRight className="w-5 h-5 rotate-180" />
@@ -240,16 +240,16 @@ const regionsData = [
         </div>
 
         {/* 伪地图区域 */}
-        <div className="relative mx-5 mt-4 bg-[#EAF2FF] rounded-2xl overflow-hidden border border-[#2E4E7E]/10" style={{ height: 280 }}>
+        <div className="relative mx-5 mt-4 bg-[#EAF2FF] rounded-2xl overflow-hidden border border-brand/10" style={{ height: 280 }}>
           {/* 背景网格 */}
           <div className="absolute inset-0 opacity-10" style={{
-            backgroundImage: 'radial-gradient(circle, #2E4E7E 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(circle, var(--brand-primary) 1px, transparent 1px)',
             backgroundSize: '20px 20px',
           }} />
           <div className="relative w-full h-full">
             {/* 海洋背景提示 */}
-            <span className="absolute bottom-3 right-3 text-[10px] text-[#2E4E7E]/30 font-medium">太平洋</span>
-            <span className="absolute bottom-12 left-3 text-[10px] text-[#2E4E7E]/30 font-medium">印度洋</span>
+            <span className="absolute bottom-3 right-3 text-[10px] text-brand/30 font-medium">太平洋</span>
+            <span className="absolute bottom-12 left-3 text-[10px] text-brand/30 font-medium">印度洋</span>
             {regionsData.map(r => (
               <button
                 key={r.id}

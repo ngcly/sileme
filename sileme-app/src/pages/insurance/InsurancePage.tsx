@@ -16,9 +16,9 @@ const plans = [
         name: '全程殡葬险',
         price: '¥699/年',
         tag: '推荐',
-        tagColor: 'bg-[#2E4E7E]',
+        tagColor: 'bg-brand',
         features: ['火化险全部权益', '殡仪服务延误赔付', '墓地纠纷法律援助', '家属心理援助 3 次', '意外身故极速理赔'],
-        color: 'border-[#2E4E7E] bg-blue-50',
+        color: 'border-brand bg-blue-50',
       },
       {
         name: '数字遗产险',
@@ -30,8 +30,8 @@ const plans = [
       },
     ]
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-[#9C2B2B] to-[#7A2020] pt-12 pb-6 px-5">
+      <div className="bg-surface min-h-screen pb-20">
+        <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5">
           <div className="flex items-center gap-3 mb-2">
             <button onClick={() => setCurrentPage('shop')} className="text-white">
               <ChevronRight className="w-5 h-5 rotate-180" />
@@ -59,7 +59,7 @@ const plans = [
               )}
               <div className="flex items-end gap-2 mb-3">
                 <span className="text-lg font-bold text-gray-900">{plan.name}</span>
-                <span className="text-base font-bold text-[#9C2B2B] ml-auto">{plan.price}</span>
+                <span className="text-base font-bold text-alert ml-auto">{plan.price}</span>
               </div>
               <ul className="space-y-1.5">
                 {plan.features.map((f, j) => (
@@ -69,7 +69,7 @@ const plans = [
                   </li>
                 ))}
               </ul>
-              <button className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${i === 1 ? 'bg-[#2E4E7E] text-white' : 'bg-gray-900/10 text-gray-700'}`}>
+              <button className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${i === 1 ? 'bg-brand text-white' : 'bg-gray-900/10 text-gray-700'}`}>
                 立即投保
               </button>
             </div>

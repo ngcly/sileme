@@ -26,7 +26,7 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 bg-white flex flex-col">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+      <div className="bg-brand pt-12 pb-4 px-5">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-white text-lg font-bold">在线咨询</h2>
@@ -42,7 +42,7 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
       </div>
 
       <div className="flex items-center gap-3 px-5 py-3 border-b border-gray-100">
-        <div className="w-10 h-10 bg-[#2E4E7E]/10 rounded-full flex items-center justify-center text-xl">
+        <div className="w-10 h-10 bg-brand/10 rounded-full flex items-center justify-center text-xl">
           👩
         </div>
         <div>
@@ -63,7 +63,7 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
             <div
               className={`max-w-[75%] px-4 py-2.5 rounded-2xl text-sm ${
                 msg.from === 'user'
-                  ? 'bg-[#2E4E7E] text-white rounded-tr-sm'
+                  ? 'bg-brand text-white rounded-tr-sm'
                   : 'bg-gray-100 text-gray-800 rounded-tl-sm'
               }`}
             >
@@ -91,7 +91,7 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
         />
         <button
           onClick={sendChat}
-          className="w-10 h-10 bg-[#2E4E7E] rounded-full flex items-center justify-center flex-shrink-0"
+          className="w-10 h-10 bg-brand rounded-full flex items-center justify-center flex-shrink-0"
         >
           <Send className="w-4 h-4 text-white" />
         </button>

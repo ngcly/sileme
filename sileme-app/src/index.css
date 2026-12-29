@@ -3,25 +3,62 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --radius: 0.5rem;
-    --primary: 46 78 126;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 245 245 245;
-    --secondary-foreground: 240 5.3% 26.1%;
-    --destructive: 156 43 43;
-    --destructive-foreground: 0 0% 100%;
-    --accent: 201 169 98;
-    --accent-foreground: 0 0% 100%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 5.3% 26.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 5.3% 26.1%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 46 78 126;
+  /* Single source of truth for semantic theme tokens (default + serious mode).
+     Note: See .agents/notes/implemented/architecture/2026-12-29-unified-semantic-design-tokens.md */
+  :root,
+  :root[data-app-mode="default"] {
+    --radius: 0.75rem;
+
+    /* Warm Xuan-paper surface system */
+    --surface-canvas: 246 245 240;    /* #F6F5F0 */
+    --surface-card: 255 255 255;      /* #FFFFFF */
+    --surface-subtle: 237 235 227;    /* #EDEBE3 */
+    --surface-border: 226 223 213;    /* #E2DFD5 */
+    --ink-primary: 28 36 48;          /* #1C2430 */
+
+    /* Brand palette: 黛青 + 朱砂 + 复古金 */
+    --brand-rgb: 46 78 126;           /* #2E4E7E */
+    --brand-deep-rgb: 30 55 92;       /* #1E375C */
+    --alert-rgb: 156 43 43;           /* #9C2B2B */
+    --alert-deep-rgb: 122 32 32;      /* #7A2020 */
+    --accent-rgb: 201 169 98;         /* #C9A962 */
+    --accent-deep-rgb: 139 105 20;    /* #8B6914 */
+
+    /* Hue-matched immersive dark surface (full-screen vigil / theater / AR only) */
+    --immersive-rgb: 19 27 38;        /* #131B26 */
+    --immersive-card-rgb: 28 39 54;   /* #1C2736 */
+
+    /* Convenience CSS variables */
+    --brand-primary: rgb(var(--brand-rgb));
+    --brand-primary-end: rgb(var(--brand-deep-rgb));
+    --brand-alert: rgb(var(--alert-rgb));
+    --brand-alert-end: rgb(var(--alert-deep-rgb));
+    --brand-accent: rgb(var(--accent-rgb));
+  }
+
+  :root[data-app-mode="serious"] {
+    /* Calm stone-paper surface system */
+    --surface-canvas: 244 246 245;    /* #F4F6F5 */
+    --surface-card: 255 255 255;      /* #FFFFFF */
+    --surface-subtle: 232 236 234;    /* #E8ECEA */
+    --surface-border: 217 223 220;    /* #D9DFDC */
+    --ink-primary: 26 36 33;          /* #1A2421 */
+
+    /* Brand palette: 青石墨绿 + 石板灰 + 暖灰金 */
+    --brand-rgb: 45 90 75;            /* #2D5A4B */
+    --brand-deep-rgb: 33 69 57;       /* #214539 */
+    --alert-rgb: 71 85 105;           /* #475569 */
+    --alert-deep-rgb: 51 65 85;       /* #334155 */
+    --accent-rgb: 140 133 119;        /* #8C8577 */
+    --accent-deep-rgb: 94 89 79;      /* #5E594F */
+
+    /* Hue-matched immersive dark surface */
+    --immersive-rgb: 19 31 28;        /* #131F1C */
+    --immersive-card-rgb: 28 43 39;   /* #1C2B27 */
+  }
+
+  :root[data-app-mode="serious"] .animate-marquee {
+    animation: none;
   }
 
   * {
@@ -36,40 +73,32 @@
 
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-    background-color: #f9fafb;
-    color: #1f2937;
+    background-color: rgb(var(--surface-canvas));
+    color: rgb(var(--ink-primary));
+    caret-color: rgb(var(--brand-rgb));
     line-height: 1.5;
     overscroll-behavior: none;
   }
 
-  /* 移动端安全区域 */
+  ::selection {
+    background-color: rgb(var(--brand-rgb) / 0.18);
+    color: rgb(var(--ink-primary));
+  }
+
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0);
   }
 
-  /* 禁用文本选择 */
   .select-none {
     -webkit-user-select: none;
     user-select: none;
   }
 
-  /* 长按按钮效果 */
   .long-press-button {
     touch-action: manipulation;
     -webkit-touch-callout: none;
   }
 
-  /* 圆角卡片 */
-  .card {
-    @apply bg-white rounded-2xl shadow-sm;
-  }
-
-  /* 渐变背景 */
-  .gradient-primary {
-    background: linear-gradient(180deg, #2E4E7E 0%, #2E4E7E/90 100%);
-  }
-
-  /* 动画 */
   @keyframes pulse-gentle {
     0%, 100% {
       opacity: 1;
@@ -83,7 +112,6 @@
     animation: pulse-gentle 2s ease-in-out infinite;
   }
 
-  /* 跑马灯 */
   @keyframes marquee {
     0%   { transform: translateX(0); }
     100% { transform: translateX(-50%); }
@@ -99,60 +127,28 @@
 }
 
 @layer components {
+  .surface-card {
+    @apply bg-surface-card border border-surface-border rounded-2xl;
+  }
+
+  .tab-hero-header {
+    @apply bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5 rounded-b-[28px] border-b border-accent/25;
+  }
+
   .btn-primary {
-    @apply bg-[#2E4E7E] text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
+    @apply bg-brand text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
   }
 
   .btn-destructive {
-    @apply bg-[#9C2B2B] text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
+    @apply bg-alert text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
   }
 
   .btn-accent {
-    @apply bg-[#C9A962] text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
-  }
-
-  .tab-item {
-    @apply flex flex-col items-center gap-1 py-2 px-4 transition-colors;
-  }
-
-  .tab-item-active {
-    @apply text-[#2E4E7E];
-  }
-
-  .tab-item-inactive {
-    @apply text-gray-400;
+    @apply bg-accent text-white px-6 py-3 rounded-xl font-medium transition-all active:scale-95;
   }
 
   .input-field {
-    @apply w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:border-[#2E4E7E] transition-colors;
-  }
-
-  .list-item {
-    @apply flex items-center justify-between p-4 bg-white border-b border-gray-100;
-  }
-
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-
-  .badge-red {
-    @apply bg-red-100 text-red-600;
-  }
-
-  .badge-blue {
-    @apply bg-blue-100 text-blue-600;
-  }
-
-  .badge-green {
-    @apply bg-green-100 text-green-600;
-  }
-
-  .badge-yellow {
-    @apply bg-yellow-100 text-yellow-600;
-  }
-
-  .badge-gray {
-    @apply bg-gray-100 text-gray-600;
+    @apply w-full px-4 py-3 bg-surface-subtle/60 border border-surface-border rounded-xl focus:outline-none focus:border-brand transition-colors;
   }
 }
 

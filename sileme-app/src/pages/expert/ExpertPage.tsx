@@ -1,28 +1,26 @@
 import { useNavigation } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { experts } from '@/mock/soul'
-import { ChevronRight, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 
 export default function ExpertPage() {
   const { setCurrentPage } = useNavigation()
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-bold text-xl">民俗专家</h1>
-        </div>
-        <p className="text-white/70 text-sm mt-1">专业白事顾问，解答各地丧葬习俗</p>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="民俗专家"
+        subtitle="专业白事顾问，解答各地丧葬习俗"
+        variant="gradient"
+        onBack={() => setCurrentPage('encyclopedia')}
+      />
 
       {/* 今日统计 */}
-      <div className="mx-5 mt-4 bg-gradient-to-r from-[#C9A962]/20 to-amber-100 rounded-2xl p-4 flex items-center gap-4">
+      <div className="mx-5 mt-4 bg-gradient-to-r from-accent/20 to-amber-100 rounded-2xl p-4 flex items-center gap-4">
         <div className="text-3xl">📚</div>
         <div>
           <div className="text-gray-700 font-medium text-sm">今日已解答</div>
-          <div className="text-2xl font-bold text-[#2E4E7E]">342 <span className="text-sm font-normal text-gray-500">个问题</span></div>
+          <div className="text-2xl font-bold text-brand">342 <span className="text-sm font-normal text-gray-500">个问题</span></div>
         </div>
       </div>
 
@@ -42,7 +40,7 @@ export default function ExpertPage() {
                     <span className="text-sm text-gray-600">{expert.rating}</span>
                   </div>
                 </div>
-                <div className="text-xs text-[#2E4E7E] bg-[#2E4E7E]/10 px-2 py-0.5 rounded-full inline-block mt-1">
+                <div className="text-xs text-brand bg-brand/10 px-2 py-0.5 rounded-full inline-block mt-1">
                   {expert.region}
                 </div>
                 <div className="text-sm text-gray-600 mt-2 leading-relaxed">{expert.specialty}</div>
@@ -57,7 +55,7 @@ export default function ExpertPage() {
                 </div>
               </div>
             </div>
-            <button className="w-full mt-4 py-3 bg-[#2E4E7E] text-white rounded-xl font-medium text-sm">
+            <button className="w-full mt-4 py-3 bg-brand text-white rounded-xl font-medium text-sm">
               立即咨询
             </button>
           </div>

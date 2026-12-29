@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Bell, Check, ChevronRight, Clock, CreditCard, FileText } from 'lucide-react'
+import { Bell, Check, Clock, CreditCard, FileText } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { BILLING_ITEMS, MOCK_ORDER } from './data'
 
 interface OrderTrackingViewProps {
@@ -13,16 +14,13 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
 
   return (
     <>
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center justify-between">
-          <button onClick={onBack} className="flex items-center text-white/80 text-sm">
-            <ChevronRight className="w-5 h-5 rotate-180 mr-1" />
-            返回
-          </button>
-          <h1 className="text-white text-lg font-bold">我的订单</h1>
-          <span className="text-white/60 text-xs">{MOCK_ORDER.id}</span>
-        </div>
-      </div>
+      <PageHeader
+        title="我的订单"
+        centered
+        onBack={onBack}
+        backLabel="返回"
+        right={<span className="text-white/60 text-xs">{MOCK_ORDER.id}</span>}
+      />
 
       <div className="mx-5 mt-4 bg-white rounded-2xl p-4 shadow-sm">
         <div className="flex items-start justify-between">
@@ -55,7 +53,7 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
               key={tab}
               onClick={() => setOrderTab(tab)}
               className={`flex-1 flex items-center justify-center gap-1 py-2 rounded-xl text-sm font-medium transition-colors ${
-                orderTab === tab ? 'bg-[#2E4E7E] text-white' : 'text-gray-500'
+                orderTab === tab ? 'bg-brand text-white' : 'text-gray-500'
               }`}
             >
               {icons[tab]}
@@ -70,13 +68,13 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
           <div className="bg-white rounded-2xl p-4 shadow-sm">
             <div className="flex items-center justify-between mb-5 pb-4 border-b border-gray-100">
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#2E4E7E]" />
+                <Bell className="w-4 h-4 text-brand" />
                 <span className="text-sm font-medium text-gray-700">推送提醒</span>
               </div>
               <button
                 onClick={() => setNotifyEnabled(!notifyEnabled)}
                 className={`w-12 h-6 rounded-full transition-colors relative ${
-                  notifyEnabled ? 'bg-[#2E4E7E]' : 'bg-gray-200'
+                  notifyEnabled ? 'bg-brand' : 'bg-gray-200'
                 }`}
               >
                 <span
@@ -188,7 +186,7 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
             {!contractSigned ? (
               <button
                 onClick={() => setContractSigned(true)}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 电子签署
               </button>
@@ -240,7 +238,7 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
               </div>
             </div>
 
-            <button className="mt-4 w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm">
+            <button className="mt-4 w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm">
               在线支付剩余费用
             </button>
           </div>

@@ -42,14 +42,14 @@ export function ProxySweepingSection() {
   return (
     <>
       <div className="mx-5 mt-3 pb-40 space-y-4">
-        <div className="bg-gradient-to-r from-[#C9A962]/15 to-amber-50 rounded-2xl px-4 py-3 border border-[#C9A962]/25 flex items-center justify-between">
+        <div className="bg-gradient-to-r from-accent/15 to-amber-50 rounded-2xl px-4 py-3 border border-accent/25 flex items-center justify-between">
           <div>
-            <p className="text-sm font-bold text-[#8B6914]">🌿 清明节将近</p>
-            <p className="text-xs text-[#8B6914]/70 mt-0.5">提前预约，确保节日顺利祭扫</p>
+            <p className="text-sm font-bold text-accent-deep">🌿 清明节将近</p>
+            <p className="text-xs text-accent-deep/70 mt-0.5">提前预约，确保节日顺利祭扫</p>
           </div>
           <div className="text-center bg-white/60 rounded-xl px-3 py-1">
-            <p className="text-xl font-bold text-[#8B6914]">12</p>
-            <p className="text-[10px] text-[#8B6914]/70">天后</p>
+            <p className="text-xl font-bold text-accent-deep">12</p>
+            <p className="text-[10px] text-accent-deep/70">天后</p>
           </div>
         </div>
 
@@ -62,7 +62,7 @@ export function ProxySweepingSection() {
                 onClick={() => setProxyMemorial(proxyMemorial === m ? '' : m)}
                 className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                   proxyMemorial === m
-                    ? 'bg-[#C9A962] border-[#C9A962] text-white'
+                    ? 'bg-accent border-accent text-white'
                     : 'border-gray-200 text-gray-600'
                 }`}
               >
@@ -94,7 +94,7 @@ export function ProxySweepingSection() {
                 onClick={() => setProxyDateType(opt.id)}
                 className={`flex-1 py-2 rounded-xl border text-center transition-colors ${
                   proxyDateType === opt.id
-                    ? 'bg-[#C9A962] border-[#C9A962] text-white'
+                    ? 'bg-accent border-accent text-white'
                     : 'border-gray-200 text-gray-600'
                 }`}
               >
@@ -144,7 +144,7 @@ export function ProxySweepingSection() {
                 onClick={() => toggleProxySupply(s.id)}
                 className={`flex flex-col items-center py-3 rounded-xl border transition-colors ${
                   proxySupplies.has(s.id)
-                    ? 'bg-[#C9A962]/10 border-[#C9A962] text-[#8B6914]'
+                    ? 'bg-accent/10 border-accent text-accent-deep'
                     : 'border-gray-100 text-gray-600'
                 }`}
               >
@@ -152,7 +152,7 @@ export function ProxySweepingSection() {
                 <span className="text-xs mt-1">{s.label}</span>
                 <span
                   className={`text-[10px] mt-0.5 ${
-                    proxySupplies.has(s.id) ? 'text-[#C9A962]' : 'text-gray-400'
+                    proxySupplies.has(s.id) ? 'text-accent' : 'text-gray-400'
                   }`}
                 >
                   +¥{s.price}
@@ -173,7 +173,7 @@ export function ProxySweepingSection() {
                 key={a.id}
                 onClick={() => toggleProxyAddon(a.id)}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-xl border transition-colors ${
-                  proxyAddons.has(a.id) ? 'bg-[#C9A962]/10 border-[#C9A962]' : 'border-gray-100'
+                  proxyAddons.has(a.id) ? 'bg-accent/10 border-accent' : 'border-gray-100'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -181,7 +181,7 @@ export function ProxySweepingSection() {
                   <div className="text-left">
                     <p
                       className={`text-sm font-medium ${
-                        proxyAddons.has(a.id) ? 'text-[#8B6914]' : 'text-gray-700'
+                        proxyAddons.has(a.id) ? 'text-accent-deep' : 'text-gray-700'
                       }`}
                     >
                       {a.label}
@@ -192,14 +192,14 @@ export function ProxySweepingSection() {
                 <div className="flex items-center gap-2">
                   <span
                     className={`text-sm font-bold ${
-                      proxyAddons.has(a.id) ? 'text-[#C9A962]' : 'text-gray-500'
+                      proxyAddons.has(a.id) ? 'text-accent' : 'text-gray-500'
                     }`}
                   >
                     +¥{a.price}
                   </span>
                   <div
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                      proxyAddons.has(a.id) ? 'bg-[#C9A962] border-[#C9A962]' : 'border-gray-300'
+                      proxyAddons.has(a.id) ? 'bg-accent border-accent' : 'border-gray-300'
                     }`}
                   >
                     {proxyAddons.has(a.id) && <Check className="w-3 h-3 text-white" />}
@@ -229,7 +229,7 @@ export function ProxySweepingSection() {
           <div className="bg-white rounded-2xl shadow-lg px-5 py-3 flex items-center justify-between border border-gray-100">
             <div>
               <p className="text-xs text-gray-400">预计费用</p>
-              <p className="text-xl font-bold text-[#C9A962]">
+              <p className="text-xl font-bold text-accent">
                 ¥{proxyTotal}
                 <span className="text-xs text-gray-400 font-normal ml-1">起</span>
               </p>
@@ -237,7 +237,7 @@ export function ProxySweepingSection() {
             <button
               disabled={!proxyReady}
               onClick={() => setShowProxyConfirm(true)}
-              className="bg-[#C9A962] text-white px-6 py-3 rounded-xl font-medium text-sm disabled:opacity-40 transition-opacity"
+              className="bg-accent text-white px-6 py-3 rounded-xl font-medium text-sm disabled:opacity-40 transition-opacity"
             >
               确认预约
             </button>
@@ -277,7 +277,7 @@ export function ProxySweepingSection() {
                       setShowProxyConfirm(false)
                       setProxyDone(false)
                     }}
-                    className="mt-4 w-full bg-[#C9A962] text-white py-3 rounded-2xl font-medium text-sm"
+                    className="mt-4 w-full bg-accent text-white py-3 rounded-2xl font-medium text-sm"
                   >
                     完成
                   </button>
@@ -343,12 +343,12 @@ export function ProxySweepingSection() {
                     ))}
                     <div className="flex justify-between font-bold text-base pt-3 border-t border-gray-200">
                       <span className="text-gray-700">合计</span>
-                      <span className="text-[#C9A962]">¥{proxyTotal}</span>
+                      <span className="text-accent">¥{proxyTotal}</span>
                     </div>
                   </div>
                   <button
                     onClick={() => setProxyDone(true)}
-                    className="w-full bg-[#C9A962] text-white py-3 rounded-2xl font-medium text-sm"
+                    className="w-full bg-accent text-white py-3 rounded-2xl font-medium text-sm"
                   >
                     确认并支付
                   </button>

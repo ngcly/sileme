@@ -204,7 +204,7 @@ export default function MemorialOnlinePage() {
           }
         `}</style>
 
-        <div className="bg-gray-900 min-h-screen pb-20">
+        <div className="bg-immersive min-h-screen pb-20">
           {/* Header */}
           <div className="flex items-center justify-between px-5 pt-12 pb-3">
             <button onClick={() => setSelectedId(null)} className="text-white/60">
@@ -273,7 +273,7 @@ export default function MemorialOnlinePage() {
                       </div>
                     </button>
                   ) : (
-                    <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-[#C9A962]/50 bg-gray-800"
+                    <div className="relative w-28 overflow-hidden rounded-2xl border-2 border-accent/50 bg-gray-800"
                       style={{ height: 148, animation: 'shrineGlow 3s ease-in-out infinite' }}>
                       <AvatarImg src={selected.avatar} size="w-full h-full" rounded="rounded-none" />
                       <div className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-gray-900/60 to-transparent" />
@@ -295,7 +295,7 @@ export default function MemorialOnlinePage() {
                 </div>
               </div>
               <h2 className="text-white font-bold text-2xl tracking-widest mb-1">{selected.name}</h2>
-              <p className="text-[#C9A962]/70 text-xs tracking-wide">{selected.birthDate} — {selected.deathDate}</p>
+              <p className="text-accent/70 text-xs tracking-wide">{selected.birthDate} — {selected.deathDate}</p>
               <button onClick={() => setShowBarrage(v => !v)} className="mt-5 text-xs text-white/25 border border-white/10 px-3 py-1 rounded-full">
                 {showBarrage ? '关闭弹幕' : '开启弹幕'}
               </button>
@@ -353,8 +353,8 @@ export default function MemorialOnlinePage() {
           <div className="mx-5 mt-3 flex gap-2">
             <input type="text" value={msgInput} onChange={e => setMsgInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && sendMessage()} placeholder="留下一段思念…"
-              className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-[#C9A962]/50" />
-            <button onClick={sendMessage} className="w-10 h-10 bg-[#C9A962] rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
+              className="flex-1 bg-white/10 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-accent/50" />
+            <button onClick={sendMessage} className="w-10 h-10 bg-accent rounded-xl flex items-center justify-center flex-shrink-0 active:opacity-80">
               <Send className="w-4 h-4 text-white" />
             </button>
           </div>
@@ -363,14 +363,14 @@ export default function MemorialOnlinePage() {
           {messages.length > 0 && (
             <div className="mx-5 mt-5 mb-2">
               <div className="flex items-center gap-2 mb-3">
-                <div className="flex-1 h-px bg-white/8" />
+                <div className="flex-1 h-px bg-white/10" />
                 <span className="text-white/20 text-xs px-1">祭拜留言 · {messages.length} 条</span>
-                <div className="flex-1 h-px bg-white/8" />
+                <div className="flex-1 h-px bg-white/10" />
               </div>
               <div className="space-y-4">
                 {(showAllMessages ? messages : messages.slice(0, 2)).map((msg, i) => (
                   <div key={i} className="flex gap-3">
-                    <div className="w-8 h-8 bg-white/8 rounded-full flex items-center justify-center text-sm flex-shrink-0">{msg.emoji}</div>
+                    <div className="w-8 h-8 bg-white/10 rounded-full flex items-center justify-center text-sm flex-shrink-0">{msg.emoji}</div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-white/60 text-xs font-medium">{msg.name}</span>
@@ -384,7 +384,7 @@ export default function MemorialOnlinePage() {
               {messages.length > 2 && (
                 <button
                   onClick={() => setShowAllMessages(v => !v)}
-                  className="mt-4 w-full text-white/25 text-xs border border-white/8 py-2 rounded-xl active:bg-white/5"
+                  className="mt-4 w-full text-white/25 text-xs border border-white/10 py-2 rounded-xl active:bg-white/5"
                 >
                   {showAllMessages ? '收起' : `查看更多 ${messages.length - 2} 条留言`}
                 </button>
@@ -435,7 +435,7 @@ export default function MemorialOnlinePage() {
               </div>
               <div className="flex gap-2 px-4 pb-8 pt-2 border-t border-white/5">
                 <input type="text" placeholder="说点什么…"
-                  className="flex-1 bg-white/8 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-purple-500/50" />
+                  className="flex-1 bg-white/10 text-white text-sm rounded-xl px-4 py-2.5 outline-none placeholder:text-white/25 border border-white/10 focus:border-purple-500/50" />
                 <button className="px-4 py-2.5 bg-purple-500 text-white rounded-xl text-sm active:bg-purple-600">发送</button>
               </div>
             </div>
@@ -449,8 +449,8 @@ export default function MemorialOnlinePage() {
   const followedMemorials = PUBLIC_MEMORIALS.filter(m => followed.has(m.id))
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-5 px-5">
+    <div className="bg-surface min-h-screen pb-20">
+      <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-5 px-5">
         <div className="flex items-center gap-3 mb-3">
           <button onClick={() => setCurrentPage('home')} className="text-white">
             <ChevronRight className="w-5 h-5 rotate-180" />

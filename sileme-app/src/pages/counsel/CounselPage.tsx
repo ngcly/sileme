@@ -11,9 +11,9 @@ export default function CounselPage() {
   } = useExplore()
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-24">
+    <div className="bg-surface min-h-screen pb-24">
       {/* 顶部 */}
-      <div className="bg-gradient-to-b from-[#9C2B2B] to-[#9C2B2B]/80 pt-12 pb-6 px-5">
+      <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5">
         <div className="flex items-center gap-3 mb-3">
           <button onClick={() => setCurrentPage('life-station')} className="text-white">
             <ChevronRight className="w-5 h-5 rotate-180" />
@@ -31,18 +31,18 @@ export default function CounselPage() {
             <button
               key={e.label}
               onClick={() => setCounselEmotion(counselEmotion === e.label ? '' : e.label)}
-              className={`flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl transition-colors ${counselEmotion === e.label ? 'bg-[#9C2B2B]/10' : ''}`}
+              className={`flex flex-col items-center gap-1 px-2 py-1.5 rounded-xl transition-colors ${counselEmotion === e.label ? 'bg-alert/10' : ''}`}
             >
               <span className="text-2xl">{e.emoji}</span>
-              <span className={`text-xs ${counselEmotion === e.label ? 'text-[#9C2B2B] font-medium' : 'text-gray-400'}`}>{e.label}</span>
+              <span className={`text-xs ${counselEmotion === e.label ? 'text-alert font-medium' : 'text-gray-400'}`}>{e.label}</span>
             </button>
           ))}
         </div>
         {counselEmotion && (() => {
           const matched = emotionOptions.find(e => e.label === counselEmotion)
           return matched ? (
-            <div className="mt-3 bg-[#9C2B2B]/5 rounded-xl p-3">
-              <p className="text-[#9C2B2B] text-xs leading-relaxed">{matched.tip}</p>
+            <div className="mt-3 bg-alert/5 rounded-xl p-3">
+              <p className="text-alert text-xs leading-relaxed">{matched.tip}</p>
             </div>
           ) : null
         })()}
@@ -70,7 +70,7 @@ export default function CounselPage() {
           <button
             key={t.key}
             onClick={() => setCounselActiveTab(t.key)}
-            className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${counselActiveTab === t.key ? 'bg-[#9C2B2B] text-white' : 'text-gray-500'}`}
+            className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${counselActiveTab === t.key ? 'bg-brand text-white' : 'text-gray-500'}`}
           >
             {t.label}
           </button>
@@ -103,13 +103,13 @@ export default function CounselPage() {
               <div className="flex gap-2 mt-3">
                 <button
                   onClick={() => { setCounselingCounselorId(c.id); setCounselingMode('text'); setCounselingNote(''); setCounselingDone(false) }}
-                  className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${c.isOnline ? 'bg-[#9C2B2B] text-white' : 'bg-gray-100 text-gray-400'}`}
+                  className={`flex-1 py-2 rounded-xl text-sm font-medium transition-colors ${c.isOnline ? 'bg-alert text-white' : 'bg-gray-100 text-gray-400'}`}
                 >
                   {c.isOnline ? '立即咨询' : '立即咨询'}
                 </button>
                 <button
                   onClick={() => { setCounselingCounselorId(c.id); setCounselingMode('text'); setCounselingNote(''); setCounselingDone(false) }}
-                  className="flex-1 py-2 border border-[#9C2B2B] text-[#9C2B2B] rounded-xl text-sm font-medium"
+                  className="flex-1 py-2 border border-alert text-alert rounded-xl text-sm font-medium"
                 >
                   预约咨询
                 </button>
@@ -175,12 +175,12 @@ export default function CounselPage() {
                   <span>👥 {g.members} 人</span>
                   <span>🕐 {g.meetTime}</span>
                 </div>
-                <button className="px-4 py-1.5 bg-[#9C2B2B] text-white text-xs rounded-xl font-medium">加入小组</button>
+                <button className="px-4 py-1.5 bg-alert text-white text-xs rounded-xl font-medium">加入小组</button>
               </div>
             </div>
           ))}
-          <div className="bg-[#9C2B2B]/5 rounded-2xl p-4 mt-2">
-            <p className="text-[#9C2B2B] text-sm font-medium mb-1">💬 一对一倾诉</p>
+          <div className="bg-alert/5 rounded-2xl p-4 mt-2">
+            <p className="text-alert text-sm font-medium mb-1">💬 一对一倾诉</p>
             <p className="text-gray-500 text-xs leading-relaxed">如果您更希望私下倾诉，可以切换到「在线咨询」与专业咨询师一对一交流。</p>
           </div>
         </div>
@@ -220,7 +220,7 @@ export default function CounselPage() {
                   <button
                     key={m.key}
                     onClick={() => setCounselingMode(m.key)}
-                    className={`py-3 rounded-xl border text-sm flex flex-col items-center gap-1 transition-colors ${counselingMode === m.key ? 'bg-[#9C2B2B] border-[#9C2B2B] text-white' : 'border-gray-200 text-gray-600'}`}
+                    className={`py-3 rounded-xl border text-sm flex flex-col items-center gap-1 transition-colors ${counselingMode === m.key ? 'bg-alert border-alert text-white' : 'border-gray-200 text-gray-600'}`}
                   >
                     <span>{m.emoji}</span>
                     <span className="text-xs">{m.label}</span>
@@ -238,7 +238,7 @@ export default function CounselPage() {
               />
               <button
                 onClick={() => setCounselingDone(true)}
-                className="w-full py-3 bg-[#9C2B2B] text-white rounded-xl font-medium"
+                className="w-full py-3 bg-alert text-white rounded-xl font-medium"
               >
                 {c.isOnline ? '立即开始咨询' : '提交预约申请'}
               </button>
@@ -266,7 +266,7 @@ export default function CounselPage() {
               {c.isOnline && <p className="text-gray-400 text-xs mb-6">咨询师已收到请求，请稍候片刻</p>}
               <button
                 onClick={() => { setCounselingDone(false); setCounselingCounselorId(null) }}
-                className="w-full py-3 bg-[#9C2B2B] text-white rounded-xl font-medium"
+                className="w-full py-3 bg-alert text-white rounded-xl font-medium"
               >
                 完成
               </button>

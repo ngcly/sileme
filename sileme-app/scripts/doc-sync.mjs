@@ -103,8 +103,8 @@ const registrySrc = readRepoFile('sileme-app/src/routes/registry.ts')
 const appSrc = readRepoFile('sileme-app/src/App.tsx')
 
 if (registrySrc && appSrc) {
-  if (!appSrc.includes('PAGE_REGISTRY[currentPage]')) {
-    errors.push('sileme-app/src/App.tsx must resolve active page from PAGE_REGISTRY[currentPage]')
+  if (!appSrc.includes('resolvePageForMode(') || !appSrc.includes('PAGE_REGISTRY[effectivePage]')) {
+    errors.push('sileme-app/src/App.tsx must resolve active page via resolvePageForMode() and PAGE_REGISTRY[effectivePage]')
   }
 
   const importedPages = new Set()
@@ -115,6 +115,19 @@ if (registrySrc && appSrc) {
       errors.push(`registry.ts references missing page module: sileme-app/src/${relFromSrc}`)
     } else {
       importedPages.add(relFromSrc)
+    }
+  }
+
+  const registryBlock = registrySrc.match(/export const PAGE_REGISTRY = \{([\s\S]*?)\}\s+as const/)
+  if (registryBlock) {
+    const entryLines = registryBlock[1]
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('//') && l.includes('component:'))
+    for (const line of entryLines) {
+      if (!line.includes('pillar:') || !line.includes('seriousMode:') || !line.includes('releaseStage:')) {
+        errors.push(`PAGE_REGISTRY entry missing pillar/seriousMode/releaseStage metadata: ${line.slice(0, 60)}`)
+      }
     }
   }
 
@@ -202,6 +215,33 @@ if (fs.existsSync(migrationsDir)) {
     }
   }
   notes.push(`supabase ok: ${tableOwners.size} unique tables across ${sqlFiles.length} migrations`)
+}
+
+// 8. Theme token discipline: forbid hardcoded brand hexes in src/**/*.{ts,tsx}
+const FORBIDDEN_BRAND_HEX_RE = /#(?:2E4E7E|1a3358|1a3a5c|2D5A4B|9C2B2B|7A2020|C9A962|8B6914)\b/i
+function walkSourceTs(dir) {
+  const out = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...walkSourceTs(full))
+    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full)
+  }
+  return out
+}
+
+const srcTsFiles = walkSourceTs(path.join(appDir, 'src'))
+let hexViolations = 0
+for (const abs of srcTsFiles) {
+  const content = fs.readFileSync(abs, 'utf8')
+  const match = content.match(FORBIDDEN_BRAND_HEX_RE)
+  if (match) {
+    const rel = path.relative(repoRoot, abs)
+    errors.push(`${rel}: hardcoded brand hex \`${match[0]}\` found; use semantic tokens (brand/alert/accent/surface/immersive) instead`)
+    hexViolations++
+  }
+}
+if (hexViolations === 0) {
+  notes.push(`theme tokens ok: 0 hardcoded brand hexes across ${srcTsFiles.length} TS/TSX files`)
 }
 
 for (const n of notes) console.log(`  ✓ ${n}`)

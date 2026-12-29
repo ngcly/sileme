@@ -5,7 +5,7 @@ export default function ArGraffitiPage() {
   const { setCurrentPage } = useNavigation()
 
   return (
-    <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen pb-20">
+    <div className="bg-immersive min-h-screen pb-20">
       <div className="pt-12 pb-6 px-5">
         <div className="flex items-center gap-3">
           <button onClick={() => setCurrentPage('soul')} className="text-white">

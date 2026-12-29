@@ -12,7 +12,7 @@ const stage = getTreeStage(treePoints)
           (stage.next - (stage.next === 100 ? 0 : stage.next === 300 ? 100 : stage.next === 600 ? 300 : stage.next === 1000 ? 600 : 0))) * 100)
       : 100
     return (
-      <div className="bg-gradient-to-b from-green-900 via-green-800 to-gray-900 min-h-screen pb-20">
+      <div className="bg-immersive min-h-screen pb-20">
         <div className="pt-12 px-5 pb-4">
           <div className="flex items-center gap-3">
             <button onClick={() => setCurrentPage('soul')} className="text-white">
@@ -79,7 +79,7 @@ const stage = getTreeStage(treePoints)
         {/* 积分兑换说明 */}
         <div className="mx-5 bg-white/5 rounded-2xl p-5 border border-white/10 mb-4">
           <h3 className="text-white font-medium mb-3 flex items-center gap-2">
-            <Award className="w-4 h-4 text-[#C9A962]" />
+            <Award className="w-4 h-4 text-accent" />
             积分兑换
           </h3>
           <div className="space-y-3">
@@ -90,13 +90,13 @@ const stage = getTreeStage(treePoints)
             ].map(item => (
               <div key={item.pts} className="flex items-center justify-between">
                 <div>
-                  <span className="text-[#C9A962] font-bold text-sm">{item.pts}积分</span>
+                  <span className="text-accent font-bold text-sm">{item.pts}积分</span>
                   <span className="text-white/60 text-sm ml-2">{item.reward}</span>
                 </div>
                 <button
                   disabled={!item.available}
                   className={`text-xs px-3 py-1.5 rounded-full transition-all ${
-                    item.available ? 'bg-[#C9A962] text-white' : 'bg-white/10 text-white/30'
+                    item.available ? 'bg-accent text-white' : 'bg-white/10 text-white/30'
                   }`}
                 >
                   {item.available ? '兑换' : '不足'}

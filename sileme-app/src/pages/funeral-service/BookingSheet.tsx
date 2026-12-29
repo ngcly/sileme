@@ -103,7 +103,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     <div
                       className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
                         isActive
-                          ? 'bg-[#2E4E7E] text-white'
+                          ? 'bg-brand text-white'
                           : isDone
                           ? 'bg-green-500 text-white'
                           : 'bg-gray-100 text-gray-400'
@@ -134,14 +134,14 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
               <div className="bg-gray-50 rounded-2xl p-4 mb-4">
                 <p className="text-xs text-gray-400 mb-1">已选服务</p>
                 <p className="text-base font-bold text-gray-800">{selectedName}</p>
-                <p className="text-[#2E4E7E] font-bold mt-1">
+                <p className="text-brand font-bold mt-1">
                   {selectedPrice > 0 ? `¥${selectedPrice.toLocaleString()}` : '免费咨询'}
                 </p>
               </div>
 
               <div className="mb-4">
                 <div className="flex items-center gap-2 mb-3">
-                  <Users className="w-4 h-4 text-[#2E4E7E]" />
+                  <Users className="w-4 h-4 text-brand" />
                   <p className="text-sm font-medium text-gray-700">选择顾问</p>
                 </div>
                 <div className="flex gap-3 overflow-x-auto pb-2">
@@ -151,7 +151,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                       onClick={() => setSelectedConsultant(c.id)}
                       className={`flex-shrink-0 bg-white rounded-2xl p-3 w-36 text-left border-2 transition-colors ${
                         selectedConsultant === c.id
-                          ? 'border-[#2E4E7E] bg-[#2E4E7E]/5'
+                          ? 'border-brand bg-brand/5'
                           : 'border-gray-100'
                       }`}
                     >
@@ -160,8 +160,8 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                       <p className="text-xs text-gray-400">{c.title}</p>
                       <p className="text-xs text-gray-400">{c.exp}</p>
                       <div className="flex items-center gap-1 mt-1">
-                        <Star className="w-3 h-3 text-[#C9A962] fill-[#C9A962]" />
-                        <span className="text-xs text-[#C9A962] font-medium">{c.rating}</span>
+                        <Star className="w-3 h-3 text-accent fill-accent" />
+                        <span className="text-xs text-accent font-medium">{c.rating}</span>
                       </div>
                     </button>
                   ))}
@@ -170,7 +170,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
 
               <button
                 onClick={() => setBookingStep(2)}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 下一步
               </button>
@@ -186,7 +186,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     type="date"
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:border-[#2E4E7E]"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -199,7 +199,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                         onClick={() => setBookingTime(t)}
                         className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                           bookingTime === t
-                            ? 'bg-[#2E4E7E] text-white border-[#2E4E7E]'
+                            ? 'bg-brand text-white border-brand'
                             : 'bg-white text-gray-600 border-gray-200'
                         }`}
                       >
@@ -216,7 +216,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     value={bookingLocation}
                     onChange={(e) => setBookingLocation(e.target.value)}
                     placeholder="请输入服务地点或殡仪馆名称"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-[#2E4E7E]"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-brand"
                   />
                 </div>
 
@@ -227,14 +227,14 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     onChange={(e) => setBookingNotes(e.target.value)}
                     placeholder="其他特殊需求或说明..."
                     rows={3}
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-[#2E4E7E] resize-none"
+                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-800 placeholder-gray-300 focus:outline-none focus:border-brand resize-none"
                   />
                 </div>
               </div>
 
               <button
                 onClick={handleNextStep}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 下一步
               </button>
@@ -253,7 +253,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                         onClick={() => setSelectedHearse(h.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedHearse === h.id
-                            ? 'border-[#2E4E7E] bg-[#2E4E7E]/5'
+                            ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
@@ -273,7 +273,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                         onClick={() => setSelectedCemetery(c.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedCemetery === c.id
-                            ? 'border-[#2E4E7E] bg-[#2E4E7E]/5'
+                            ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
@@ -293,7 +293,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                         onClick={() => setSelectedCeremony(t.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedCeremony === t.id
-                            ? 'border-[#2E4E7E] bg-[#2E4E7E]/5'
+                            ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
@@ -307,7 +307,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
 
               <button
                 onClick={() => setBookingStep(4)}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 下一步
               </button>
@@ -371,7 +371,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                   )}
                   <div className="flex justify-between text-sm pt-2 border-t border-gray-200">
                     <span className="text-gray-500 font-medium">费用</span>
-                    <span className="text-[#2E4E7E] font-bold">
+                    <span className="text-brand font-bold">
                       {selectedPrice === 0 ? '免费咨询' : `¥${selectedPrice.toLocaleString()}`}
                     </span>
                   </div>
@@ -380,7 +380,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
 
               <button
                 onClick={() => setBookingDone(true)}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 提交预约
               </button>
@@ -398,7 +398,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
               </p>
               <button
                 onClick={onViewOrder}
-                className="w-full bg-[#2E4E7E] text-white py-3 rounded-2xl font-medium text-sm mb-3"
+                className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm mb-3"
               >
                 查看订单进度
               </button>

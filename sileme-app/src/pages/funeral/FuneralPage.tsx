@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigation, usePlanning, useAR } from '@/contexts'
-import { Check, ChevronRight, MapPin, Save } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Check, MapPin, Save } from 'lucide-react'
 
 export default function FuneralPage() {
   const { setActiveTab, setCurrentPage } = useNavigation()
@@ -20,15 +21,8 @@ export default function FuneralPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('planning')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-medium">丧葬偏好</h1>
-        </div>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader title="丧葬偏好" onBack={() => setCurrentPage('planning')} />
 
       <div className="p-5 space-y-4">
         {/* 遗体处理方式 */}
@@ -41,7 +35,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, bodyDisposal: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.bodyDisposal === option 
-                    ? 'bg-[#2E4E7E] text-white' 
+                    ? 'bg-brand text-white' 
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -61,7 +55,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, ceremonyType: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.ceremonyType === option 
-                    ? 'bg-[#2E4E7E] text-white' 
+                    ? 'bg-brand text-white' 
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -103,7 +97,7 @@ export default function FuneralPage() {
           />
           <button
             onClick={() => { setArOriginTab('home'); setArPurpose('select'); setArViewMode('ar'); setActiveTab('soul'); setCurrentPage('soul'); setShowARView(true) }}
-            className="w-full py-2.5 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-xl text-sm font-medium flex items-center justify-center gap-2 active:scale-95 transition-transform"
+            className="w-full py-2.5 bg-brand/10 text-brand rounded-xl text-sm font-medium flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
             <MapPin className="w-4 h-4" /> AR实景选墓
           </button>
@@ -119,7 +113,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, coffinType: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.coffinType === option 
-                    ? 'bg-[#2E4E7E] text-white' 
+                    ? 'bg-brand text-white' 
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -136,7 +130,7 @@ export default function FuneralPage() {
             <button
               onClick={handleMusicAI}
               disabled={musicGenerating}
-              className="flex items-center gap-1.5 bg-[#2E4E7E]/10 text-[#2E4E7E] text-xs px-3 py-1.5 rounded-full active:scale-95 transition-transform disabled:opacity-50"
+              className="flex items-center gap-1.5 bg-brand/10 text-brand text-xs px-3 py-1.5 rounded-full active:scale-95 transition-transform disabled:opacity-50"
             >
               {musicGenerating ? '生成中…' : '✨ AI推荐曲目'}
             </button>
@@ -155,7 +149,7 @@ export default function FuneralPage() {
                 <button
                   key={i}
                   onClick={() => setFuneralPref({...funeralPref, musicPreferences: song})}
-                  className="w-full text-left p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-[#2E4E7E] active:bg-blue-100"
+                  className="w-full text-left p-3 bg-blue-50 border border-blue-100 rounded-xl text-sm text-brand active:bg-blue-100"
                 >
                   🎵 {song}
                 </button>

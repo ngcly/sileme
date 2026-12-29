@@ -39,8 +39,8 @@ const locations = [
     if (nearbyMapSelected && selected) {
       const reviews = nearbyReviews[nearbyMapSelected] || []
       return (
-        <div className="bg-gray-50 min-h-screen pb-20">
-          <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
+        <div className="bg-surface min-h-screen pb-20">
+          <div className="bg-brand pt-12 pb-4 px-5">
             <div className="flex items-center gap-3">
               <button onClick={() => setNearbyMapSelected(null)} className="text-white">
                 <ChevronRight className="w-5 h-5 rotate-180" />
@@ -68,9 +68,9 @@ const locations = [
                 <Clock className="w-4 h-4 text-gray-400 shrink-0" />
                 <span>{selected.hours}</span>
                 <span className="text-gray-300">·</span>
-                <span className="text-[#2E4E7E]">{selected.distance}</span>
+                <span className="text-brand">{selected.distance}</span>
               </div>
-              <a href={`tel:${selected.phone}`} className="flex items-center gap-2 text-sm text-white bg-[#2E4E7E] rounded-xl px-4 py-2.5 w-full justify-center">
+              <a href={`tel:${selected.phone}`} className="flex items-center gap-2 text-sm text-white bg-brand rounded-xl px-4 py-2.5 w-full justify-center">
                 <Phone className="w-4 h-4" />
                 {selected.phone}
               </a>
@@ -106,7 +106,7 @@ const locations = [
                   value={nearbyReviewInput}
                   onChange={e => setNearbyReviewInput(e.target.value)}
                   placeholder="分享你的使用体验..."
-                  className="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none resize-none focus:border-[#2E4E7E]"
+                  className="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none resize-none focus:border-brand"
                   rows={3}
                 />
                 <button
@@ -121,7 +121,7 @@ const locations = [
                     }))
                     setNearbyReviewInput('')
                   }}
-                  className="mt-2 w-full py-2.5 bg-[#2E4E7E] text-white text-sm rounded-xl font-medium"
+                  className="mt-2 w-full py-2.5 bg-brand text-white text-sm rounded-xl font-medium"
                 >
                   发布评价
                 </button>
@@ -133,9 +133,9 @@ const locations = [
     }
 
     return (
-      <div className="bg-gray-50 min-h-screen pb-20">
+      <div className="bg-surface min-h-screen pb-20">
         {/* 顶部 */}
-        <div className="bg-[#2E4E7E] pt-12 pb-3 px-5">
+        <div className="bg-brand pt-12 pb-3 px-5">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-3">
               <button onClick={() => setCurrentPage('home')} className="text-white">
@@ -147,13 +147,13 @@ const locations = [
             <div className="flex bg-white/15 rounded-lg p-0.5">
               <button
                 onClick={() => setNearbyMapView('map')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'map' ? 'bg-white text-[#2E4E7E]' : 'text-white/70'}`}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'map' ? 'bg-white text-brand' : 'text-white/70'}`}
               >
                 地图
               </button>
               <button
                 onClick={() => setNearbyMapView('list')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'list' ? 'bg-white text-[#2E4E7E]' : 'text-white/70'}`}
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'list' ? 'bg-white text-brand' : 'text-white/70'}`}
               >
                 列表
               </button>
@@ -165,7 +165,7 @@ const locations = [
               <button
                 key={c}
                 onClick={() => setNearbyMapCategory(c)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${nearbyMapCategory === c ? 'bg-white text-[#2E4E7E] font-medium' : 'bg-white/20 text-white'}`}
+                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${nearbyMapCategory === c ? 'bg-white text-brand font-medium' : 'bg-white/20 text-white'}`}
               >
                 {c}
               </button>
@@ -180,7 +180,7 @@ const locations = [
             <svg className="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2E4E7E" strokeWidth="0.5"/>
+                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--brand-primary)" strokeWidth="0.5"/>
                 </pattern>
               </defs>
               <rect width="100%" height="100%" fill="url(#grid)" />
@@ -247,7 +247,7 @@ const locations = [
                     </div>
                     <div className="flex items-center gap-3 text-xs text-gray-400">
                       <span>{loc.hours}</span>
-                      <span className="text-[#2E4E7E] font-medium">{loc.distance}</span>
+                      <span className="text-brand font-medium">{loc.distance}</span>
                     </div>
                   </div>
                   <div className="text-right ml-3 shrink-0">
@@ -262,7 +262,7 @@ const locations = [
                   <span className="text-xs text-gray-400 flex items-center gap-1">
                     <Phone className="w-3 h-3" />{loc.phone}
                   </span>
-                  <span className="text-xs text-[#2E4E7E] font-medium">查看评价 →</span>
+                  <span className="text-xs text-brand font-medium">查看评价 →</span>
                 </div>
               </div>
             )

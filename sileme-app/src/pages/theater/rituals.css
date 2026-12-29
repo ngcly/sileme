@@ -1,0 +1,52 @@
+.hall-camera[data-action=incense],
+.hall-camera[data-action=flowers],
+.hall-camera[data-action=lamp],
+.hall-camera[data-action=candles],
+.hall-camera[data-action=tea],
+.hall-camera[data-action=wine],
+.hall-camera[data-action=fruit] { animation:hall-close var(--runtime) ease-in-out; transform-origin:50% 70%; }
+.hall-camera[data-action=flowers] { transform-origin:33% 74%; }
+.hall-camera[data-action=incense] .hall-wall .hall-portrait,
+.hall-camera[data-action=flowers] :is(.hall-wall,.hall-censer,.hall-wax,.hall-relic,.hall-mail,.hall-bouquet:not(.placing),.hall-lamp,.hall-fruit,.hall-drink) { animation:hall-focus var(--runtime) ease-in-out; }
+@keyframes hall-close { 0%,100% {transform:scale(1)} 30%,76% {transform:scale(1.46)} }
+@keyframes hall-focus { 0%,100% {filter:blur(0)} 32%,69% {filter:blur(3px)} }
+.inserting { animation:hall-insert var(--runtime) ease-in-out both; }
+.hall-incense-hand,.hall-flower-hand { position:absolute; max-width:none; transform-origin:left center; }
+.hall-incense-hand { left:4%; width:660%; bottom:1%; animation:hall-release var(--runtime) ease-in-out both; }
+.inserting i { animation:hall-pinch var(--runtime) ease-in-out both; }
+.inserting i:nth-child(1) { --pinch:39%; }
+.inserting i:nth-child(2) { --pinch:50%; }
+.inserting i:nth-child(3) { --pinch:61%; }
+@keyframes hall-pinch { 0%,54% {left:var(--pinch)} 72%,100% {left:var(--rest)} }
+.hall-incense-hand { z-index:2; }
+.hall-camera[data-action=incense] .hall-censer canvas { animation:hall-coil var(--runtime) both; }
+@keyframes hall-coil { 0%,52% {opacity:0} 72%,100% {opacity:1} }
+@keyframes hall-insert {
+  0% { transform:translate(3cqw,34cqh) scale(1.55); opacity:0 }
+  14% {opacity:1}
+  32%,44% { transform:translateY(-8cqh) scale(1.24) }
+  62%,100% { transform:translateY(0) }
+}
+@keyframes hall-release {
+  0%,59% { transform:translate(0); opacity:1 }
+  66% { transform:translate(6%,3%) rotate(4deg); opacity:1 }
+  83%,100% { transform:translate(98%,40%) rotate(9deg); opacity:0 }
+}
+.hall-bouquet.placing { z-index:5; animation:hall-place var(--runtime) ease-in-out both; }
+.hall-flower-hand { width:187%; left:63%; bottom:18%; animation:hall-release var(--runtime) ease-in-out both; }
+@keyframes hall-place {
+  0% { transform:translate(27cqw,31cqh) scale(1.65); opacity:0 }
+  12% {opacity:1}
+  36% { transform:translate(11cqw,-.5cqh) scale(1.96) }
+  60%,72% { transform:translate(9cqw,2cqh) scale(1.92) }
+  86% { transform:translate(2cqw,1cqh) scale(1.19) }
+  100% { transform:none }
+}
+.lit-now .hall-flame { animation:hall-ignite var(--runtime) ease-in-out; }
+@keyframes hall-ignite { 0%,18% {transform:scale(0);opacity:0} 36% {transform:scale(1.45);opacity:1} 58%,100% {transform:scale(1)} }
+.hall-camera[data-action=lamp] .hall-lamp,.hall-camera[data-action=fruit] .hall-fruit,
+.hall-camera[data-action=tea] .hall-drink,.hall-camera[data-action=wine] .hall-drink { animation:hall-set var(--runtime) ease-in-out both; }
+@keyframes hall-set { 0% {transform:translateY(14cqh);opacity:0} 34% {transform:translateY(-3cqh);opacity:1} 60%,100% {transform:none} }
+.hall-camera[data-action=silence] { animation:hall-silence 3s ease-out both; }
+@keyframes hall-silence { to { transform:scale(1.06); } }
+.hall-playing .hall-camera button, .hall-preview .hall-camera button { pointer-events:none; }

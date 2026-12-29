@@ -1,5 +1,6 @@
 import { useNavigation, useProfile, usePlanning } from '@/contexts'
-import { ChevronRight, Activity, Plus, Smartphone, Wifi } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Activity, Plus, Smartphone, Wifi } from 'lucide-react'
 
 export default function DevicePage() {
   const { setCurrentPage } = useNavigation()
@@ -7,16 +8,13 @@ export default function DevicePage() {
   const { emergencyContacts } = usePlanning()
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('home')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-bold text-xl">智能设备管理</h1>
-        </div>
-        <p className="text-white/70 text-sm mt-2">绑定监测设备，守护生命安全</p>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="智能设备管理"
+        subtitle="绑定监测设备，守护生命安全"
+        variant="gradient"
+        onBack={() => setCurrentPage('home')}
+      />
 
       <div className="p-5 space-y-4">
         {/* 已连接设备 */}
@@ -60,13 +58,13 @@ export default function DevicePage() {
             </div>
             <button
               onClick={() => setSecondDevice(!secondDevice)}
-              className="text-xs px-3 py-1.5 bg-[#2E4E7E] text-white rounded-full"
+              className="text-xs px-3 py-1.5 bg-brand text-white rounded-full"
             >
               {secondDevice ? '已绑定' : '绑定'}
             </button>
           </div>
 
-          <button className="w-full mt-4 py-3 border-2 border-dashed border-[#2E4E7E] text-[#2E4E7E] rounded-xl text-sm flex items-center justify-center gap-2">
+          <button className="w-full mt-4 py-3 border-2 border-dashed border-brand text-brand rounded-xl text-sm flex items-center justify-center gap-2">
             <Plus className="w-4 h-4" />
             添加其他设备
           </button>
@@ -105,7 +103,7 @@ export default function DevicePage() {
               <button
                 key={h}
                 onClick={() => setAlertThreshold(h)}
-                className={`px-4 py-2 rounded-xl text-sm transition-all ${alertThreshold === h ? 'bg-[#9C2B2B] text-white' : 'bg-gray-100 text-gray-600'}`}
+                className={`px-4 py-2 rounded-xl text-sm transition-all ${alertThreshold === h ? 'bg-alert text-white' : 'bg-gray-100 text-gray-600'}`}
               >
                 {h}小时
               </button>
@@ -122,12 +120,12 @@ export default function DevicePage() {
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-medium text-gray-800">通知顺序</h3>
-            <button onClick={() => setCurrentPage('contacts')} className="text-xs text-[#2E4E7E]">管理</button>
+            <button onClick={() => setCurrentPage('contacts')} className="text-xs text-brand">管理</button>
           </div>
           <div className="space-y-2">
             {emergencyContacts.map((c, i) => (
               <div key={c.id} className="flex items-center gap-3 py-2">
-                <div className="w-7 h-7 bg-[#2E4E7E]/10 rounded-full flex items-center justify-center text-[#2E4E7E] text-xs font-bold">{i + 1}</div>
+                <div className="w-7 h-7 bg-brand/10 rounded-full flex items-center justify-center text-brand text-xs font-bold">{i + 1}</div>
                 <span className="text-sm text-gray-700">{c.name}</span>
                 <span className="text-xs text-gray-400">{c.relationship}</span>
                 <span className="text-xs text-gray-400 ml-auto">{c.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')}</span>

@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { checkHall, checkCrowdedHall } from './hall-smoke.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const appDir = path.resolve(__dirname, '..')
@@ -113,7 +114,15 @@ async function main() {
       throw new Error(`Unexpected page title: ${title}`)
     }
 
-    // Verify all 4 bottom navigation tabs render cleanly (including lazy chunks)
+    // 1. Default mode: verify daily check-in & fun corner on Home
+    await page.getByText('轻松彩蛋 · 图一乐').waitFor({ state: 'visible', timeout: 5000 })
+    const checkInBtn = page.getByRole('button', { name: '今天还活着 ✓' })
+    await checkInBtn.waitFor({ state: 'visible', timeout: 5000 })
+    await checkInBtn.click()
+    await page.getByText('恭喜，又续命 1 天').waitFor({ state: 'visible', timeout: 5000 })
+    console.log('  ✓ default mode check-in & fun corner verified')
+
+    // 2. Verify all 4 bottom navigation tabs render cleanly (including lazy chunks)
     const tabs = ['灵魂广场', '白事商城', '我的', '生命服务']
     for (const label of tabs) {
       const btn = page.getByRole('button', { name: label }).first()
@@ -127,7 +136,7 @@ async function main() {
       console.log(`  ✓ tab "${label}" rendered`)
     }
 
-    // Verify lazy-loaded sub-pages: 服务预约 (FuneralServicePage) & 临终规划 (PlanningPage)
+    // 3. Verify lazy-loaded sub-pages: 服务预约 (FuneralServicePage), 临终规划 (PlanningPage), 云上灵堂 (TheaterPage)
     await page.getByText('服务预约').first().click()
     await page.getByText('套餐推荐').waitFor({ state: 'visible', timeout: 5000 })
     await page.getByRole('button', { name: '代祭扫墓' }).click()
@@ -140,6 +149,50 @@ async function main() {
     await page.getByText('紧急联系人').click()
     await page.getByText('添加紧急联系人').waitFor({ state: 'visible', timeout: 5000 })
     console.log('  ✓ lazy PlanningPage -> ContactsPage rendered')
+
+    await page.getByRole('button', { name: '生命服务' }).first().click()
+    await page.getByText('云上灵堂').first().click()
+    await checkHall(page)
+    await checkCrowdedHall(browser, url)
+
+    // 4. Toggle Serious Mode in Settings (ProfilePage) and verify filtering across Home/Soul/Shop
+    await page.getByRole('button', { name: '我的' }).first().click()
+    const seriousToggle = page.getByRole('switch', { name: '正经版模式' })
+    await seriousToggle.waitFor({ state: 'visible', timeout: 5000 })
+    await seriousToggle.click()
+    const appMode = await page.evaluate(() => document.documentElement.dataset.appMode)
+    if (appMode !== 'serious') {
+      throw new Error(`Expected data-app-mode="serious", got "${appMode}"`)
+    }
+
+    await page.getByRole('button', { name: '生命服务' }).first().click()
+    if (await page.getByText('轻松彩蛋 · 图一乐').isVisible()) {
+      throw new Error('Fun corner should be hidden in Serious Mode')
+    }
+    await page.getByText('正经版').first().waitFor({ state: 'visible', timeout: 5000 })
+
+    await page.getByRole('button', { name: '纪念空间' }).first().click()
+    if (await page.getByText('转生模拟器').isVisible()) {
+      throw new Error('Reincarnation simulator should be hidden in Serious Mode')
+    }
+    await page.getByText('悲伤疗愈').waitFor({ state: 'visible', timeout: 5000 })
+
+    await page.getByRole('button', { name: '服务用品' }).first().click()
+    if (await page.getByText('拼单火化').isVisible()) {
+      throw new Error('Satirical promo marquee should be hidden in Serious Mode')
+    }
+    console.log('  ✓ Serious Mode toggle & filtering verified across Home/Soul/Shop')
+
+    // 5. Verify ?mode=serious URL deep-link opens directly in Serious Mode
+    const sharePage = await context.newPage()
+    sharePage.on('pageerror', (e) => pageErrors.push(e.message))
+    await sharePage.goto(`${url}/?mode=serious`, { waitUntil: 'networkidle' })
+    const shareMode = await sharePage.evaluate(() => document.documentElement.dataset.appMode)
+    if (shareMode !== 'serious') {
+      throw new Error(`Expected ?mode=serious to activate serious mode, got "${shareMode}"`)
+    }
+    await sharePage.close()
+    console.log('  ✓ ?mode=serious URL entry verified')
 
     if (pageErrors.length > 0) {
       throw new Error(`Uncaught page errors:\n${pageErrors.join('\n')}`)

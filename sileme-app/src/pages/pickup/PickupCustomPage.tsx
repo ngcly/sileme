@@ -143,7 +143,7 @@ function OptionChip({
       onClick={onClick}
       className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 touch-pan-y ${
         selected
-          ? 'bg-[#9C2B2B]/15 border-[#9C2B2B]/50 shadow-sm'
+          ? 'bg-alert/15 border-alert/50 shadow-sm'
           : 'bg-white border-gray-100 active:bg-gray-50'
       }`}
     >
@@ -151,17 +151,17 @@ function OptionChip({
         <span className="text-2xl flex-shrink-0 mt-0.5">{emoji}</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-sm font-medium ${selected ? 'text-[#9C2B2B]' : 'text-gray-800'}`}>{label}</span>
+            <span className={`text-sm font-medium ${selected ? 'text-alert' : 'text-gray-800'}`}>{label}</span>
             {hot && <span className="text-xs bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded-full">热门</span>}
           </div>
           <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">{desc}</p>
         </div>
         <div className="flex-shrink-0 flex flex-col items-end gap-1">
-          <span className={`text-xs font-medium ${price > 0 ? 'text-[#9C2B2B]' : 'text-gray-400'}`}>
+          <span className={`text-xs font-medium ${price > 0 ? 'text-alert' : 'text-gray-400'}`}>
             {price > 0 ? `+¥${price.toLocaleString()}` : '免费'}
           </span>
           {selected && (
-            <div className="w-5 h-5 bg-[#9C2B2B] rounded-full flex items-center justify-center">
+            <div className="w-5 h-5 bg-alert rounded-full flex items-center justify-center">
               <Check className="w-3 h-3 text-white" />
             </div>
           )}
@@ -181,7 +181,7 @@ function MultiChip({
       onClick={onClick}
       className={`w-full text-left px-4 py-3 rounded-2xl border transition-all active:scale-98 touch-pan-y ${
         selected
-          ? 'bg-[#2E4E7E]/10 border-[#2E4E7E]/40'
+          ? 'bg-brand/10 border-brand/40'
           : 'bg-white border-gray-100 active:bg-gray-50'
       }`}
     >
@@ -189,15 +189,15 @@ function MultiChip({
         <span className="text-2xl flex-shrink-0 mt-0.5">{emoji}</span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className={`text-sm font-medium ${selected ? 'text-[#2E4E7E]' : 'text-gray-800'}`}>{label}</span>
+            <span className={`text-sm font-medium ${selected ? 'text-brand' : 'text-gray-800'}`}>{label}</span>
             {hot && <span className="text-xs bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded-full">热门</span>}
           </div>
           <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">{desc}</p>
         </div>
         <div className="flex-shrink-0 flex flex-col items-end gap-1">
-          <span className="text-xs font-medium text-[#2E4E7E]">+¥{price.toLocaleString()}</span>
+          <span className="text-xs font-medium text-brand">+¥{price.toLocaleString()}</span>
           {selected && (
-            <div className="w-5 h-5 bg-[#2E4E7E] rounded-full flex items-center justify-center">
+            <div className="w-5 h-5 bg-brand rounded-full flex items-center justify-center">
               <Check className="w-3 h-3 text-white" />
             </div>
           )}
@@ -263,7 +263,7 @@ export default function PickupCustomPage() {
       <div className="fixed inset-0 overflow-y-scroll bg-gray-50 flex flex-col items-center justify-center px-8 pb-20 text-center">
         <div className="text-6xl mb-5 animate-bounce">🎉</div>
         <h1 className="text-2xl font-bold text-gray-800 mb-2">订单已提交！</h1>
-        <p className="text-gray-500 text-sm mb-1">专属顾问将在 <span className="text-[#9C2B2B] font-medium">15 分钟内</span> 联系您的紧急联系人</p>
+        <p className="text-gray-500 text-sm mb-1">专属顾问将在 <span className="text-alert font-medium">15 分钟内</span> 联系您的紧急联系人</p>
         <p className="text-gray-400 text-xs mb-8">总金额 ¥{price.toLocaleString()}（含增值服务）</p>
 
         <div className="w-full bg-white rounded-3xl p-5 shadow-sm border border-gray-100 mb-6 text-left space-y-3">
@@ -311,7 +311,7 @@ export default function PickupCustomPage() {
           <span>祝您在另一个世界也玩得开心</span>
         </div>
 
-        <button onClick={() => setCurrentPage('home')} className="px-8 py-3 bg-[#2E4E7E] text-white rounded-2xl font-medium text-sm">
+        <button onClick={() => setCurrentPage('home')} className="px-8 py-3 bg-brand text-white rounded-2xl font-medium text-sm">
           返回首页
         </button>
       </div>
@@ -323,7 +323,7 @@ export default function PickupCustomPage() {
     <div className="h-screen overflow-y-auto bg-gray-50 pb-32" style={{ WebkitOverflowScrolling: 'touch' }}>
 
       {/* Header */}
-      <div className="bg-gradient-to-b from-[#9C2B2B] to-[#7a1f1f] pt-12 pb-5 px-5">
+      <div className="bg-gradient-to-b from-alert to-alert-deep pt-12 pb-5 px-5">
         <div className="flex items-center gap-3 mb-4">
           <button onClick={() => setCurrentPage('home')} className="text-white/70">
             <ChevronRight className="w-5 h-5 rotate-180" />
@@ -345,7 +345,7 @@ export default function PickupCustomPage() {
           <button
             onClick={() => setMode('default')}
             className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              mode === 'default' ? 'bg-white text-[#9C2B2B]' : 'text-white/70'
+              mode === 'default' ? 'bg-white text-alert' : 'text-white/70'
             }`}
           >
             ⚡ 默认方案
@@ -353,7 +353,7 @@ export default function PickupCustomPage() {
           <button
             onClick={() => setMode('diy')}
             className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-all ${
-              mode === 'diy' ? 'bg-white text-[#9C2B2B]' : 'text-white/70'
+              mode === 'diy' ? 'bg-white text-alert' : 'text-white/70'
             }`}
           >
             🎨 DIY 定制
@@ -368,11 +368,11 @@ export default function PickupCustomPage() {
         {mode === 'default' && (
           <div className="space-y-4">
             <div className="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-[#2E4E7E] to-[#1a3a5c] px-5 py-4">
+              <div className="bg-gradient-to-r from-brand to-brand-deep px-5 py-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <Sparkles className="w-4 h-4 text-[#C9A962]" />
+                  <Sparkles className="w-4 h-4 text-accent" />
                   <span className="text-white font-bold text-base">智选方案</span>
-                  <span className="text-xs bg-[#C9A962]/20 text-[#C9A962] px-2 py-0.5 rounded-full">AI 推荐</span>
+                  <span className="text-xs bg-accent/20 text-accent px-2 py-0.5 rounded-full">AI 推荐</span>
                 </div>
                 <p className="text-white/60 text-xs">根据您的档案与偏好，为您智能规划</p>
               </div>
@@ -398,7 +398,7 @@ export default function PickupCustomPage() {
               </div>
               <div className="mx-5 mb-4 bg-gray-50 rounded-xl p-3 flex items-center justify-between">
                 <span className="text-sm text-gray-500">方案总价</span>
-                <span className="text-lg font-bold text-[#9C2B2B]">¥15,800</span>
+                <span className="text-lg font-bold text-alert">¥15,800</span>
               </div>
             </div>
 
@@ -483,15 +483,15 @@ export default function PickupCustomPage() {
               {mode === 'default' ? '智选方案' : `已选 ${sel.burial.length + sel.ceremony.length + 8} 项服务`}
             </p>
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl font-bold text-[#9C2B2B]">¥{price.toLocaleString()}</span>
+              <span className="text-2xl font-bold text-alert">¥{price.toLocaleString()}</span>
               {mode === 'diy' && price > 15800 && (
-                <span className="text-xs text-[#C9A962]">比默认多花 ¥{(price - 15800).toLocaleString()}</span>
+                <span className="text-xs text-accent">比默认多花 ¥{(price - 15800).toLocaleString()}</span>
               )}
             </div>
           </div>
           <button
             onClick={() => setSubmitted(true)}
-            className="flex items-center gap-2 px-6 py-3 bg-[#9C2B2B] text-white rounded-2xl font-medium text-sm active:bg-[#7a1f1f] shadow-md"
+            className="flex items-center gap-2 px-6 py-3 bg-alert text-white rounded-2xl font-medium text-sm active:bg-alert-deep shadow-md"
           >
             <ShoppingCart className="w-4 h-4" />
             确认下单

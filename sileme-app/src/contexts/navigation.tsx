@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
+import { initialHallId } from '@/services/hallEntry'
 import { HIDE_BOTTOM_NAV_PAGES, type PageType } from '@/routes/registry'
 import type { TabType } from '@/types'
 
@@ -18,7 +19,7 @@ const NavigationContext = createContext<NavigationContextValue | null>(null)
 
 export function NavigationProvider({ children }: { children: ReactNode }) {
   const [activeTab, setActiveTab] = useState<TabType>('home')
-  const [currentPage, setCurrentPage] = useState<PageType>('home')
+  const [currentPage, setCurrentPage] = useState<PageType>(() => initialHallId ? 'theater' : 'home')
   const [prevPage, setPrevPage] = useState<PageType>('home')
 
   const handleServiceCardClick = (id: string) => {

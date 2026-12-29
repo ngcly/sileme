@@ -1,20 +1,14 @@
 import { useNavigation, usePlanning } from '@/contexts'
-import { Check, ChevronRight, Plus } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { Check, Plus } from 'lucide-react'
 
 export default function ChecklistPage() {
-  const { setCurrentPage, handleServiceCardClick } = useNavigation()
+  const { setCurrentPage } = useNavigation()
   const { checklistItems } = usePlanning()
 
   return (
-    <div className="bg-gray-50 min-h-screen">
-      <div className="bg-[#2E4E7E] pt-12 pb-4 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('profile')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-medium">生前清单</h1>
-        </div>
-      </div>
+    <div className="bg-surface min-h-screen">
+      <PageHeader title="生前清单" onBack={() => setCurrentPage('profile')} />
       <div className="p-5 space-y-3">
         {checklistItems.map(item => (
           <div key={item.id} className="bg-white rounded-2xl p-4 shadow-sm">

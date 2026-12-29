@@ -7,7 +7,7 @@ export default function SoulMatchPage() {
   const { griefMode } = useProfile()
 
   return (
-    <div className="bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 min-h-screen pb-20 flex flex-col">
+    <div className="bg-immersive min-h-screen pb-20 flex flex-col">
       <div className="pt-12 px-5 pb-4">
         <div className="flex items-center gap-3">
           <button onClick={() => { setCurrentPage('soul'); setMatchState('idle'); }} className="text-white">
@@ -31,7 +31,7 @@ export default function SoulMatchPage() {
               <div className="w-24 h-24 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
                 <Smartphone className="w-12 h-12 text-white/60" />
               </div>
-              <div className="absolute inset-0 rounded-full border border-[#C9A962]/20 animate-ping" />
+              <div className="absolute inset-0 rounded-full border border-accent/20 animate-ping" />
             </div>
             <h2 className="text-white text-xl font-medium mb-2">摇一摇</h2>
             <p className="text-white/50 text-sm text-center mb-8">寻找此刻同样在思念的灵魂<br />连接相似人生经历的纪念空间</p>
@@ -67,7 +67,7 @@ export default function SoulMatchPage() {
             <div className="w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-500 rounded-full flex items-center justify-center text-4xl mb-4 shadow-lg shadow-pink-500/30">
               👤
             </div>
-            <div className="text-[#C9A962] text-sm mb-1">已找到匹配灵魂</div>
+            <div className="text-accent text-sm mb-1">已找到匹配灵魂</div>
             <h2 className="text-white text-xl font-bold mb-1">匿名用户 · 2024年</h2>
             <div className="flex gap-2 mb-4">
               <span className="bg-white/10 text-white/70 text-xs px-3 py-1 rounded-full">同年失去挚爱</span>

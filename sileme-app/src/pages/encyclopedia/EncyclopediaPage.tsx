@@ -126,10 +126,10 @@ export default function EncyclopediaPage() {
   })
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
+    <div className="bg-surface min-h-screen pb-20">
 
       {/* Header */}
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-5 px-5">
+      <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-5 px-5">
         <div className="flex items-center gap-3 mb-1">
           <button onClick={() => setCurrentPage('home')} className="text-white">
             <ChevronRight className="w-5 h-5 rotate-180" />
@@ -186,7 +186,7 @@ export default function EncyclopediaPage() {
               onClick={() => setActiveCategory(cat)}
               className={`px-4 py-1.5 rounded-full text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
                 activeCategory === cat
-                  ? 'bg-[#2E4E7E] text-white'
+                  ? 'bg-brand text-white'
                   : 'bg-white text-gray-500 shadow-sm'
               }`}
             >

@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { ChevronRight, Edit3, Plus, X } from 'lucide-react'
+import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning, useSoul } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
 import type { LegacyItem } from '@/types'
 
 const EMPTY_LEGACY: Omit<LegacyItem, 'id'> = {
@@ -59,19 +60,14 @@ export default function LegacyPage() {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-24">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setCurrentPage(prevPage)} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">数字遗产</h1>
-          </div>
-          <span className="text-white/60 text-sm">{legacyItems.length} 项资产</span>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
+    <div className="bg-surface min-h-screen pb-24">
+      <PageHeader
+        title="数字遗产"
+        variant="gradient"
+        onBack={() => setCurrentPage(prevPage)}
+        right={<span className="text-white/60 text-sm">{legacyItems.length} 项资产</span>}
+      >
+        <div className="grid grid-cols-3 gap-2 mt-4">
           {['社交账号', '金融账户', '虚拟资产'].map((type) => {
             const count = legacyItems.filter((i) => i.type === type).length
             const meta = LEGACY_TYPE_META[type]
@@ -84,7 +80,7 @@ export default function LegacyPage() {
             )
           })}
         </div>
-      </div>
+      </PageHeader>
 
       <div className="px-5 mt-4 space-y-4">
         <div className="flex gap-2 overflow-x-auto pb-1">
@@ -93,7 +89,7 @@ export default function LegacyPage() {
               key={cat}
               onClick={() => setFilter(cat)}
               className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs transition-all ${
-                filter === cat ? 'bg-[#2E4E7E] text-white' : 'bg-white text-gray-600 shadow-sm'
+                filter === cat ? 'bg-brand text-white' : 'bg-white text-gray-600 shadow-sm'
               }`}
             >
               {cat === '全部' ? '全部' : `${LEGACY_TYPE_META[cat]?.emoji} ${cat}`}
@@ -115,7 +111,7 @@ export default function LegacyPage() {
                       key={t}
                       onClick={() => setForm((f) => ({ ...f, type: t }))}
                       className={`px-3 py-1.5 rounded-full text-xs transition-all ${
-                        form.type === t ? 'bg-[#2E4E7E] text-white' : 'bg-gray-100 text-gray-600'
+                        form.type === t ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600'
                       }`}
                     >
                       {LEGACY_TYPE_META[t]?.emoji} {t}
@@ -282,7 +278,7 @@ export default function LegacyPage() {
                     </div>
 
                     <div className="flex flex-col gap-2 flex-shrink-0">
-                      <button onClick={() => openEdit(item)} className="text-[#2E4E7E]">
+                      <button onClick={() => openEdit(item)} className="text-brand">
                         <Edit3 className="w-4 h-4" />
                       </button>
                       <button onClick={() => setDeleteId(item.id)} className="text-red-400">

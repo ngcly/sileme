@@ -1,4 +1,6 @@
 import { useNavigation, usePlanning } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { SeriousModeHint } from '@/components/SeriousModeHint'
 import type { PageType } from '@/types'
 import { Check, ChevronRight, FileText, Image, Phone, Plane, Stethoscope } from 'lucide-react'
 
@@ -22,16 +24,15 @@ export default function PlanningPage() {
   ]
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('home')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-bold text-xl">临终规划</h1>
-        </div>
-        <p className="text-white/70 text-sm mt-2">提前规划，从容面对生命的终点</p>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="临终规划"
+        subtitle="提前规划，从容面对生命的终点"
+        variant="gradient"
+        onBack={() => setCurrentPage('home')}
+      />
+
+      <SeriousModeHint />
 
       <div className="p-5 space-y-4">
         {planningModules.map(module => (

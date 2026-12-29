@@ -12,6 +12,7 @@ Rules for creating and maintaining feature pages under `sileme-app/src/pages/<fe
 ## Size & Modularity Guardrails
 
 - Target `<= 300` lines for any page entry file (`*Page.tsx`).
+- Use `PageHeader` (`sileme-app/src/components/layout/PageHeader.tsx`) and semantic Tailwind tokens (`bg-surface`, `surface-card`, `brand`, `alert`, `accent`, `immersive`) — never hardcode brand hex colors (`#2E4E7E`, `#9C2B2B`, `#C9A962`, `#2D5A4B`), enforced by `pnpm doc-sync`.
 - Extract static mock datasets/constants into a sibling `data.ts` and complex tabs/modals into sibling components (see `sileme-app/src/pages/funeral-service/` as the reference pattern).
 
 ## State Placement

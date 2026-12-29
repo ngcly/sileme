@@ -1,18 +1,39 @@
-import { useNavigation, useAR, useSoul } from '@/contexts'
+import { useNavigation, useAR, useSoul, useProfile } from '@/contexts'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { SectionHeading, StampBadge } from '@/components/ui/EditorialPrimitives'
+import { getCopy } from '@/lib/copy'
 import { cemeteryPlots, PLOT_TYPE_META } from '@/mock/cemetery'
-import { Heart, Search, Bell, Home, Sparkles, BookOpen, User, ChevronRight, ChevronDown, MapPin, Music, Image, Users, Plus, Check, Clock, Shield, Smile, Leaf, ShoppingCart, Video, HeartHandshake, FileText, Phone, Stethoscope, Plane, Save, X, Edit3, Smartphone, Zap, Tv, Star, Send, MessageCircle, Flame, Wifi, WifiOff, Activity, Package, GitBranch, Navigation, Award } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  GitBranch,
+  Heart,
+  HeartHandshake,
+  Hourglass,
+  MapPin,
+  ScrollText,
+  Search,
+  Sparkles,
+  Sprout,
+  Tv,
+  Video,
+  X,
+  Zap,
+} from 'lucide-react'
 
 export default function SoulPage() {
   const { activeTab, setActiveTab, currentPage, setCurrentPage, prevPage, setPrevPage } = useNavigation()
+  const { seriousMode } = useProfile()
+  const copy = getCopy(seriousMode)
   const { showARView, setShowARView, arScanning, arScanDone, arSelectedPlotId, setArSelectedPlotId, arViewMode, setArViewMode, arPlotFilter, setArPlotFilter, favoritePlotIds, arActionMode, setArActionMode, arBookingDate, setArBookingDate, arBookingTime, setArBookingTime, arDoneType, setArDoneType, arPurpose, setArPurpose, arOriginTab, setArOriginTab, arSweepMemorialId, setArSweepMemorialId, arSweepActions, setArSweepActions, arSweepMessage, setArSweepMessage, arSweepShowMsg, setArSweepShowMsg, arSweepFeedback, setArSweepFeedback, arSweepStage, setArSweepStage, arSweepScanning, setArSweepScanning, arSweepOfferings, setArSweepOfferings, arSweepAiPrayer, setArSweepAiPrayer, arSweepAiPrayerLoading, setArSweepAiPrayerLoading, arSweepFamilyShared, setArSweepFamilyShared, handleArStartScan, handleArExit, handleArSweepAction, handleArSweepAiPrayer, handleToggleFavoritePlot, getBookingDates } = useAR()
   const { memorials, memorialInviteId, setMemorialInviteId, matchState, setMatchState, handleSoulMatch, treePoints, setTreePoints, waterCooldown, handleWaterTree, getTreeStage, familyMembers, setFamilyMembers, aiGenerating, showAddMember, setShowAddMember, newMemberName, setNewMemberName, newMemberRelation, setNewMemberRelation, handleAiGenerate, handleAddFamilyMember, barrageInput, setBarrageInput, barrageMessages, candleCount, setCandleCount, flowerCount, setFlowerCount, handleSendBarrage } = useSoul()
 
   return (
-    <div className="bg-gradient-to-b from-gray-900 to-gray-800 min-h-screen pb-20">
+    <div className="bg-surface min-h-screen pb-24">
       {showARView ? (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col">
+        <div className="fixed inset-0 z-50 bg-immersive flex flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 pt-12 pb-3 bg-black/80 backdrop-blur-sm flex-shrink-0">
+          <div className="flex items-center justify-between px-4 pt-12 pb-3 bg-immersive/90 backdrop-blur-sm flex-shrink-0">
             <button
               onClick={arPurpose === 'sweep' && arSweepMemorialId
                 ? () => { setArSweepMemorialId(null); setArSweepStage('ar-scan'); setArSweepScanning(false); setArSweepOfferings([]); setArSweepAiPrayer('') }
@@ -30,7 +51,7 @@ export default function SoulPage() {
             {arPurpose === 'select' ? (
               <button
                 onClick={() => { setArViewMode(arViewMode === 'ar' ? 'list' : 'ar'); setArSelectedPlotId(null) }}
-                className="text-[#C9A962] text-sm"
+                className="text-accent text-sm"
               >
                 {arViewMode === 'ar' ? '列表模式' : 'AR模式'}
               </button>
@@ -46,7 +67,7 @@ export default function SoulPage() {
               return (
                 <div className="flex-1 relative overflow-hidden">
                   <div
-                    className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900"
+                    className="absolute inset-0 bg-immersive"
                     style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(201,169,98,0.04) 3px, rgba(201,169,98,0.04) 4px)' }}
                   />
                   {/* Deceased info */}
@@ -58,7 +79,7 @@ export default function SoulPage() {
                         <div className="text-white/50 text-xs">{m.birthDate} — {m.deathDate}</div>
                       </div>
                       <div className="text-right flex-shrink-0">
-                        <div className="text-[#C9A962] text-sm">❤️ {m.visits + totalActions}</div>
+                        <div className="text-accent text-sm">❤️ {m.visits + totalActions}</div>
                         <div className="text-white/30 text-xs">祭扫次数</div>
                       </div>
                     </div>
@@ -66,7 +87,7 @@ export default function SoulPage() {
                   {/* Tombstone visual */}
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <div className="text-8xl mb-3" style={{ filter: 'drop-shadow(0 0 24px rgba(201,169,98,0.5))' }}>🪦</div>
-                    <div className="text-[#C9A962]/80 font-medium text-lg">{m.name}</div>
+                    <div className="text-accent/80 font-medium text-lg">{m.name}</div>
                     <div className="text-white/30 text-sm mt-1">{m.birthDate} — {m.deathDate}</div>
                     {arSweepFeedback ? (
                       <div className="mt-4 px-4 py-2 bg-white/10 rounded-full text-white font-medium">{arSweepFeedback}</div>
@@ -95,7 +116,7 @@ export default function SoulPage() {
                             setArSweepFeedback('✉️ 留言已送达')
                             setTimeout(() => setArSweepFeedback(''), 2000)
                           }}
-                          className="text-[#C9A962] text-sm font-medium flex-shrink-0"
+                          className="text-accent text-sm font-medium flex-shrink-0"
                         >发送</button>
                       </div>
                     </div>
@@ -115,7 +136,7 @@ export default function SoulPage() {
                       <span className="text-xs text-white">鞠躬</span>
                     </button>
                     <button onClick={() => setArSweepShowMsg(!arSweepShowMsg)} className="flex flex-col items-center gap-1">
-                      <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl ${arSweepShowMsg ? 'bg-[#C9A962]/30' : 'bg-white/20'}`}>✉️</div>
+                      <div className={`w-12 h-12 rounded-full flex items-center justify-center text-xl ${arSweepShowMsg ? 'bg-accent/30' : 'bg-white/20'}`}>✉️</div>
                       <span className="text-xs text-white">留言</span>
                     </button>
                   </div>
@@ -142,7 +163,7 @@ export default function SoulPage() {
                         <div className="flex-1">
                           <div className="text-white font-medium">{m.name}</div>
                           <div className="text-white/50 text-xs mt-0.5">{m.birthDate} — {m.deathDate}</div>
-                          <div className="text-[#C9A962]/70 text-xs mt-1">❤️ {m.visits} 次祭扫</div>
+                          <div className="text-accent/70 text-xs mt-1">❤️ {m.visits} 次祭扫</div>
                         </div>
                         <ChevronRight className="w-5 h-5 text-white/30 flex-shrink-0" />
                       </div>
@@ -159,7 +180,7 @@ export default function SoulPage() {
             <div className="flex-1 relative overflow-hidden">
               {/* Simulated camera with scan-line texture */}
               <div
-                className="absolute inset-0 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900"
+                className="absolute inset-0 bg-immersive"
                 style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,100,0.03) 3px, rgba(0,255,100,0.03) 4px)' }}
               />
               {/* Crosshair corners */}
@@ -171,12 +192,12 @@ export default function SoulPage() {
               {/* Initial state */}
               {!arScanDone && !arScanning && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="w-28 h-28 rounded-full border-2 border-dashed border-[#C9A962]/60 flex items-center justify-center mb-6">
-                    <MapPin className="w-12 h-12 text-[#C9A962]" />
+                  <div className="w-28 h-28 rounded-full border-2 border-dashed border-accent/60 flex items-center justify-center mb-6">
+                    <MapPin className="w-12 h-12 text-accent" />
                   </div>
                   <p className="text-white font-semibold text-xl mb-2">AR墓地选位</p>
                   <p className="text-white/50 text-sm mb-8 text-center px-8">将手机朝向周围，扫描附近可用墓地</p>
-                  <button onClick={handleArStartScan} className="px-10 py-3 bg-[#C9A962] text-white rounded-full font-medium text-base">
+                  <button onClick={handleArStartScan} className="px-10 py-3 bg-accent text-white rounded-full font-medium text-base">
                     开始扫描
                   </button>
                 </div>
@@ -257,7 +278,7 @@ export default function SoulPage() {
                   <button
                     key={f.key}
                     onClick={() => setArPlotFilter(f.key)}
-                    className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors flex-shrink-0 ${arPlotFilter === f.key ? 'bg-[#2E4E7E] text-white' : 'bg-gray-100 text-gray-600'}`}
+                    className={`px-3 py-1.5 rounded-full text-sm whitespace-nowrap transition-colors flex-shrink-0 ${arPlotFilter === f.key ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600'}`}
                   >
                     {f.label}
                   </button>
@@ -273,7 +294,7 @@ export default function SoulPage() {
                       <div
                         key={plot.id}
                         onClick={() => setArSelectedPlotId(isSelected ? null : plot.id)}
-                        className={`bg-white rounded-2xl p-4 cursor-pointer transition-all ${isSelected ? 'ring-2 ring-[#2E4E7E]' : 'shadow-sm'} ${!plot.available ? 'opacity-60' : ''}`}
+                        className={`bg-white rounded-2xl p-4 cursor-pointer transition-all ${isSelected ? 'ring-2 ring-brand' : 'shadow-sm'} ${!plot.available ? 'opacity-60' : ''}`}
                       >
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -282,7 +303,7 @@ export default function SoulPage() {
                             {!plot.available && <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-400">已售</span>}
                           </div>
                           <div className="text-right ml-3 flex-shrink-0">
-                            <div className="text-[#C9A962] font-bold">¥{plot.price.toLocaleString()}</div>
+                            <div className="text-accent font-bold">¥{plot.price.toLocaleString()}</div>
                             <div className="text-gray-400 text-xs">起</div>
                           </div>
                         </div>
@@ -318,7 +339,7 @@ export default function SoulPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[#C9A962] font-bold text-xl">¥{plot.price.toLocaleString()}</div>
+                    <div className="text-accent font-bold text-xl">¥{plot.price.toLocaleString()}</div>
                     <div className="text-gray-400 text-xs">参考价格</div>
                   </div>
                 </div>
@@ -334,7 +355,7 @@ export default function SoulPage() {
                 </div>
                 <div className="flex gap-1 flex-wrap mb-4">
                   {plot.features.map((f, i) => (
-                    <span key={i} className="text-xs px-2 py-1 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-lg">{f}</span>
+                    <span key={i} className="text-xs px-2 py-1 bg-brand/10 text-brand rounded-lg">{f}</span>
                   ))}
                 </div>
                 {plot.available ? (
@@ -347,13 +368,13 @@ export default function SoulPage() {
                     </button>
                     <button
                       onClick={() => { setArBookingDate(''); setArBookingTime(''); setArActionMode('booking') }}
-                      className="flex-1 py-3 border border-[#2E4E7E] text-[#2E4E7E] rounded-xl text-sm font-medium"
+                      className="flex-1 py-3 border border-brand text-brand rounded-xl text-sm font-medium"
                     >
                       预约参观
                     </button>
                     <button
                       onClick={() => setArActionMode('selecting')}
-                      className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-xl text-sm font-medium"
+                      className="flex-1 py-3 bg-brand text-white rounded-xl text-sm font-medium"
                     >
                       立即选定
                     </button>
@@ -395,7 +416,7 @@ export default function SoulPage() {
                       <button
                         key={d.value}
                         onClick={() => setArBookingDate(d.value)}
-                        className={`flex flex-col items-center px-3 py-2 rounded-xl border flex-shrink-0 transition-colors ${arBookingDate === d.value ? 'bg-[#2E4E7E] border-[#2E4E7E] text-white' : 'border-gray-200 text-gray-600'}`}
+                        className={`flex flex-col items-center px-3 py-2 rounded-xl border flex-shrink-0 transition-colors ${arBookingDate === d.value ? 'bg-brand border-brand text-white' : 'border-gray-200 text-gray-600'}`}
                       >
                         <span className="text-xs">{d.weekday}</span>
                         <span className="font-medium text-sm">{d.label}</span>
@@ -408,7 +429,7 @@ export default function SoulPage() {
                       <button
                         key={t}
                         onClick={() => setArBookingTime(t)}
-                        className={`py-2 rounded-xl border text-sm transition-colors ${arBookingTime === t ? 'bg-[#2E4E7E] border-[#2E4E7E] text-white' : 'border-gray-200 text-gray-600'}`}
+                        className={`py-2 rounded-xl border text-sm transition-colors ${arBookingTime === t ? 'bg-brand border-brand text-white' : 'border-gray-200 text-gray-600'}`}
                       >
                         {t}
                       </button>
@@ -421,7 +442,7 @@ export default function SoulPage() {
                         setArActionMode('done')
                       }
                     }}
-                    className={`w-full py-3 rounded-xl text-white font-medium text-sm transition-colors ${arBookingDate && arBookingTime ? 'bg-[#2E4E7E]' : 'bg-gray-300'}`}
+                    className={`w-full py-3 rounded-xl text-white font-medium text-sm transition-colors ${arBookingDate && arBookingTime ? 'bg-brand' : 'bg-gray-300'}`}
                   >
                     确认预约
                   </button>
@@ -454,7 +475,7 @@ export default function SoulPage() {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500 text-sm">参考价格</span>
-                      <span className="text-[#C9A962] font-bold">¥{plot.price.toLocaleString()}</span>
+                      <span className="text-accent font-bold">¥{plot.price.toLocaleString()}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-gray-500 text-sm">面积 / 朝向</span>
@@ -471,7 +492,7 @@ export default function SoulPage() {
                     </button>
                     <button
                       onClick={() => { setArDoneType('selecting'); setArActionMode('done') }}
-                      className="flex-1 py-3 bg-[#2E4E7E] text-white rounded-xl text-sm font-medium"
+                      className="flex-1 py-3 bg-brand text-white rounded-xl text-sm font-medium"
                     >
                       确认选定
                     </button>
@@ -497,13 +518,13 @@ export default function SoulPage() {
                   </h2>
                   <p className="text-gray-500 text-sm mb-1">{plot.name}</p>
                   {isBooking ? (
-                    <p className="text-[#2E4E7E] font-medium text-sm mb-6">{arBookingDate} {arBookingTime}</p>
+                    <p className="text-brand font-medium text-sm mb-6">{arBookingDate} {arBookingTime}</p>
                   ) : (
                     <p className="text-gray-400 text-sm mb-6">专属顾问将在1个工作日内联系您</p>
                   )}
                   <button
                     onClick={() => { setArActionMode('none'); setArSelectedPlotId(null) }}
-                    className="w-full py-3 bg-[#2E4E7E] text-white rounded-xl font-medium"
+                    className="w-full py-3 bg-brand text-white rounded-xl font-medium"
                   >
                     完成
                   </button>
@@ -515,122 +536,215 @@ export default function SoulPage() {
           )}
         </div>
       ) : (
-        <div className="pt-12 px-5 pb-4">
-          <h1 className="text-white font-bold text-xl mb-1">灵魂世界</h1>
-          <p className="text-white/50 text-sm">探索生命的另一种可能</p>
-        </div>
+        <PageHeader
+          title={copy.soulTitle}
+          subtitle={copy.soulSubtitle}
+          variant="gradient"
+        />
       )}
 
-      <div className="px-5">
-        {/* 灵堂发现 */}
-        <h2 className="text-white/80 text-sm font-medium mb-3">灵堂发现</h2>
-        <div
-          onClick={() => setCurrentPage('memorial-online')}
-          className="bg-gradient-to-br from-[#C9A962]/20 to-amber-900/20 border border-[#C9A962]/25 rounded-2xl p-4 mb-6 cursor-pointer active:scale-98 transition-transform"
-        >
-          <div className="flex items-center gap-3 mb-3">
-            <div className="flex -space-x-2">
-              {[
-                'https://api.dicebear.com/7.x/adventurer/png?seed=lixiuzhen&size=60&backgroundColor=1a1a2e',
-                'https://api.dicebear.com/7.x/adventurer/png?seed=wangzhiyuan&size=60&backgroundColor=0d1b2a',
-                'https://api.dicebear.com/7.x/adventurer/png?seed=chenmeihua&size=60&backgroundColor=1c0a00',
-              ].map((url, i) => (
-                <div key={i} className="w-9 h-9 rounded-full overflow-hidden border-2 border-gray-900 flex-shrink-0">
-                  <img src={url} alt="" className="w-full h-full object-cover" />
+      <div className="px-5 mt-6 space-y-6">
+        {/* 纪念空间 */}
+        <section>
+          <SectionHeading title="纪念与追思" meta="家庭私密 · 公开灵堂" />
+
+          <div className="space-y-2.5">
+            <button
+              onClick={() => {
+                setPrevPage('soul')
+                setCurrentPage('theater')
+              }}
+              className="w-full surface-card p-4 flex items-center justify-between text-left active:scale-98 transition-transform"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center flex-shrink-0">
+                  <Heart className="w-5 h-5" strokeWidth={1.75} />
                 </div>
-              ))}
-            </div>
-            <div className="flex-1">
-              <p className="text-white/85 text-sm font-medium">公开灵堂</p>
-              <p className="text-white/40 text-xs">探索他人的纪念空间，上香留念</p>
-            </div>
-            <ChevronRight className="w-4 h-4 text-white/30 flex-shrink-0" />
-          </div>
-          <div className="flex gap-2">
-            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">搜索逝者</span>
-            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">AI 数字分身</span>
-            <span className="text-xs bg-white/10 text-white/60 px-2.5 py-1 rounded-full">关注灵堂</span>
-          </div>
-        </div>
+                <div>
+                  <p className="text-gray-800 text-sm font-semibold">进入云上灵堂</p>
+                  <p className="text-gray-400 text-xs mt-0.5 tabular-nums">
+                    已建 {memorials.length} 座灵位 · 点进去直接上香祭奠与追思
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" strokeWidth={1.75} />
+            </button>
 
-        <h2 className="text-white/80 text-sm font-medium mb-3">灵魂社交</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div
-            onClick={() => setCurrentPage('soul-match')}
-            className="bg-gradient-to-br from-pink-500/30 to-purple-500/30 rounded-2xl p-4 border border-pink-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <Zap className="w-6 h-6 text-pink-400 mb-2" />
-            <div className="text-white text-sm font-medium">灵魂匹配</div>
-            <div className="text-white/50 text-xs mt-1">摇一摇连接相似人生</div>
+            <div
+              onClick={() => setCurrentPage('memorial-online')}
+              className="surface-card p-4 cursor-pointer active:scale-98 transition-transform"
+            >
+              <div className="flex items-center gap-3 mb-3">
+                <div className="flex -space-x-2">
+                  {[
+                    { char: '李', cls: 'bg-brand/15 text-brand border-brand/20' },
+                    { char: '王', cls: 'bg-accent/20 text-accent-deep border-accent/30' },
+                    { char: '陈', cls: 'bg-surface-subtle text-gray-600 border-surface-border' },
+                  ].map((avatar) => (
+                    <div
+                      key={avatar.char}
+                      className={`w-9 h-9 rounded-full border-2 flex items-center justify-center font-editorial text-xs font-bold flex-shrink-0 ${avatar.cls}`}
+                    >
+                      {avatar.char}
+                    </div>
+                  ))}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-gray-800 text-sm font-semibold">公开灵堂</p>
+                  <p className="text-gray-400 text-xs">探索他人的纪念空间，上香留念</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" strokeWidth={1.75} />
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                <StampBadge variant="neutral">搜索逝者</StampBadge>
+                <StampBadge variant="gold">AI 数字分身</StampBadge>
+                <StampBadge variant="neutral">关注灵堂</StampBadge>
+              </div>
+            </div>
           </div>
-          <div
-            onClick={() => setCurrentPage('vigil')}
-            className="bg-gradient-to-br from-blue-500/30 to-cyan-500/30 rounded-2xl p-4 border border-blue-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <Tv className="w-6 h-6 text-blue-400 mb-2" />
-            <div className="text-white text-sm font-medium">在线追思会</div>
-            <div className="text-white/50 text-xs mt-1">直播缅怀，弹幕互动</div>
-          </div>
-          <div
-            onClick={() => setCurrentPage('ar-graffiti')}
-            className="bg-gradient-to-br from-violet-500/30 to-fuchsia-500/30 rounded-2xl p-4 border border-violet-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <Sparkles className="w-6 h-6 text-violet-400 mb-2" />
-            <div className="text-white text-sm font-medium">AR涂鸦墓碑</div>
-            <div className="text-white/50 text-xs mt-1">授权空域投射光影艺术</div>
-          </div>
-          <div
-            onClick={() => setCurrentPage('reincarnation')}
-            className="bg-gradient-to-br from-amber-500/30 to-orange-500/30 rounded-2xl p-4 border border-amber-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <GitBranch className="w-6 h-6 text-amber-400 mb-2" />
-            <div className="text-white text-sm font-medium">转生模拟器</div>
-            <div className="text-white/50 text-xs mt-1">AI预测你的下一世人生</div>
-          </div>
-        </div>
+        </section>
 
-        <h2 className="text-white/80 text-sm font-medium mt-6 mb-3">灵魂游戏</h2>
-        <div className="space-y-3 pb-6">
-          <div
-            onClick={() => setCurrentPage('eco-game')}
-            className="bg-gradient-to-br from-green-600/30 to-emerald-500/30 rounded-2xl p-4 border border-green-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">🌱</span>
-              <div>
-                <div className="text-white text-sm font-medium">生态葬小游戏</div>
-                <div className="text-white/50 text-xs mt-0.5">种树积分 · 兑换现实墓地维护服务</div>
+        {/* 追思仪式与互动 */}
+        <section>
+          <SectionHeading title={seriousMode ? '追思与疗愈服务' : '追思仪式与互动'} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              onClick={() => setCurrentPage('vigil')}
+              className="surface-card p-4 text-left active:scale-95 transition-transform"
+            >
+              <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-2.5">
+                <Tv className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
-            </div>
-          </div>
-          <div
-            onClick={() => setCurrentPage('life-countdown')}
-            className="bg-gradient-to-br from-red-600/30 to-rose-500/30 rounded-2xl p-4 border border-red-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">⏳</span>
-              <div>
-                <div className="text-white text-sm font-medium">生命倒计时挑战</div>
-                <div className="text-white/50 text-xs mt-0.5">完成人生任务延长寿命 · 积分兑墓地折扣</div>
+              <div className="text-gray-800 text-sm font-semibold">在线追思会</div>
+              <div className="text-gray-400 text-xs mt-1">
+                {seriousMode ? '线上庄重守灵与缅怀' : '直播缅怀，温情互动'}
               </div>
-              <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
-            </div>
-          </div>
-          <div
-            onClick={() => setCurrentPage('life-script')}
-            className="bg-gradient-to-br from-indigo-600/30 to-sky-500/30 rounded-2xl p-4 border border-indigo-500/20 cursor-pointer active:scale-95 transition-transform"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-3xl">📜</span>
-              <div>
-                <div className="text-white text-sm font-medium">人生剧本工坊</div>
-                <div className="text-white/50 text-xs mt-0.5">创作第二人生 · AR地理坐标解密</div>
+            </button>
+
+            <button
+              onClick={() => {
+                setPrevPage('soul')
+                setCurrentPage('memorial')
+              }}
+              className="surface-card p-4 text-left active:scale-95 transition-transform"
+            >
+              <div className="w-10 h-10 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center mb-2.5">
+                <Video className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <ChevronRight className="w-5 h-5 text-white/40 ml-auto" />
-            </div>
+              <div className="text-gray-800 text-sm font-semibold">纪念馆管理</div>
+              <div className="text-gray-400 text-xs mt-1">编辑生平、忌日提醒与家族协作</div>
+            </button>
+
+            {seriousMode ? (
+              <>
+                <button
+                  onClick={() => setCurrentPage('life-station')}
+                  className="surface-card p-4 text-left active:scale-95 transition-transform"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-2.5">
+                    <HeartHandshake className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="text-gray-800 text-sm font-semibold">生命驿站</div>
+                  <div className="text-gray-400 text-xs mt-1">心理援助与悲伤抚慰</div>
+                </button>
+                <button
+                  onClick={() => setCurrentPage('counsel')}
+                  className="surface-card p-4 text-left active:scale-95 transition-transform"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-2.5">
+                    <Heart className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="text-gray-800 text-sm font-semibold">悲伤疗愈</div>
+                  <div className="text-gray-400 text-xs mt-1">专业心理咨询支持</div>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => setCurrentPage('soul-match')}
+                  className="surface-card p-4 text-left active:scale-95 transition-transform"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-alert/10 text-alert flex items-center justify-center mb-2.5">
+                    <Zap className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="text-gray-800 text-sm font-semibold">灵魂匹配</div>
+                  <div className="text-gray-400 text-xs mt-1">摇一摇连接相似人生</div>
+                </button>
+                <button
+                  onClick={() => setCurrentPage('ar-graffiti')}
+                  className="surface-card p-4 text-left active:scale-95 transition-transform"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center mb-2.5">
+                    <Sparkles className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="text-gray-800 text-sm font-semibold">AR涂鸦墓碑</div>
+                  <div className="text-gray-400 text-xs mt-1">授权空域投射光影艺术</div>
+                </button>
+                <button
+                  onClick={() => setCurrentPage('reincarnation')}
+                  className="surface-card p-4 text-left active:scale-95 transition-transform col-span-2 flex items-center gap-3.5"
+                >
+                  <div className="w-10 h-10 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center flex-shrink-0">
+                    <GitBranch className="w-5 h-5" strokeWidth={1.75} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-gray-800 text-sm font-semibold">转生模拟器</div>
+                    <div className="text-gray-400 text-xs mt-0.5">AI 预测你的下一世人生</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
+                </button>
+              </>
+            )}
           </div>
-        </div>
+        </section>
+
+        {/* 灵魂游戏（正经版隐藏） */}
+        {!seriousMode && (
+          <section className="pb-4">
+            <SectionHeading title="灵魂游戏" meta="赚取积分 · 兑换纪念供品" />
+            <div className="space-y-2.5">
+              <button
+                onClick={() => setCurrentPage('eco-game')}
+                className="w-full surface-card p-4 flex items-center gap-3.5 text-left active:scale-98 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center flex-shrink-0">
+                  <Sprout className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-gray-800 text-sm font-semibold">生态葬小游戏</div>
+                  <div className="text-gray-400 text-xs mt-0.5">种树积分 · 兑换现实墓地维护服务</div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" strokeWidth={1.75} />
+              </button>
+              <button
+                onClick={() => setCurrentPage('life-countdown')}
+                className="w-full surface-card p-4 flex items-center gap-3.5 text-left active:scale-98 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-alert/10 text-alert flex items-center justify-center flex-shrink-0">
+                  <Hourglass className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-gray-800 text-sm font-semibold">生命倒计时挑战</div>
+                  <div className="text-gray-400 text-xs mt-0.5">完成人生任务延长寿命 · 积分兑墓地折扣</div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" strokeWidth={1.75} />
+              </button>
+              <button
+                onClick={() => setCurrentPage('life-script')}
+                className="w-full surface-card p-4 flex items-center gap-3.5 text-left active:scale-98 transition-transform"
+              >
+                <span className="w-10 h-10 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center flex-shrink-0">
+                  <ScrollText className="w-5 h-5" strokeWidth={1.75} />
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-gray-800 text-sm font-semibold">人生剧本工坊</div>
+                  <div className="text-gray-400 text-xs mt-0.5">创作第二人生 · AR地理坐标解密</div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 flex-shrink-0" strokeWidth={1.75} />
+              </button>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   )

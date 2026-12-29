@@ -1,5 +1,6 @@
 import { useNavigation, useExplore } from '@/contexts'
-import { ChevronRight, MapPin, Navigation, Star } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { MapPin, Navigation, Star } from 'lucide-react'
 
 export default function NearbyPage() {
   const { setCurrentPage } = useNavigation()
@@ -11,16 +12,13 @@ export default function NearbyPage() {
   } = useExplore()
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-20">
-      <div className="bg-gradient-to-b from-[#2E4E7E] to-[#2E4E7E]/90 pt-12 pb-6 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('encyclopedia')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-bold text-xl">周边服务</h1>
-        </div>
-        <p className="text-white/70 text-sm mt-1">附近殡葬服务机构一览</p>
-      </div>
+    <div className="bg-surface min-h-screen pb-20">
+      <PageHeader
+        title="周边服务"
+        subtitle="附近殡葬服务机构一览"
+        variant="gradient"
+        onBack={() => setCurrentPage('encyclopedia')}
+      />
 
       {/* 地图占位 */}
       <div className="mx-5 mt-4 bg-white rounded-2xl shadow-sm overflow-hidden h-44 relative">
@@ -55,7 +53,7 @@ export default function NearbyPage() {
           <button
             key={cat}
             onClick={() => setNearbyFilter(cat)}
-            className={`flex-shrink-0 px-4 py-2 rounded-full text-sm transition-all ${nearbyFilter === cat ? 'bg-[#2E4E7E] text-white' : 'bg-white text-gray-600 shadow-sm'}`}
+            className={`flex-shrink-0 px-4 py-2 rounded-full text-sm transition-all ${nearbyFilter === cat ? 'bg-brand text-white' : 'bg-white text-gray-600 shadow-sm'}`}
           >
             {cat}
           </button>
@@ -91,7 +89,7 @@ export default function NearbyPage() {
               </div>
             </div>
             <div className="flex gap-2 mt-3">
-              <button className="flex-1 py-2 bg-[#2E4E7E]/10 text-[#2E4E7E] rounded-xl text-sm">导航前往</button>
+              <button className="flex-1 py-2 bg-brand/10 text-brand rounded-xl text-sm">导航前往</button>
               <button className="flex-1 py-2 bg-gray-100 text-gray-600 rounded-xl text-sm">拨打电话</button>
             </div>
           </div>
