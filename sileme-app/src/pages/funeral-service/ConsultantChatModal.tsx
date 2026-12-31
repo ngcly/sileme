@@ -1,11 +1,15 @@
 import { useState } from 'react'
-import { Send, X } from 'lucide-react'
+import { PageHeader } from '@/components/layout/PageHeader'
+import {useService} from '@/contexts'
+import {partner,detail,options} from '@/pages/coordination/data'
+import { Send } from 'lucide-react'
 
 interface ConsultantChatModalProps {
   onClose: () => void
 }
 
 export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
+  const {consultation:{area,subject,phase,chosen,quote}}=useService()
   const [chatInput, setChatInput] = useState('')
   const [chatMessages, setChatMessages] = useState([
     { from: 'agent', text: '您好，我是您的专属服务顾问。请问有什么可以帮助您？', time: '刚刚' },
@@ -19,41 +23,17 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
     setTimeout(() => {
       setChatMessages((prev) => [
         ...prev,
-        { from: 'agent', text: '感谢您的咨询，我们的顾问正在为您处理，请稍候。', time: '刚刚' },
+        { from: 'agent', text: '已收到这条演示消息。向机构咨询时，可以先问清服务范围、可选项目和分项费用。', time: '刚刚' },
       ])
     }, 1200)
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-white flex flex-col">
-      <div className="bg-brand pt-12 pb-4 px-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-white text-lg font-bold">在线咨询</h2>
-            <p className="text-white/60 text-xs mt-0.5">专属顾问 · 24小时在线</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center"
-          >
-            <X className="w-4 h-4 text-white" />
-          </button>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-3 px-5 py-3 border-b border-gray-100">
-        <div className="w-10 h-10 bg-brand/10 rounded-full flex items-center justify-center text-xl">
-          👩
-        </div>
-        <div>
-          <p className="text-sm font-medium text-gray-800">客服小王</p>
-          <div className="flex items-center gap-1">
-            <span className="w-2 h-2 bg-green-500 rounded-full" />
-            <span className="text-xs text-gray-400">在线</span>
-          </div>
-        </div>
-      </div>
-
+    <main className="advisor flex flex-col h-dvh">
+      <PageHeader title="在线咨询" onBack={onClose} subtitle="模拟顾问 · 预设回答，不会联系真人。请使用虚构资料。"/>
+      <div className="px-5 py-3 text-sm text-brand">{partner[area]??'一般咨询'} · {detail[subject]?.[0]}
+        {phase!=='ready'&&<p>{options.filter((_,i)=>chosen.includes(i)).map(o=>o[0]).join('、')}</p>}
+        {quote&&<p>{quote}</p>}</div>
       <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
         {chatMessages.map((msg, idx) => (
           <div
@@ -87,15 +67,16 @@ export function ConsultantChatModal({ onClose }: ConsultantChatModalProps) {
           onChange={(e) => setChatInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && sendChat()}
           placeholder="输入消息..."
-          className="flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none"
+          className="min-w-0 flex-1 bg-gray-100 rounded-full px-4 py-2.5 text-sm text-gray-800 placeholder-gray-400 focus:outline-none"
         />
         <button
+          aria-label="发送消息"
           onClick={sendChat}
           className="w-10 h-10 bg-brand rounded-full flex items-center justify-center flex-shrink-0"
         >
           <Send className="w-4 h-4 text-white" />
         </button>
       </div>
-    </div>
+    </main>
   )
 }

@@ -1,0 +1,9 @@
+.tree-scene{margin:14px auto;display:grid;place-items:center;background:#eff0df url(/prints/quiet.webp) right bottom / cover no-repeat;overflow:hidden}
+.sapling{width:100%;max-width:320px}
+.ink-drop{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  .growing .ink-drop{animation:ink-drop .45s ease-in}
+  .growing .sprout{animation:unfurl .65s .4s cubic-bezier(.16,1,.3,1) both;transform-origin:150px 142px}
+  @keyframes ink-drop{from{opacity:1;transform:translateY(-115px)}90%{opacity:1;transform:translateY(0)}to{opacity:0}}
+  @keyframes unfurl{from{transform:scale(.17,0)}60%{transform:scale(.9,1.02)}}
+}

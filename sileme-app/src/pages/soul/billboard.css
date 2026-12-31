@@ -1,0 +1,12 @@
+.billboard .duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:6px 0 9px}
+.billboard .duo>button{min-height:44px;font-weight:700;font-size:.91rem;border-radius:4px}
+.billboard .duo [aria-pressed=true]{color:white;background:var(--accent)}
+.billboard .genres{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:3px 0 8px;border-bottom:1px solid var(--line)}
+.genres>button{font-size:.84rem;border-bottom:2px solid transparent;min-height:44px;min-width:44px}
+.genres>button[aria-pressed=true]{color:var(--seal);border-color:currentColor;font-weight:bold}
+.world.plaza .billboard .marquee>button{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border-bottom:1px solid var(--line);border-radius:0;background:none;text-align:left}
+.marquee .woodcut{width:62px;height:46px;object-fit:contain}.marquee img[src^="/world/"]{object-fit:cover;object-position:center;border-radius:3px}
+.marquee strong{display:block;font-size:.93rem;line-height:1.4}
+.marquee small{display:block;margin-top:3px;font-size:.76rem}
+.marquee .admit{display:flex;align-items:center;color:var(--accent);font-size:.78rem;max-width:5.5em}
+@media(max-width:355px){.marquee .woodcut{width:44px;height:39px}.marquee .admit svg{display:none}.genres>button{font-size:.78rem}}

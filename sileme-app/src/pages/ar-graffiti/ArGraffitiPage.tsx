@@ -1,62 +1,23 @@
-import { useNavigation } from '@/contexts'
-import { ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import { Header } from '@/components/World'
+import { Mark } from '@/components/ContentMark'
 
-export default function ArGraffitiPage() {
-  const { setCurrentPage } = useNavigation()
-
-  return (
-    <div className="bg-immersive min-h-screen pb-20">
-      <div className="pt-12 pb-6 px-5">
-        <div className="flex items-center gap-3">
-          <button onClick={() => setCurrentPage('soul')} className="text-white">
-            <ChevronRight className="w-5 h-5 rotate-180" />
-          </button>
-          <h1 className="text-white font-bold text-xl">AR涂鸦墓碑</h1>
-        </div>
-        <p className="text-white/50 text-sm mt-2">授权空域 · 光影艺术装置</p>
-      </div>
-
-      {/* 授权空域地图 */}
-      <div className="mx-5 bg-white/10 rounded-2xl overflow-hidden border border-white/10">
-        <div className="relative bg-gradient-to-br from-violet-900/60 to-gray-900" style={{ height: 200 }}>
-          <div className="absolute inset-0 opacity-20" style={{ backgroundImage: 'repeating-linear-gradient(0deg,transparent,transparent 20px,rgba(167,139,250,0.3) 20px,rgba(167,139,250,0.3) 21px),repeating-linear-gradient(90deg,transparent,transparent 20px,rgba(167,139,250,0.3) 20px,rgba(167,139,250,0.3) 21px)' }} />
-          {[{ x: '30%', y: '35%', name: '人民公园' }, { x: '60%', y: '55%', name: '文化广场' }, { x: '45%', y: '70%', name: '滨江绿道' }].map((p, i) => (
-            <div key={i} className="absolute flex flex-col items-center" style={{ left: p.x, top: p.y, transform: 'translate(-50%,-50%)' }}>
-              <div className="w-3 h-3 rounded-full bg-violet-400 shadow-lg shadow-violet-400/50" style={{ animation: 'pulse 2s ease-in-out infinite' }} />
-              <span className="text-[10px] text-violet-300 mt-1 whitespace-nowrap">{p.name}</span>
-            </div>
-          ))}
-          <div className="absolute bottom-3 left-3 bg-black/60 rounded-lg px-2 py-1 text-xs text-white/60">● 已授权空域</div>
-        </div>
-        <div className="p-4">
-          <p className="text-white/70 text-sm">在授权公共空域（公园、广场）投射虚拟墓碑，任何人扫码即可留下语音祝福</p>
-        </div>
-      </div>
-
-      {/* 流程说明 */}
-      <div className="mx-5 mt-4 space-y-3">
-        {[
-          { step: '01', icon: '📍', title: '选择授权空域', desc: '在地图上选择已授权的公共场所' },
-          { step: '02', icon: '🪦', title: '投射虚拟墓碑', desc: '手机朝向空间，AR墓碑即时呈现' },
-          { step: '03', icon: '🎙️', title: '扫码留语音祝福', desc: '路人扫码后可录制15秒语音留言' },
-          { step: '04', icon: '✨', title: 'AI生成光影装置', desc: '内容经AI审核后转化为动态光影艺术' },
-        ].map(s => (
-          <div key={s.step} className="bg-white/10 rounded-xl p-4 flex items-center gap-4 border border-white/5">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center text-xl flex-shrink-0">{s.icon}</div>
-            <div className="flex-1">
-              <div className="text-white text-sm font-medium">{s.title}</div>
-              <div className="text-white/50 text-xs mt-0.5">{s.desc}</div>
-            </div>
-            <span className="text-violet-400/50 text-xs font-mono">{s.step}</span>
-          </div>
-        ))}
-      </div>
-
-      <div className="mx-5 mt-5">
-        <button className="w-full py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-2xl font-medium active:scale-95 transition-transform">
-          开启AR涂鸦模式
-        </button>
-      </div>
-    </div>
-  )
+const spots=['窗前','花架','树下']
+export default function ArGraffitiPage(){
+  const [at,move]=useState(0)
+  const [note,edit]=useState('')
+  const [labels,show]=useState<string[]>(['','',''])
+  return <main className="world"><Header title="留一张小纸条"/>
+    <Mark kind="fiction" note="虚拟庭院"/>
+    <p>选一处贴上纸条。只呈现在这张图里，离开即清空，不读取相机或位置。</p>
+    <section className="relative overflow-hidden rounded-2xl h-80">
+      <img className="object-cover h-full w-full" src="/world/summer.jpg" alt="夏日小院"/>
+      {spots.map((spot,i)=><button key={i} className="absolute rounded-xl bg-white px-3 py-2 text-sm max-w-[60%] break-all"
+        style={{top:(10+i*29)+'%',left:i===1?'34%':'8%'}} aria-pressed={at===i} onClick={()=>{move(i);edit(labels[i])}}>
+        {spot} · {labels[i]||'贴纸条'}</button>)}
+    </section>
+    <label className="block mt-4">放在{spots[at]}<input className="w-full" value={note} maxLength={16} placeholder="例如，明年再来摘枇杷" onChange={e=>edit(e.target.value)}/></label>
+    <button className="solid" disabled={!note.trim()} onClick={()=>show(labels.map((s,i)=>i===at?note.trim():s))}>贴在{spots[at]}</button>
+    {labels[at] && <button className="light" onClick={()=>{show(labels.map((s,i)=>i===at?'':s));edit('')}}>取下纸条</button>}
+  </main>
 }

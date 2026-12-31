@@ -1,7 +1,14 @@
-import { useState, useRef } from 'react'
+import { pilot, sectionUrl } from '@/services/care'
+import Family from '@/pages/care/Family'
+import { CareLink } from '@/components/CareLink'
+import { LanLink } from '@/components/LanLink'
+import { useState, useRef, useEffect } from 'react'
 import { useNavigation, useSoul } from '@/contexts'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { ChevronRight, Plus, Bell, ChevronDown, ChevronUp, Clock, Bot, Upload, X, MessageCircle, Sparkles, Edit3 } from 'lucide-react'
+import { Header } from '@/components/World'
+import { Illustration, Entry,Section } from '@/components/Print'
+import { useSession } from '@/services/session'
+import type { Memorial } from '@/types'
+import { Bell, Bot, Clock, Edit3, X } from 'lucide-react'
 
 // ── Reminder helpers ──────────────────────────────────────────────────────────
 
@@ -54,487 +61,127 @@ const AVATAR_STAGES = [
   '虚拟形象即将就绪…',
 ]
 
-type AvatarStatus = 'none' | 'generating' | 'ready'
-interface AvatarState { status: AvatarStatus; stage: number }
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
 interface ReminderState { deathOn: boolean; deathDays: number; birthOn: boolean; birthDays: number }
-type SectionKey = 'timeline' | 'avatar' | 'reminder'
-
-// ── Component ─────────────────────────────────────────────────────────────────
 
 export default function MemorialPage() {
-  const { setCurrentPage, prevPage, setPrevPage } = useNavigation()
-  const { memorials, setSelectedMemorialId } = useSoul()
+  return pilot?<Family/>:<Example/>
+}
 
-  const demoMemorials = memorials.length > 0 ? memorials : [
-    { id: 'demo', name: '张建国', birthDate: '1950-03-12', deathDate: '2024-11-05', avatar: '👴', biography: '一生勤劳朴实，深爱家人。', visits: 128 }
-  ]
-
-  // Per-memorial section expansion
-  const [openSection, setOpenSection] = useState<Record<string, SectionKey | null>>({})
-  const toggleSection = (id: string, section: SectionKey) =>
-    setOpenSection(prev => ({ ...prev, [id]: prev[id] === section ? null : section }))
-
-  // Reminders
-  const [reminders, setReminders] = useState<Record<string, ReminderState>>(
-    Object.fromEntries(demoMemorials.map(m => [m.id, { deathOn: true, deathDays: 3, birthOn: false, birthDays: 1 }]))
-  )
-  const setR = (id: string, patch: Partial<ReminderState>) =>
-    setReminders(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }))
-
-  // Timelines
-  const [timelines, setTimelines] = useState<Record<string, TimelineEntry[]>>(
-    Object.fromEntries(demoMemorials.map(m => [m.id, buildDefaultTimeline(m.birthDate, m.deathDate)]))
-  )
-  const [addingEntry, setAddingEntry] = useState<Record<string, boolean>>({})
-  const [newEntry, setNewEntry] = useState<Record<string, { year: string; event: string }>>({})
-
-  const addEntry = (id: string) => {
-    const e = newEntry[id]
-    if (!e?.year || !e?.event) return
-    setTimelines(prev => ({ ...prev, [id]: [...prev[id], { id: Date.now().toString(), year: e.year, event: e.event }].sort((a, b) => Number(a.year) - Number(b.year)) }))
-    setAddingEntry(prev => ({ ...prev, [id]: false }))
-    setNewEntry(prev => ({ ...prev, [id]: { year: '', event: '' } }))
+function Example(){
+  const {leaf,showLeaf,openItem,setCurrentPage}=useNavigation()
+  const {memorials,selectedMemorialId,setSelectedMemorialId,storageError}=useSoul()
+  const [id,section]=leaf.split('/')
+  const m=memorials.find(p=>p.id===id)
+  const [avatars,setAvatars]=useSession<Record<string,number>>('avatars',{})
+  const [reminders,setReminders,failed]=useSession<Record<string,ReminderState>>('reminders',{})
+  const labels:Record<string,string>={edit:'编辑纪念资料',life:'生命时间线',reminder:'纪念日提醒',avatar:'AI 数字分身',chat:'数字分身对话'}
+  function visit(person:Memorial,altar:boolean){
+    setSelectedMemorialId(person.id)
+    if(altar)openItem('theater','altar')
+    else setCurrentPage('theater')
   }
-
-  // Avatars
-  const [avatars, setAvatars] = useState<Record<string, AvatarState>>(
-    Object.fromEntries(demoMemorials.map(m => [m.id, { status: 'none', stage: 0 }]))
-  )
-  const [showChat, setShowChat] = useState<string | null>(null)
-  const avatarFileRef = useRef<HTMLInputElement>(null)
-  const [pendingAvatarId, setPendingAvatarId] = useState<string | null>(null)
-
-  // Inline editing
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [editForm, setEditForm] = useState<Record<string, { name: string; birthDate: string; deathDate: string; biography: string }>>({})
-
-  const openEdit = (m: typeof demoMemorials[0]) => {
-    setEditForm(prev => ({ ...prev, [m.id]: { name: m.name, birthDate: m.birthDate, deathDate: m.deathDate, biography: m.biography ?? '' } }))
-    setEditingId(m.id)
-  }
-
-  const handleAvatarUpload = async (id: string) => {
-    setAvatars(prev => ({ ...prev, [id]: { status: 'generating', stage: 0 } }))
-    for (let i = 1; i < AVATAR_STAGES.length; i++) {
-      await new Promise(r => setTimeout(r, 1300))
-      setAvatars(prev => ({ ...prev, [id]: { ...prev[id], stage: i } }))
-    }
-    await new Promise(r => setTimeout(r, 800))
-    setAvatars(prev => ({ ...prev, [id]: { status: 'ready', stage: 0 } }))
-  }
-
-  return (
-    <div className="bg-surface min-h-screen pb-20">
-      <PageHeader title="纪念馆管理" onBack={() => setCurrentPage(prevPage || 'profile')} />
-
-      <div className="p-5 space-y-4">
-        {demoMemorials.map(memorial => {
-          const r = reminders[memorial.id] ?? { deathOn: false, deathDays: 3, birthOn: false, birthDays: 1 }
-          const tl = timelines[memorial.id] ?? []
-          const av = avatars[memorial.id] ?? { status: 'none', stage: 0 }
-          const deathDays = daysUntil(memorial.deathDate)
-          const birthDays = daysUntil(memorial.birthDate)
-          const section = openSection[memorial.id] ?? null
-
-          return (
-            <div key={memorial.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
-              {/* Basic info */}
-              <div className="p-5">
-                <div className="flex items-center gap-4">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl flex-shrink-0">
-                    {memorial.avatar}
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-bold text-gray-800 text-lg">{memorial.name}</h3>
-                    <p className="text-sm text-gray-500">{memorial.birthDate} — {memorial.deathDate}</p>
-                    {memorial.biography ? <p className="text-sm text-gray-600 mt-1">{memorial.biography}</p> : null}
-                  </div>
-                </div>
-                <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100">
-                  <span className="text-sm text-gray-400">访问量: {memorial.visits ?? 0}</span>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        setPrevPage('home')
-                        setSelectedMemorialId(memorial.id)
-                        setCurrentPage('theater')
-                      }}
-                      className="px-4 py-2 bg-accent/15 text-accent-deep rounded-xl text-sm font-medium"
-                    >
-                      去祭奠
-                    </button>
-                    <button
-                      onClick={() => editingId === memorial.id ? setEditingId(null) : openEdit(memorial)}
-                      className={`px-4 py-2 rounded-xl text-sm flex items-center gap-1.5 ${editingId === memorial.id ? 'bg-brand text-white' : 'bg-brand/10 text-brand'}`}
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      {editingId === memorial.id ? '完成' : '编辑'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* ── Inline edit panel ── */}
-                {editingId === memorial.id && (
-                  <div className="mt-4 space-y-3">
-                    <div className="space-y-2">
-                      <label className="text-xs text-gray-500">姓名</label>
-                      <input
-                        value={editForm[memorial.id]?.name ?? ''}
-                        onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], name: e.target.value } }))}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="space-y-1">
-                        <label className="text-xs text-gray-500">出生日期</label>
-                        <input
-                          type="date"
-                          value={editForm[memorial.id]?.birthDate ?? ''}
-                          onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], birthDate: e.target.value } }))}
-                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-xs text-gray-500">辞世日期</label>
-                        <input
-                          type="date"
-                          value={editForm[memorial.id]?.deathDate ?? ''}
-                          onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], deathDate: e.target.value } }))}
-                          className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-xs text-gray-500">生平简介</label>
-                      <textarea
-                        rows={2}
-                        value={editForm[memorial.id]?.biography ?? ''}
-                        onChange={e => setEditForm(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], biography: e.target.value } }))}
-                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-brand resize-none"
-                      />
-                    </div>
-
-                    {/* 数字分身入口 */}
-                    <div
-                      onClick={() => { setEditingId(null); toggleSection(memorial.id, 'avatar') }}
-                      className="flex items-center justify-between p-3 bg-purple-50 border border-purple-100 rounded-xl cursor-pointer active:bg-purple-100"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                          <Bot className="w-4 h-4 text-purple-500" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-800">AI 数字分身</p>
-                          <p className="text-xs text-gray-400">
-                            {av.status === 'ready' ? '分身已就绪，点击管理' : av.status === 'generating' ? '正在生成虚拟形象…' : '上传照片，生成专属虚拟形象'}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${av.status === 'ready' ? 'bg-purple-100 text-purple-600' : av.status === 'generating' ? 'bg-amber-100 text-amber-600' : 'bg-gray-100 text-gray-400'}`}>
-                          {av.status === 'ready' ? '已就绪' : av.status === 'generating' ? '生成中' : '未创建'}
-                        </span>
-                        <ChevronRight className="w-4 h-4 text-gray-300" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* ── 生命时间线 ── */}
-              <div className="border-t border-gray-100">
-                <button
-                  onClick={() => toggleSection(memorial.id, 'timeline')}
-                  className="w-full flex items-center justify-between px-5 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-amber-500" />
-                    <span className="text-sm font-medium text-gray-700">生命时间线</span>
-                    <span className="text-xs text-gray-400">{tl.length} 个节点</span>
-                  </div>
-                  {section === 'timeline' ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-                </button>
-
-                {section === 'timeline' && (
-                  <div className="px-5 pb-4">
-                    <div className="relative pl-4 space-y-0">
-                      {tl.map((entry, i) => (
-                        <div key={entry.id} className="flex gap-3 relative">
-                          {/* vertical line */}
-                          {i < tl.length - 1 && <div className="absolute left-0 top-3 bottom-0 w-px bg-gray-200" />}
-                          <div className="w-2 h-2 rounded-full bg-amber-400 mt-1.5 flex-shrink-0 relative z-10" />
-                          <div className="flex-1 pb-3">
-                            <span className="text-xs text-amber-600 font-medium">{entry.year} 年</span>
-                            <p className="text-sm text-gray-700">{entry.event}</p>
-                          </div>
-                          {entry.id !== 'birth' && entry.id !== 'death' && (
-                            <button
-                              onClick={() => setTimelines(prev => ({ ...prev, [memorial.id]: prev[memorial.id].filter(e => e.id !== entry.id) }))}
-                              className="self-start mt-0.5"
-                            >
-                              <X className="w-3.5 h-3.5 text-gray-300" />
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    {addingEntry[memorial.id] ? (
-                      <div className="flex gap-2 mt-2">
-                        <input
-                          type="number"
-                          placeholder="年份"
-                          value={newEntry[memorial.id]?.year ?? ''}
-                          onChange={e => setNewEntry(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], year: e.target.value } }))}
-                          className="w-20 border border-gray-200 rounded-lg px-2 py-1.5 text-sm outline-none focus:border-amber-400 text-center"
-                        />
-                        <input
-                          type="text"
-                          placeholder="事件描述"
-                          value={newEntry[memorial.id]?.event ?? ''}
-                          onChange={e => setNewEntry(prev => ({ ...prev, [memorial.id]: { ...prev[memorial.id], event: e.target.value } }))}
-                          className="flex-1 border border-gray-200 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-amber-400"
-                        />
-                        <button onClick={() => addEntry(memorial.id)} className="px-3 py-1.5 bg-amber-500 text-white rounded-lg text-sm">确定</button>
-                        <button onClick={() => setAddingEntry(prev => ({ ...prev, [memorial.id]: false }))} className="px-3 py-1.5 bg-gray-100 text-gray-500 rounded-lg text-sm">取消</button>
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => setAddingEntry(prev => ({ ...prev, [memorial.id]: true }))}
-                        className="mt-2 flex items-center gap-1 text-xs text-amber-500"
-                      >
-                        <Plus className="w-3.5 h-3.5" />添加里程碑
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* ── AI 数字分身 ── */}
-              <div className="border-t border-gray-100">
-                <button
-                  onClick={() => toggleSection(memorial.id, 'avatar')}
-                  className="w-full flex items-center justify-between px-5 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <Bot className="w-4 h-4 text-purple-500" />
-                    <span className="text-sm font-medium text-gray-700">AI 数字分身</span>
-                    <span className={`text-xs px-1.5 py-0.5 rounded-full
-                      ${av.status === 'ready' ? 'bg-purple-50 text-purple-500' : av.status === 'generating' ? 'bg-amber-50 text-amber-500' : 'bg-gray-100 text-gray-400'}`}>
-                      {av.status === 'ready' ? '已就绪' : av.status === 'generating' ? '生成中' : '未创建'}
-                    </span>
-                  </div>
-                  {section === 'avatar' ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-                </button>
-
-                {section === 'avatar' && (
-                  <div className="px-5 pb-4">
-                    {av.status === 'none' && (
-                      <div className="border-2 border-dashed border-purple-200 rounded-xl p-5 text-center">
-                        <div className="text-3xl mb-2">🤖</div>
-                        <p className="text-sm text-gray-600 mb-1">上传逝者照片，AI 将生成专属虚拟形象</p>
-                        <p className="text-xs text-gray-400 mb-4">建议上传正面清晰照片，可多张</p>
-                        <input
-                          ref={avatarFileRef}
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          className="hidden"
-                          onChange={() => handleAvatarUpload(memorial.id)}
-                        />
-                        <button
-                          onClick={() => { setPendingAvatarId(memorial.id); avatarFileRef.current?.click() }}
-                          className="flex items-center gap-2 mx-auto px-4 py-2 bg-purple-500 text-white rounded-xl text-sm"
-                        >
-                          <Upload className="w-4 h-4" />上传照片创建
-                        </button>
-                      </div>
-                    )}
-
-                    {av.status === 'generating' && (
-                      <div className="bg-purple-50 rounded-xl p-4 text-center">
-                        <div className="flex items-center justify-center gap-2 mb-2">
-                          <div className="w-4 h-4 border-2 border-purple-200 border-t-purple-500 rounded-full animate-spin" />
-                          <span className="text-sm font-medium text-purple-700">虚拟形象生成中…</span>
-                        </div>
-                        <p className="text-xs text-purple-500 mb-3">{AVATAR_STAGES[av.stage]}</p>
-                        <div className="bg-purple-100 rounded-full h-1.5">
-                          <div
-                            className="bg-purple-500 rounded-full h-1.5 transition-all duration-700"
-                            style={{ width: `${((av.stage + 1) / AVATAR_STAGES.length) * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {av.status === 'ready' && (
-                      <div className="bg-gradient-to-br from-purple-50 to-purple-100/50 rounded-xl p-4">
-                        <div className="flex items-center gap-4 mb-4">
-                          <div className="w-16 h-16 bg-gradient-to-br from-purple-200 to-purple-300 rounded-full flex items-center justify-center text-3xl">
-                            {memorial.avatar}
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-1.5 mb-0.5">
-                              <Sparkles className="w-3.5 h-3.5 text-purple-500" />
-                              <span className="text-sm font-medium text-gray-800">{memorial.name} · 数字分身</span>
-                            </div>
-                            <p className="text-xs text-gray-500">虚拟形象已就绪，可随时对话</p>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => setShowChat(memorial.id)}
-                          className="w-full flex items-center justify-center gap-2 py-2.5 bg-purple-500 text-white rounded-xl text-sm font-medium active:bg-purple-600"
-                        >
-                          <MessageCircle className="w-4 h-4" />与 TA 对话
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              {/* ── 纪念日提醒 ── */}
-              <div className="border-t border-gray-100">
-                <button
-                  onClick={() => toggleSection(memorial.id, 'reminder')}
-                  className="w-full flex items-center justify-between px-5 py-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-brand" />
-                    <span className="text-sm font-medium text-gray-700">纪念日提醒</span>
-                    {(r.deathOn || r.birthOn) && (
-                      <span className="text-xs bg-brand/10 text-brand px-2 py-0.5 rounded-full">
-                        {[r.deathOn && '忌日', r.birthOn && '生日'].filter(Boolean).join(' · ')}
-                      </span>
-                    )}
-                  </div>
-                  {section === 'reminder' ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}
-                </button>
-
-                {section === 'reminder' && (
-                  <div className="px-5 pb-4 space-y-3">
-                    {/* 忌日 */}
-                    <div className={`rounded-xl border p-4 ${r.deathOn ? 'border-brand/30 bg-brand/5' : 'border-gray-100 bg-gray-50'}`}>
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-gray-800">忌日提醒</span>
-                            {deathDays <= 30 && <span className="text-xs bg-rose-50 text-rose-500 px-1.5 py-0.5 rounded-full">{deathDays === 0 ? '今天' : `${deathDays} 天后`}</span>}
-                          </div>
-                          <p className="text-xs text-gray-400 mt-0.5">{formatMMDD(memorial.deathDate)}</p>
-                        </div>
-                        <button onClick={() => setR(memorial.id, { deathOn: !r.deathOn })} className={`w-11 h-6 rounded-full transition-colors relative ${r.deathOn ? 'bg-brand' : 'bg-gray-200'}`}>
-                          <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${r.deathOn ? 'left-5' : 'left-0.5'}`} />
-                        </button>
-                      </div>
-                      {r.deathOn && (
-                        <>
-                          <div className="flex gap-1.5 flex-wrap mb-3">
-                            {NOTIFY_OPTIONS.map(o => (
-                              <button key={o.value} onClick={() => setR(memorial.id, { deathDays: o.value })}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${r.deathDays === o.value ? 'bg-brand text-white border-brand' : 'bg-white text-gray-500 border-gray-200'}`}>
-                                {o.label}
-                              </button>
-                            ))}
-                          </div>
-                          {deathDays <= 30 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {SUGGESTIONS.death.map((s, i) => (
-                                <span key={i} className="text-xs bg-white border border-gray-200 text-gray-600 px-2.5 py-1 rounded-full cursor-pointer active:bg-gray-50">{s}</span>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-
-                    {/* 生日 */}
-                    <div className={`rounded-xl border p-4 ${r.birthOn ? 'border-amber-300 bg-amber-50/50' : 'border-gray-100 bg-gray-50'}`}>
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-gray-800">生日提醒</span>
-                            {birthDays <= 30 && <span className="text-xs bg-amber-50 text-amber-500 px-1.5 py-0.5 rounded-full">{birthDays === 0 ? '今天' : `${birthDays} 天后`}</span>}
-                          </div>
-                          <p className="text-xs text-gray-400 mt-0.5">{formatMMDD(memorial.birthDate)}</p>
-                        </div>
-                        <button onClick={() => setR(memorial.id, { birthOn: !r.birthOn })} className={`w-11 h-6 rounded-full transition-colors relative ${r.birthOn ? 'bg-amber-500' : 'bg-gray-200'}`}>
-                          <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${r.birthOn ? 'left-5' : 'left-0.5'}`} />
-                        </button>
-                      </div>
-                      {r.birthOn && (
-                        <>
-                          <div className="flex gap-1.5 flex-wrap mb-3">
-                            {NOTIFY_OPTIONS.map(o => (
-                              <button key={o.value} onClick={() => setR(memorial.id, { birthDays: o.value })}
-                                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all ${r.birthDays === o.value ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-gray-500 border-gray-200'}`}>
-                                {o.label}
-                              </button>
-                            ))}
-                          </div>
-                          {birthDays <= 30 && (
-                            <div className="flex flex-wrap gap-1.5">
-                              {SUGGESTIONS.birth.map((s, i) => (
-                                <span key={i} className="text-xs bg-white border border-gray-200 text-gray-600 px-2.5 py-1 rounded-full cursor-pointer active:bg-gray-50">{s}</span>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )
-        })}
-
-        <button className="w-full py-4 border-2 border-dashed border-accent text-accent rounded-2xl font-medium flex items-center justify-center gap-2">
-          <Plus className="w-5 h-5" />
-          创建纪念馆
-        </button>
-      </div>
-
-      {/* AI 对话 modal */}
-      {showChat && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-end" onClick={() => setShowChat(null)}>
-          <div className="bg-white rounded-t-3xl w-full p-5 pb-8" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center text-lg">
-                  {demoMemorials.find(m => m.id === showChat)?.avatar}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-800">{demoMemorials.find(m => m.id === showChat)?.name} · 数字分身</p>
-                  <p className="text-xs text-purple-500">AI 模拟，仅供寄托思念</p>
-                </div>
-              </div>
-              <button onClick={() => setShowChat(null)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-            <div className="bg-gray-50 rounded-2xl p-4 mb-4 min-h-32">
-              <div className="flex gap-2 mb-3">
-                <div className="w-7 h-7 bg-purple-100 rounded-full flex items-center justify-center text-sm flex-shrink-0">
-                  {demoMemorials.find(m => m.id === showChat)?.avatar}
-                </div>
-                <div className="bg-white rounded-2xl rounded-tl-sm px-3 py-2 shadow-sm max-w-xs">
-                  <p className="text-sm text-gray-700">孩子，你来看我了……最近还好吗？</p>
-                </div>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <input
-                type="text"
-                placeholder="说点什么…"
-                className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-purple-400"
-              />
-              <button className="px-4 py-2.5 bg-purple-500 text-white rounded-xl text-sm">发送</button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  return <main className="world care">
+    <Header title={m?labels[section]??m.name:'纪念馆管理'}/>
+    <small>本机示例 · 资料仅留在此标签页，不同步到家庭馆</small>
+    {(storageError||failed)&&<p role="alert">无法写入，刷新后会丢失更改。</p>}
+    {!m?<><Section title="我的纪念馆"/>
+      {memorials.map(p=><Entry key={p.id} art="shrine" title={p.name} desc={p.birthDate+' — '+p.deathDate}
+        tag={p.id===selectedMemorialId?'当前':''} onOpen={()=>showLeaf(p.id)}/>)}
+      <Section title="家庭共建"/>
+      <CareLink page="memorial" title="家庭协作 · 局域网"/>
+      <a className="entry" href={sectionUrl('memorial')}>创建家庭纪念馆 · 局域网</a>
+    </>:<>
+      <section className="folio"><Illustration name="pic1"/><div><strong>{m.name}</strong><small>{m.birthDate} — {m.deathDate}</small></div></section>
+      {section==='edit'?<Edit key={id} m={m}/>:section==='life'?<Timeline m={m}/>:section==='reminder'?<Reminders m={m}
+        r={reminders[id]??{deathOn:true,deathDays:3,birthOn:false,birthDays:1}} save={r=>setReminders({...reminders,[id]:r})}/>:
+        section==='avatar'?<Avatar created={avatars[id]} start={()=>setAvatars({...avatars,[id]:Date.now()})} chat={()=>showLeaf(id+'/chat')}/>:section==='chat'&&avatars[id]?<Chat/>:<>
+        <p>{m.biography}</p><small>访问量 {m.visits??0}</small>
+        <button className="solid" onClick={()=>visit(m,true)}>去云上灵堂</button>
+        <button className="light" onClick={()=>visit(m,false)}>去回忆小屋</button>
+        <Entry art={Edit3} title="编辑" desc="姓名、日期和生平简介" onOpen={()=>showLeaf(id+'/edit')}/>
+        <Entry art={Clock} title="生命时间线" onOpen={()=>showLeaf(id+'/life')}/>
+        <Entry art={Bell} title="纪念日提醒" onOpen={()=>showLeaf(id+'/reminder')}/>
+        <Entry art={Bot} title="AI 数字分身" desc="本机模拟 · 预设回复" onOpen={()=>showLeaf(id+'/avatar')}/>
+        <LanLink kind="family" title="为这位家人开追思直播" family={id}/>
+      </>}
+    </>}
+  </main>
+}
+function Edit({m}:{m:Memorial}){
+  const [form,set]=useState(m)
+  const {savePerson}=useSoul()
+  const {goBack}=useNavigation()
+  const error=form.deathDate<form.birthDate
+  return <form onSubmit={e=>{e.preventDefault();if(!error&&form.name.trim()){savePerson({...form,name:form.name.trim()});goBack()}}}>
+    <label>姓名<input required maxLength={30} value={form.name} onChange={e=>set({...form,name:e.target.value})}/></label>
+    <label>出生日期<input required type="date" value={form.birthDate} onChange={e=>set({...form,birthDate:e.target.value})}/></label>
+    <label>辞世日期<input required type="date" value={form.deathDate} onChange={e=>set({...form,deathDate:e.target.value})}/></label>
+    {error&&<p role="alert">辞世日期不能早于出生日期</p>}
+    <label>生平简介<textarea rows={5} maxLength={1200} value={form.biography??''} onChange={e=>set({...form,biography:e.target.value})}/></label>
+    <button className="solid" disabled={error||!form.name.trim()}>完成</button>
+  </form>
+}
+function Timeline({m}:{m:Memorial}){
+  const {milestones,updateMilestones}=useSoul()
+  const events=milestones[m.id]??[]
+  const save=(list:TimelineEntry[])=>updateMilestones({...milestones,[m.id]:list})
+  const [adding,toggle]=useState(false)
+  const [year,setYear]=useState('')
+  const [event,setEvent]=useState('')
+  return <>
+    <small>新增里程碑也会出现在这位亲人的生平册中。</small>
+    {[...buildDefaultTimeline(m.birthDate,m.deathDate),...events].sort((a,b)=>+a.year-+b.year).map(t=>
+      <div className="line between" key={t.id}><span><strong>{t.year} 年</strong><p>{t.event}</p></span>
+        {events.includes(t)&&<button aria-label="删除时间线节点" onClick={()=>save(events.filter(x=>x.id!==t.id))}><X size={19}/></button>}</div>)}
+    {adding?<form onSubmit={e=>{e.preventDefault();save([...events,{id:String(Date.now()),year,event:event.trim()}]);setYear('');setEvent('');toggle(false)}}>
+      <label>年份<input required type="number" min={1} max={9999} value={year} placeholder="年份" onChange={e=>setYear(e.target.value)}/></label>
+      <label>事件<input required value={event} maxLength={250} placeholder="事件描述" onChange={e=>setEvent(e.target.value)}/></label>
+      <button className="solid" disabled={!event.trim()}>确定</button>
+      <button className="light" type="button" onClick={()=>toggle(false)}>取消</button>
+    </form>:<button className="light" onClick={()=>toggle(true)}>添加里程碑</button>}
+  </>
+}
+function Reminders({m,r,save}:{m:Memorial;r:ReminderState;save:(r:ReminderState)=>void}){
+  return <><small>仅记录偏好，不发送通知。</small>{(['death','birth'] as const).map(k=>{
+    const date=k==='death'?m.deathDate:m.birthDate
+    const on=k==='death'?'deathOn':'birthOn'
+    const days=k==='death'?'deathDays':'birthDays'
+    const label=k==='death'?'忌日提醒':'生日提醒'
+    return <section className="sheet" key={k}>
+      <div className="between"><strong>{label}</strong>
+        <button role="switch" aria-label={label} aria-checked={r[on]} onClick={()=>save({...r,[on]:!r[on]})}>{r[on]?'已开启':'已关闭'}</button></div>
+      <p>{formatMMDD(date)} · {daysUntil(date)?daysUntil(date)+' 天后':'今天'}</p>
+      {r[on]&&<><div className="filters">{NOTIFY_OPTIONS.map(o=><button key={o.value} aria-pressed={r[days]===o.value} onClick={()=>save({...r,[days]:o.value})}>{o.label}</button>)}</div>
+      {daysUntil(date)<=30&&<p>{SUGGESTIONS[k].join(' · ')}</p>}</>}
+    </section>
+  })}</>
+}
+function Avatar({created,start,chat}:{created:number;start:()=>void;chat:()=>void}){
+  const file=useRef<HTMLInputElement>(null)
+  const [now,setNow]=useState(Date.now)
+  const stage=Math.floor((now-created)/1200)
+  useEffect(()=>{
+    if(!created||stage>=4)return
+    const timer=setTimeout(()=>setNow(Date.now()),500)
+    return ()=>clearTimeout(timer)
+  },[created,stage,now])
+  return <><p>模拟形象预览，不生成真人分身。照片仅用于触发演示，不读取或上传。</p>
+    {!created?<><input ref={file} hidden type="file" accept="image/*" multiple onChange={e=>{if(e.target.files?.length){setNow(Date.now());start()}}}/>
+    <button className="solid" onClick={()=>file.current?.click()}>上传照片创建</button></>:stage<4?
+    <p role="status">模拟 · {AVATAR_STAGES[Math.max(0,stage)]}<progress value={stage+1} max={4}/></p>:
+    <><p>虚拟形象已就绪</p><button className="solid" onClick={chat}>与 TA 对话</button></>}
+  </>
+}
+function Chat(){
+  const [draft,setDraft]=useState('')
+  const [lines,setLines]=useState<string[]>([])
+  return <><small>模拟对话，使用预设回复。离开对话即清空。</small>
+    <p>孩子，你来看我了……最近还好吗？</p>
+    <div aria-live="polite">{lines.map((line,i)=><section key={i}>
+      <p>{line}</p><p>{['谢谢你来。有什么想说的，慢慢说。','愿你吃得好，睡得香。','有空再来坐坐。'][i%3]}</p>
+    </section>)}</div>
+    <form className="chat" onSubmit={e=>{e.preventDefault();if(draft.trim()){setLines([...lines,draft.trim()]);setDraft('')}}}>
+      <input aria-label="对话消息" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="说点什么…"/>
+      <button disabled={!draft.trim()}>发送</button>
+    </form></>
 }

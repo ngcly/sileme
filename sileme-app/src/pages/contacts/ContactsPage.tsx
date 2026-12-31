@@ -1,3 +1,5 @@
+import { Illustration } from '@/components/Print'
+import { GuardStatus } from '@/components/CareLink'
 import { useState } from 'react'
 import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning } from '@/contexts'
@@ -7,7 +9,7 @@ import type { EmergencyContact } from '@/types'
 const EMPTY_CONTACT = { name: '', relationship: '', phone: '', email: '', isPrimary: false }
 
 export default function ContactsPage() {
-  const { setCurrentPage } = useNavigation()
+  const { goBack,leaf,showLeaf } = useNavigation()
   const {
     emergencyContacts,
     saveContact,
@@ -16,7 +18,8 @@ export default function ContactsPage() {
     moveContactUp,
   } = usePlanning()
 
-  const [formOpen, setFormOpen] = useState(false)
+  const formOpen=leaf==='edit'
+  const setFormOpen=(open:boolean)=>open?showLeaf('edit'):goBack()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(EMPTY_CONTACT)
   const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -39,7 +42,9 @@ export default function ContactsPage() {
     setFormOpen(true)
   }
 
+  const invalidPhone = !!form.phone.trim() && !/^(?:[0-9]{11}|000-0000)$/.test(form.phone.trim())
   const handleSave = () => {
+    if (invalidPhone) return
     saveContact(form, editingId)
     setFormOpen(false)
     setEditingId(null)
@@ -54,32 +59,35 @@ export default function ContactsPage() {
   return (
     <div className="bg-surface min-h-screen pb-20">
       <PageHeader
-        title="紧急联系人"
-        onBack={() => setCurrentPage('planning')}
+        title={formOpen?(editingId?'编辑':'新增')+'联系人':'紧急联系人'}
+        onBack={goBack}
         right={<span className="text-white/60 text-sm">{emergencyContacts.length} 人</span>}
       />
 
-      <div className="p-5 space-y-3">
-        <p className="text-xs text-gray-400">系统将按通知顺序联系紧急联系人，可上移调整顺序</p>
+
+      <div className="p-5 space-y-3">{!formOpen&&<><div className="world !min-h-0 !p-0"><GuardStatus/></div>
+        {!emergencyContacts.length&&<div className="folio"><Illustration name="directory"/><div><strong>本机联系簿</strong><small>可先载入示例，练习核对联系人。</small></div></div>}
+        {!formOpen&&!emergencyContacts.length && <button className="w-full p-3 text-brand" onClick={()=>saveContact({ ...EMPTY_CONTACT, name:"林晓", relationship:"姐姐", phone:"000-0000",isPrimary:true },null)}>载入示例联系人 · 林晓</button>}
+        <p className="text-xs text-gray-400">可上移调整显示顺序。仅供演示，不会拨号或通知他人。</p></>}
 
         {formOpen && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border-2 border-green-400">
-            <h3 className="font-medium text-gray-800 mb-4">{editingId ? '编辑联系人' : '新增联系人'}</h3>
+          <div className="bg-white rounded-2xl p-5 shadow-sm border border-brand/25">
+            <div className="folio"><Illustration name="directory"/><small>本机演示 · 请只填写虚构资料</small></div>
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">姓名 *</label>
+                  <label htmlFor="contact-name" className="text-sm text-gray-500 mb-1 block">姓名 *</label>
                   <input
-                    value={form.name}
+                    id="contact-name" required value={form.name}
                     onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
                     placeholder="联系人姓名"
                     className="w-full p-3 bg-gray-50 rounded-xl text-sm outline-none"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">关系</label>
+                  <label htmlFor="contact-relationship" className="text-sm text-gray-500 mb-1 block">关系</label>
                   <input
-                    value={form.relationship}
+                    id="contact-relationship" value={form.relationship}
                     onChange={(e) => setForm((f) => ({ ...f, relationship: e.target.value }))}
                     placeholder="配偶/子女/父母…"
                     className="w-full p-3 bg-gray-50 rounded-xl text-sm outline-none"
@@ -87,19 +95,21 @@ export default function ContactsPage() {
                 </div>
               </div>
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">手机号 *</label>
+                <label htmlFor="contact-phone" className="text-sm text-gray-500 mb-1 block">手机号 *</label>
                 <input
-                  value={form.phone}
+                  id="contact-phone" required value={form.phone}
                   onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                  placeholder="11位手机号"
+                  placeholder="11位虚构号码或 000-0000"
+                  aria-invalid={invalidPhone} aria-describedby={invalidPhone ? "contact-number-error" : undefined}
                   type="tel"
                   className="w-full p-3 bg-gray-50 rounded-xl text-sm outline-none"
                 />
+                {invalidPhone && <p id="contact-number-error" className="text-sm text-alert">请填 11 位虚构号码或演示号码 000-0000。</p>}
               </div>
               <div>
-                <label className="text-xs text-gray-500 mb-1 block">邮箱（选填）</label>
+                <label htmlFor="contact-email" className="text-sm text-gray-500 mb-1 block">邮箱（选填）</label>
                 <input
-                  value={form.email}
+                  id="contact-email" value={form.email}
                   onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
                   placeholder="email@example.com"
                   type="email"
@@ -128,7 +138,7 @@ export default function ContactsPage() {
                 </button>
                 <button
                   onClick={handleSave}
-                  disabled={!form.name.trim() || !form.phone.trim()}
+                  disabled={!form.name.trim() || !form.phone.trim() || invalidPhone}
                   className="flex-1 py-3 bg-green-500 text-white rounded-xl text-sm font-medium disabled:opacity-40"
                 >
                   保存
@@ -138,7 +148,7 @@ export default function ContactsPage() {
           </div>
         )}
 
-        {emergencyContacts.map((contact, index) => (
+        {!formOpen&&emergencyContacts.map((contact, index) => (
           <div key={contact.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
             {deleteId === contact.id ? (
               <div className="p-4">
@@ -183,15 +193,15 @@ export default function ContactsPage() {
                       )}
                     </div>
                     <p className="text-sm text-gray-500 mt-0.5">{contact.relationship}</p>
-                    <p className="text-sm text-gray-600 mt-1">📱 {contact.phone}</p>
-                    {contact.email && <p className="text-xs text-gray-400 mt-0.5">✉️ {contact.email}</p>}
+                    <p className="text-sm text-gray-600 mt-1">电话 · {contact.phone}</p>
+                    {contact.email && <p className="text-xs text-gray-400 mt-0.5">邮箱 · {contact.email}</p>}
                   </div>
 
                   <div className="flex flex-col gap-2 ml-1">
-                    <button onClick={() => openEdit(contact)} className="text-brand">
+                    <button aria-label="编辑联系人" onClick={() => openEdit(contact)} className="text-brand">
                       <Edit3 className="w-4 h-4" />
                     </button>
-                    <button onClick={() => setDeleteId(contact.id)} className="text-red-400">
+                    <button aria-label="删除联系人" onClick={() => setDeleteId(contact.id)} className="text-red-400">
                       <X className="w-4 h-4" />
                     </button>
                   </div>
@@ -229,15 +239,15 @@ export default function ContactsPage() {
         {!formOpen && (
           <button
             onClick={openAdd}
-            className="w-full py-4 border-2 border-dashed border-green-400 text-green-600 rounded-2xl font-medium flex items-center justify-center gap-2"
+            className="w-full py-3 bg-brand text-white rounded font-medium flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
             添加紧急联系人
           </button>
         )}
 
-        <div className="bg-blue-50 rounded-2xl p-4 border border-blue-200">
-          <p className="text-sm text-blue-700">📋 建议至少设置 2-3 位联系人，并确保有一位直系亲属。</p>
+        <div className="border-t border-current/20 pt-3 text-sm">
+          <p className="text-sm text-gray-500">本机联系人与亲友守护分别管理。需要站内互报平安时，请前往亲友守护邀请对方。</p>
         </div>
       </div>
     </div>

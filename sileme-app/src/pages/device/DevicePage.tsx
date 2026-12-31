@@ -1,140 +1,27 @@
+import { Illustration,Entry} from '@/components/Print'
+import { GuardStatus } from '@/components/CareLink'
 import { useNavigation, useProfile, usePlanning } from '@/contexts'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Activity, Plus, Smartphone, Wifi } from 'lucide-react'
-
-export default function DevicePage() {
-  const { setCurrentPage } = useNavigation()
-  const { deviceConnected, setDeviceConnected, alertThreshold, setAlertThreshold, secondDevice, setSecondDevice } = useProfile()
-  const { emergencyContacts } = usePlanning()
-
-  return (
-    <div className="bg-surface min-h-screen pb-20">
-      <PageHeader
-        title="智能设备管理"
-        subtitle="绑定监测设备，守护生命安全"
-        variant="gradient"
-        onBack={() => setCurrentPage('home')}
-      />
-
-      <div className="p-5 space-y-4">
-        {/* 已连接设备 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h3 className="font-medium text-gray-800 mb-4 flex items-center gap-2">
-            <Wifi className="w-5 h-5 text-green-500" />
-            已连接设备
-          </h3>
-          <div className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${deviceConnected ? 'border-green-200 bg-green-50' : 'border-gray-100 bg-gray-50'}`}>
-            <div className="flex items-center gap-3">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${deviceConnected ? 'bg-green-100' : 'bg-gray-100'}`}>
-                <Smartphone className={`w-6 h-6 ${deviceConnected ? 'text-green-600' : 'text-gray-400'}`} />
-              </div>
-              <div>
-                <div className="font-medium text-gray-800">Apple Watch Series 9</div>
-                <div className="text-xs text-gray-400 mt-0.5">已绑定 · 32天</div>
-              </div>
-            </div>
-            <div className="flex flex-col items-end gap-1">
-              <span className={`text-xs px-2 py-1 rounded-full ${deviceConnected ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-400'}`}>
-                {deviceConnected ? '在线' : '离线'}
-              </span>
-              <button
-                onClick={() => setDeviceConnected(!deviceConnected)}
-                className="text-xs text-red-400 mt-1"
-              >
-                {deviceConnected ? '断开' : '重连'}
-              </button>
-            </div>
-          </div>
-
-          <div className={`flex items-center justify-between p-4 rounded-xl border-2 mt-3 transition-all ${secondDevice ? 'border-green-200 bg-green-50' : 'border-dashed border-gray-200'}`}>
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-gray-100 flex items-center justify-center">
-                <Activity className="w-6 h-6 text-gray-400" />
-              </div>
-              <div>
-                <div className="font-medium text-gray-500">小米手环 8 Pro</div>
-                <div className="text-xs text-gray-400 mt-0.5">未绑定</div>
-              </div>
-            </div>
-            <button
-              onClick={() => setSecondDevice(!secondDevice)}
-              className="text-xs px-3 py-1.5 bg-brand text-white rounded-full"
-            >
-              {secondDevice ? '已绑定' : '绑定'}
-            </button>
-          </div>
-
-          <button className="w-full mt-4 py-3 border-2 border-dashed border-brand text-brand rounded-xl text-sm flex items-center justify-center gap-2">
-            <Plus className="w-4 h-4" />
-            添加其他设备
-          </button>
-        </div>
-
-        {/* 实时健康数据 */}
-        {deviceConnected && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm">
-            <h3 className="font-medium text-gray-800 mb-4 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-red-400" />
-              实时健康数据
-              <span className="text-xs text-gray-400 font-normal ml-auto">10秒前同步</span>
-            </h3>
-            <div className="grid grid-cols-3 gap-3">
-              {[
-                { label: '心率', value: '72', unit: 'bpm', color: 'text-red-500', bg: 'bg-red-50' },
-                { label: '血氧', value: '98', unit: '%', color: 'text-blue-500', bg: 'bg-blue-50' },
-                { label: '步数', value: '6,842', unit: '步', color: 'text-green-500', bg: 'bg-green-50' },
-              ].map(stat => (
-                <div key={stat.label} className={`${stat.bg} rounded-xl p-3 text-center`}>
-                  <div className={`text-xl font-bold ${stat.color}`}>{stat.value}</div>
-                  <div className="text-xs text-gray-500 mt-0.5">{stat.unit}</div>
-                  <div className="text-xs text-gray-400">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 死亡预警设置 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h3 className="font-medium text-gray-800 mb-1">死亡预警阈值</h3>
-          <p className="text-xs text-gray-400 mb-4">连续无活动超过设定时长，系统将触发预警并通知紧急联系人</p>
-          <div className="flex gap-2 flex-wrap">
-            {[12, 24, 48, 72].map(h => (
-              <button
-                key={h}
-                onClick={() => setAlertThreshold(h)}
-                className={`px-4 py-2 rounded-xl text-sm transition-all ${alertThreshold === h ? 'bg-alert text-white' : 'bg-gray-100 text-gray-600'}`}
-              >
-                {h}小时
-              </button>
-            ))}
-          </div>
-          <div className="mt-4 bg-amber-50 rounded-xl p-3 border border-amber-200">
-            <p className="text-xs text-amber-700">
-              ⚠️ 当前设置：连续 <span className="font-bold">{alertThreshold}</span> 小时无生命体征将触发预警。触发后紧急联系人需在 <span className="font-bold">72小时内</span>确认，方可正式启动身后事流程。
-            </p>
-          </div>
-        </div>
-
-        {/* 紧急联系人预览 */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="font-medium text-gray-800">通知顺序</h3>
-            <button onClick={() => setCurrentPage('contacts')} className="text-xs text-brand">管理</button>
-          </div>
-          <div className="space-y-2">
-            {emergencyContacts.map((c, i) => (
-              <div key={c.id} className="flex items-center gap-3 py-2">
-                <div className="w-7 h-7 bg-brand/10 rounded-full flex items-center justify-center text-brand text-xs font-bold">{i + 1}</div>
-                <span className="text-sm text-gray-700">{c.name}</span>
-                <span className="text-xs text-gray-400">{c.relationship}</span>
-                <span className="text-xs text-gray-400 ml-auto">{c.phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2')}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  
-  )
+export default function DevicePage(){
+  const {goBack,setCurrentPage,leaf,showLeaf}=useNavigation()
+  const {deviceConnected,setDeviceConnected,alertThreshold,setAlertThreshold,secondDevice,setSecondDevice}=useProfile()
+  const {emergencyContacts}=usePlanning()
+  if(leaf)return <main className="world"><PageHeader title={leaf==='watch'?'手表详情':'手环详情'} onBack={goBack}/>
+    <article className="paper"><img alt="" src="/prints/plug.webp" className="w-24"/>
+    <h2>{(leaf==='watch'?deviceConnected:secondDevice)?'模拟连接中':'设备离线'}</h2>
+    {leaf==='watch'&&deviceConnected&&<p>模拟数据 · 心率 72 bpm</p>}<small>不采集健康信息，不发出预警。</small></article>
+    <button className="solid" onClick={()=>leaf==='watch'?setDeviceConnected(!deviceConnected):setSecondDevice(!secondDevice)}>{leaf==='watch'?'手表 · '+(deviceConnected?'断开':'模拟连接'):'手环 · '+(secondDevice?'断开':'模拟连接')}</button>
+    <Entry art="plug" page="checkup" title="设备与网络自检"/>
+    <Entry art="lantern" page="care" title="守护计划与手动确认"/>
+  </main>
+  return <main className="world"><PageHeader title="设备演示" onBack={goBack}/>
+    <GuardStatus/><h2>{deviceConnected||secondDevice?'模拟连接中':'设备离线'}</h2>
+    <p>没有接入传感器，无法监测或发出预警。设备离线不影响手动确认。</p>
+    <Entry art="plug" title="手表" tag={deviceConnected?'模拟连接':'离线'} onOpen={()=>showLeaf('watch')}/>
+    <Entry art="plug" title="手环" tag={secondDevice?'模拟连接':'离线'} onOpen={()=>showLeaf('band')}/>
+    <Entry art="lantern" title="手动报平安" desc="回首页确认当前周期或本机签到" page="home"/>
+    <div className="rows">
+      <label>提醒间隔预览 <select value={alertThreshold} onChange={e=>setAlertThreshold(+e.target.value)}>{[6,12,24,48].map(h=><option value={h} key={h}>{h} 小时</option>)}</select></label>
+      <button onClick={()=>setCurrentPage('contacts')}>管理联系人 · {emergencyContacts.length} 人</button>
+    </div></main>
 }

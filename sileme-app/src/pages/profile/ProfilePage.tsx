@@ -1,333 +1,50 @@
-import { useNavigation, usePlanning, useSoul, useProfile } from '@/contexts'
-import { SectionHeading, StampBadge } from '@/components/ui/EditorialPrimitives'
-import { getCopy } from '@/lib/copy'
-import {
-  Activity,
-  Award,
-  Check,
-  ChevronRight,
-  Clock,
-  FileText,
-  GitBranch,
-  Heart,
-  Image,
-  Package,
-  Shield,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react'
+import {readLocal} from '@/services/local'
+import { pilot, useCare } from '@/services/care'
+import { progress, stamp } from '@/lib/care'
+import { balance, decorations, usePlay } from '@/services/playRepository'
+import { Contact, Bell, Landmark, ShieldCheck, UserRound, BriefcaseBusiness, Smartphone, CheckCircle, LockKeyhole } from 'lucide-react'
+import { useNavigation,useProfile,usePlanning,useService } from '@/contexts'
+import { Title, Entry, Section, Edition, Illustration } from '@/components/Print'
+import { status } from '@/pages/coordination/data'
 
-export default function ProfilePage() {
-  const { currentPage, setCurrentPage, setPrevPage } = useNavigation()
-  const { wills, emergencyContacts, medicalSaved, funeralSaved, legacyItems, checklistItems } = usePlanning()
-  const { memorials, treePoints } = useSoul()
-  const { seriousMode, setSeriousMode, griefMode, setGriefMode, checkInStreak } = useProfile()
-  const copy = getCopy(seriousMode)
-
-  const planItems = [
-    { label: '遗嘱', done: wills.length > 0 },
-    { label: '紧急联系人', done: emergencyContacts.length > 0 },
-    { label: '医疗意愿', done: medicalSaved },
-    { label: '丧葬偏好', done: funeralSaved },
-    { label: '数字遗产', done: legacyItems.length > 0 },
-  ]
-  const doneCount = planItems.filter((p) => p.done).length
-  const progress = Math.round((doneCount / planItems.length) * 100)
-
-  return (
-    <div className="bg-surface min-h-screen pb-24">
-      <div className="tab-hero-header pb-8">
-        <div className="flex items-center gap-3.5">
-          <div className="w-14 h-14 bg-white/15 border border-accent/45 rounded-2xl flex items-center justify-center text-white flex-shrink-0">
-            <UserRound className="w-7 h-7" strokeWidth={1.6} />
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-editorial text-white font-bold text-[22px] tracking-wide">张建国</h1>
-              {seriousMode && (
-                <span className="text-[10px] bg-white/15 border border-white/25 text-white px-2 py-0.5 rounded-md">
-                  正经版
-                </span>
-              )}
-            </div>
-            <p className="text-white/75 text-xs mt-0.5 tabular-nums">
-              北京 · 连续平安报备 {checkInStreak} 天
-            </p>
-          </div>
-          <button
-            onClick={() => setCurrentPage('points')}
-            className="flex flex-col items-end gap-1 bg-white/10 border border-accent/40 rounded-xl px-3 py-2 flex-shrink-0"
-          >
-            <div className="flex items-center gap-1">
-              <Award className="w-3.5 h-3.5 text-accent" strokeWidth={1.75} />
-              <span className="font-editorial text-accent text-sm font-bold tabular-nums">{treePoints}</span>
-            </div>
-            <span className="text-white/65 text-[10px]">{copy.pointsLabel}</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="px-5 mt-5 space-y-6">
-        {/* 规划完成度档案卡 */}
-        <section>
-          <SectionHeading
-            title="生命规划档案"
-            meta={<span className="text-brand font-medium tabular-nums">{doneCount}/{planItems.length} 已完成</span>}
-          />
-          <div className="surface-card p-4">
-            <div className="flex items-baseline justify-between mb-2">
-              <span className="text-xs text-gray-500">当前档案完整度</span>
-              <span className="font-editorial text-lg font-bold text-brand tabular-nums">{progress}%</span>
-            </div>
-            <div className="w-full h-2 bg-surface-subtle rounded-full overflow-hidden mb-3.5">
-              <div
-                className="h-full bg-gradient-to-r from-brand to-accent rounded-full transition-all"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="flex gap-2 flex-wrap">
-              {planItems.map((p) => (
-                <StampBadge key={p.label} variant={p.done ? 'ink' : 'neutral'}>
-                  {p.done ? '✓ ' : ''}
-                  {p.label}
-                </StampBadge>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 我的服务 */}
-        <section>
-          <SectionHeading title="我的服务" />
-          <div className="surface-card overflow-hidden divide-y divide-surface-border/70">
-            <button
-              onClick={() => setCurrentPage('orders')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <Package className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">我的订单</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <StampBadge variant="ink">1 进行中</StampBadge>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-            <button
-              onClick={() => setCurrentPage('device')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <Activity className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">智能监护设备</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <StampBadge variant="ink">已连接</StampBadge>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-            <button
-              onClick={() => setCurrentPage('service-custom')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
-                  <Clock className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">身后事方案</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-            </button>
-          </div>
-        </section>
-
-        {/* 规划管理 */}
-        <section>
-          <SectionHeading title="规划管理" />
-          <div className="surface-card overflow-hidden divide-y divide-surface-border/70">
-            <button
-              onClick={() => setCurrentPage('checklist')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <Check className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">生前清单</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-400 tabular-nums">
-                  {checklistItems.filter((i) => i.isCompleted).length}/{checklistItems.length}
-                </span>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-            <button
-              onClick={() => setCurrentPage('planning')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <FileText className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">临终规划</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-            </button>
-            <button
-              onClick={() => {
-                setPrevPage(currentPage)
-                setCurrentPage('legacy')
-              }}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
-                  <Image className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">数字遗产</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-400 tabular-nums">{legacyItems.length} 项</span>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-            <button
-              onClick={() => {
-                setPrevPage('profile')
-                setCurrentPage('memorial')
-              }}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
-                  <Heart className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">纪念馆管理</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-gray-400 tabular-nums">{memorials.length} 个</span>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-            <button
-              onClick={() => setCurrentPage('family-tree')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <GitBranch className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <span className="text-sm font-medium text-gray-800">AI 族谱</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-            </button>
-          </div>
-        </section>
-
-        {/* 设置 */}
-        <section>
-          <SectionHeading title="偏好与设置" />
-          <div className="surface-card overflow-hidden divide-y divide-surface-border/70">
-            <button
-              onClick={() => setCurrentPage('points')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
-                  <Award className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <span className="text-sm font-medium text-gray-800">{copy.pointsLabel}中心</span>
-                  <p className="text-xs text-gray-400">互助赚积分，兑换殡葬服务优惠</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="font-editorial text-sm font-bold text-accent-deep tabular-nums">{treePoints}</span>
-                <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-              </div>
-            </button>
-
-            <div className="flex items-center justify-between p-4">
-              <div className="flex items-center gap-3 pr-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <span className="text-sm font-medium text-gray-800">正经版模式</span>
-                  <p className="text-xs text-gray-400">
-                    开启后隐藏恶搞与虚构娱乐内容，切换为素雅实用界面
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={seriousMode}
-                aria-label="正经版模式"
-                onClick={() => setSeriousMode((v) => !v)}
-                className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${
-                  seriousMode ? 'bg-brand' : 'bg-gray-200'
-                }`}
-              >
-                <span
-                  className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                    seriousMode ? 'translate-x-7' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-            </div>
-
-            <button
-              onClick={() => setCurrentPage('privacy')}
-              className="w-full flex items-center justify-between p-4 text-left active:bg-surface"
-            >
-              <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <Shield className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <span className="text-sm font-medium text-gray-800">隐私保护</span>
-                  <p className="text-xs text-gray-400">身后数据处理与账号注销</p>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-300" strokeWidth={1.75} />
-            </button>
-
-            <div className="flex items-center justify-between p-4">
-              <div className="flex items-center gap-3 pr-3">
-                <span className="w-9 h-9 rounded-xl bg-alert/10 text-alert flex items-center justify-center shrink-0">
-                  <Heart className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <span className="text-sm font-medium text-gray-800">哀伤保护模式</span>
-                  <p className="text-xs text-gray-400">开启后界面更温和，减少刺激性内容</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={griefMode}
-                aria-label="哀伤保护模式"
-                onClick={() => setGriefMode((v) => !v)}
-                className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${
-                  griefMode ? 'bg-brand' : 'bg-gray-200'
-                }`}
-              >
-                <span
-                  className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                    griefMode ? 'translate-x-7' : 'translate-x-1'
-                  }`}
-                />
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-  )
+export default function ProfilePage(){
+  const {seriousMode,checkInStreak,deviceConnected,settingError}=useProfile()
+  const {setCurrentPage:go,openItem}=useNavigation()
+  const {consultation:{phase}}=useService()
+  const {emergencyContacts,medicalSaved,funeralSaved,wills,legacyItems}=usePlanning()
+  const book=usePlay()
+  const {v}=useCare('book')
+  const summary=progress(v?.files??[])
+  const count=pilot?summary.count:[emergencyContacts.length,medicalSaved,funeralSaved,wills.length,legacyItems.length].filter(Boolean).length
+  return <main className="world directory">
+    <Title title="我的" stamp={pilot?'联调':'本机'}>
+      <button onClick={()=>go('notifications')}><Bell size={16}/>消息与邀请</button>
+    </Title>
+    <button className="personal" onClick={()=>go('planning')}>
+      <span><small>生前档案 / {pilot?(v?'本设备 · '+v.me.slice(0,5):'核对设备中'):'本机示例'}</small>
+        <strong>{pilot?'已确认':'已整理'} {pilot&&!v?'—':count} / 5 类</strong>
+        <small>{summary.latest?'最近确认 '+stamp(summary.latest):'个人意愿 · 继续整理'}</small>
+        <progress max={5} value={count}/></span>
+      <Illustration name="folder"/>
+    </button>
+    <div className="display-mode"><strong>显示模式</strong><Edition/></div>
+    {settingError&&<p role="alert">浏览器未能保存，下次打开会恢复。</p>}
+    <Entry art={UserRound} title="个人资料" desc={readLocal('nickname','')||'设置本机昵称'} onOpen={()=>openItem('privacy','identity')}/>
+    <Entry art={ShieldCheck} title="亲友守护" desc="守护周期、联络与确认记录" page="care" tag={pilot?(!v?'核对中':v.plan?.active?'守护中':v.plan?.paused?'已暂停':'未启用'):'局域网'}/>
+    <Entry art={Landmark} title="家庭纪念" desc="纪念馆、家庭树、追思会" page="family"/>
+    <Entry art={BriefcaseBusiness} title="服务与订单" desc={phase==='ready'?'协办、询价与购物记录':status[phase]+' · 演示'} page="records"/>
+    <Entry art={Smartphone} title="设备与网络" desc="设备管理、连接自检、配对" page="checkup"/>
+    <Entry art={LockKeyhole} title="模式与隐私" desc="哀伤保护、首页广播、档案授权" page="privacy"/>
+    {!seriousMode&&<>
+      <Section title="阴间档案" page="points" action="流水"/>
+      <Entry art="book" title="回执与判词" desc={'公文、收藏与装扮 · '+decorations[book.equipped][0]} tag={balance(book)+' 功德'} page="points"/>
+      <Entry art="bear" title="我的场次" desc={book.shows.length+' 场彩排 · '+book.shows.reduce((n,s)=>n+(s.expires>Date.now()?s.tickets.filter(Boolean).length:0),0)+' 张有效邀请'} page="my-shows"/>
+      <Entry art="seal" title="地府加项" desc="虚拟存根与广播收藏" page="stubs"/>
+      <Entry art="granny" title="公文、称号与周报" page="daily"/>
+    </>}
+    <Section title="本机记录"/>
+    <Entry art={CheckCircle} title="本机签到" desc={'连续 '+checkInStreak+' 天 · 不影响亲友守护'} page="check-in"/>
+    <Entry art={Contact} title="本机演示联系人" desc={emergencyContacts.length+' 人 · 无自动联络'} page="contacts"/>
+    <Entry art={Smartphone} title={deviceConnected?'设备模拟中':'设备离线'} desc="设备管理与提醒演示" page="device"/>
+  </main>
 }

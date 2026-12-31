@@ -1,3 +1,6 @@
+import { wishes, storeWishes } from '@/services/wishes'
+import { usePlanDraft } from '@/services/planDraft'
+import { dateKey } from '@/services/local'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import type {
   ChecklistItem,
@@ -14,6 +17,9 @@ export type WillDraft = Pick<Will, 'title' | 'content'>
 export type LegacyDraft = Omit<LegacyItem, 'id'>
 
 interface PlanningContextValue {
+  savingWishes:boolean
+  wishError:boolean
+  keepWishes:(keep:boolean)=>void
   // Checklist
   checklistItems: ChecklistItem[]
   setChecklistItems: React.Dispatch<React.SetStateAction<ChecklistItem[]>>
@@ -30,7 +36,8 @@ interface PlanningContextValue {
   saveWill: (draft: WillDraft, editingId: string | null) => void
   deleteWill: (id: string) => void
   setActiveWill: (id: string) => void
-  verifyWillOnBlockchain: (id: string) => void
+  medical: ReturnType<typeof usePlanDraft<MedicalWish>>
+  funeral: ReturnType<typeof usePlanDraft<FuneralPreference>>
 
   // Medical
   medicalWish: MedicalWish
@@ -56,15 +63,26 @@ const PlanningContext = createContext<PlanningContextValue | null>(null)
 // See .agents/notes/implemented/architecture/2026-12-28-planning-context-and-repository-seam.md
 export function PlanningProvider({ children }: { children: ReactNode }) {
   const [initial] = useState(() => planningRepository.loadInitialSnapshot())
-  const today = new Date().toISOString().split('T')[0]
+  const today = dateKey()
 
-  const [checklistItems, setChecklistItems] = useState<ChecklistItem[]>(initial.checklistItems)
+  const [stored]=useState(wishes)
+  const [savingWishes,keep]=useState(!!stored)
+  const [wishError,fail]=useState(false)
+  const [checklistItems, updateItems] = useState<ChecklistItem[]>(stored??initial.checklistItems)
+  const setChecklistItems:PlanningContextValue['setChecklistItems']=change=>{
+    const next=typeof change==='function'?change(checklistItems):change
+    updateItems(next)
+    if(savingWishes)fail(!storeWishes(next))
+  }
+  const keepWishes=(on:boolean)=>{
+    const ok=storeWishes(on?checklistItems:null)
+    fail(!ok)
+    if(ok)keep(on)
+  }
   const [emergencyContacts, setEmergencyContacts] = useState<EmergencyContact[]>(initial.emergencyContacts)
   const [wills, setWills] = useState<Will[]>(initial.wills)
-  const [medicalWish, setMedicalWish] = useState<MedicalWish>(initial.medicalWish)
-  const [medicalSaved, setMedicalSaved] = useState(false)
-  const [funeralPref, setFuneralPref] = useState<FuneralPreference>(initial.funeralPref)
-  const [funeralSaved, setFuneralSaved] = useState(false)
+  const medical = usePlanDraft('medical',initial.medicalWish)
+  const funeral = usePlanDraft('funeral',initial.funeralPref)
   const [legacyItems, setLegacyItems] = useState<LegacyItem[]>(initial.legacyItems)
 
   const saveContact = (draft: ContactDraft, editingId: string | null) => {
@@ -148,31 +166,6 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
     setWills((prev) => prev.map((w) => ({ ...w, isActive: w.id === id })))
   }
 
-  const verifyWillOnBlockchain = (id: string) => {
-    setWills((prev) => prev.map((w) => (w.id === id ? { ...w, blockchainStatus: 'pending' } : w)))
-    setTimeout(() => {
-      const hash =
-        '0x' +
-        Array.from({ length: 16 }, () => Math.floor(Math.random() * 16).toString(16)).join('') +
-        '...'
-      setWills((prev) =>
-        prev.map((w) =>
-          w.id === id ? { ...w, blockchainStatus: 'verified', blockchainTxHash: hash } : w,
-        ),
-      )
-    }, 2000)
-  }
-
-  const handleMedicalSave = () => {
-    setMedicalSaved(true)
-    setTimeout(() => setMedicalSaved(false), 2000)
-  }
-
-  const handleFuneralSave = () => {
-    setFuneralSaved(true)
-    setTimeout(() => setFuneralSaved(false), 2000)
-  }
-
   const saveLegacyItem = (draft: LegacyDraft, editingId: string | null) => {
     if (!draft.name.trim() || !draft.account.trim()) return
     if (editingId) {
@@ -189,7 +182,7 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
   return (
     <PlanningContext.Provider
       value={{
-        checklistItems,
+        checklistItems,savingWishes,keepWishes,wishError,
         setChecklistItems,
         emergencyContacts,
         saveContact,
@@ -200,15 +193,9 @@ export function PlanningProvider({ children }: { children: ReactNode }) {
         saveWill,
         deleteWill,
         setActiveWill,
-        verifyWillOnBlockchain,
-        medicalWish,
-        setMedicalWish,
-        medicalSaved,
-        handleMedicalSave,
-        funeralPref,
-        setFuneralPref,
-        funeralSaved,
-        handleFuneralSave,
+        medical, funeral,
+        medicalWish:medical.value, setMedicalWish:medical.setValue, medicalSaved:medical.done, handleMedicalSave:medical.save,
+        funeralPref:funeral.value, setFuneralPref:funeral.setValue, funeralSaved:funeral.done, handleFuneralSave:funeral.save,
         legacyItems,
         saveLegacyItem,
         deleteLegacyItem,

@@ -75,7 +75,7 @@ export default function LivingPortraitStage({ person, portrait, original, photo,
       <form onSubmit={e => {
         e.preventDefault()
         if (!text.trim()) return
-        setLines([...lines, '我　' + text.trim(), '模拟回应　' + portraitService.reply(lines.length / 2)])
+        setLines([...lines, '我 ' + text.trim(), '模拟回应 ' + portraitService.reply(lines.length / 2)])
         setText('')
       }}>
         <input aria-label="想说的话" placeholder="想和您说说话…" value={text} onChange={e => setText(e.target.value)} maxLength={300} />

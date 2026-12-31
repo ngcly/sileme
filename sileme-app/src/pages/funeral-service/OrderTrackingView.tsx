@@ -72,13 +72,14 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
                 <span className="text-sm font-medium text-gray-700">推送提醒</span>
               </div>
               <button
+                role="switch" aria-label="模拟推送提醒" aria-checked={notifyEnabled}
                 onClick={() => setNotifyEnabled(!notifyEnabled)}
-                className={`w-12 h-6 rounded-full transition-colors relative ${
+                className={`w-12 flex items-center rounded-full transition-colors relative ${
                   notifyEnabled ? 'bg-brand' : 'bg-gray-200'
                 }`}
               >
                 <span
-                  className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${
+                  className={`absolute left-0 w-5 h-5 bg-white rounded-full shadow transition-transform ${
                     notifyEnabled ? 'translate-x-6' : 'translate-x-0.5'
                   }`}
                 />
@@ -180,7 +181,7 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
                   <p>任何一方违约，应按合同总金额的10%承担违约金，并赔偿对方因此遭受的实际损失。</p>
                 </div>
               </div>
-              <p className="text-xs text-gray-400 text-center mt-3">签署日期：2024-11-05</p>
+              <p className="text-xs text-gray-400 text-center mt-3">示例日期：2024-11-05</p>
             </div>
 
             {!contractSigned ? (
@@ -188,12 +189,12 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
                 onClick={() => setContractSigned(true)}
                 className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
-                电子签署
+                签署演示
               </button>
             ) : (
               <div className="flex items-center justify-center gap-2 bg-green-50 rounded-2xl py-3">
                 <Check className="w-5 h-5 text-green-600" />
-                <span className="text-green-600 font-medium text-sm">已签署</span>
+                <span className="text-green-600 font-medium text-sm">签名示例</span>
                 <span className="text-green-400 text-xs">· 2024-11-05 16:22</span>
               </div>
             )}
@@ -239,7 +240,7 @@ export function OrderTrackingView({ onBack }: OrderTrackingViewProps) {
             </div>
 
             <button className="mt-4 w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm">
-              在线支付剩余费用
+              模拟费用明细
             </button>
           </div>
         )}

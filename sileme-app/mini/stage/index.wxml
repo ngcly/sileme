@@ -1,0 +1,11 @@
+<view class="hint">虚构娱乐 · 历史戏说 · 单人试玩</view>
+<view class="head">{{play.title}}</view>
+<image wx:if="{{!missing}}" src="./trial.jpg" mode="widthFix" binderror="fallback"/>
+<block wx:if="{{!ending}}">
+<view class="panel">{{text}} · 已互动 {{count}} 次</view>
+<button class="plain" wx:for="{{play.actions}}" wx:key="*this" data-index="{{index}}" bindtap="use">{{item}}</button>
+<view class="head">{{play.prompt}}</view>
+<button wx:for="{{play.options}}" wx:key="*this" data-index="{{index}}" bindtap="vote">{{item}}</button>
+</block>
+<block wx:else><view class="panel">虚构判词 · {{ending}}</view>
+<button open-type="share">分享虚构判词</button><text selectable="true">虚构娱乐 · {{ending}}</text></block>

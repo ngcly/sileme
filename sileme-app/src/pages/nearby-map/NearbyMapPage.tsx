@@ -1,273 +1,90 @@
-import { useNavigation, useExplore } from '@/contexts'
-import { ChevronRight, Clock, MapPin, Phone, Star } from 'lucide-react'
+import {useSession} from '@/services/session'
+import {useListField} from '@/contexts/navigation'
+import { useNavigation } from '@/contexts'
+import { offices,stale,officeDetails,otherRegion,chooseRegion,selectedService,sourceText,lanternFact } from '@/services/guide'
+import { Reference } from '@/components/Reference'
+import { useState, useEffect } from 'react'
+import { ListChecks } from 'lucide-react'
+import { useExplore,useProfile } from '@/contexts'
+import { product } from '@/lib/business'
+import { Header,LinkRow,CopyText } from '@/components/World'
+import { Filter,type FilterKind } from '@/components/Filter'
+import { visible, Mark } from '@/components/ContentMark'
 
-export default function NearbyMapPage() {
-  const { setCurrentPage } = useNavigation()
-  const {
-    nearbyFilter, setNearbyFilter, filteredNearby,
-    nearbyMapView, setNearbyMapView, nearbyMapCategory, setNearbyMapCategory,
-    nearbyMapSelected, setNearbyMapSelected, nearbyReviewInput, setNearbyReviewInput,
-    nearbyReviews, setNearbyReviews,
-  } = useExplore()
-const locations = [
-      { id: '1', name: '北京市第一殡仪馆', type: '殡仪馆', address: '朝阳区东坝北里1号', phone: '010-88888881', hours: '24小时', distance: '2.3km', rating: 4.5, lat: 38, lng: 62 },
-      { id: '2', name: '长安殡葬服务中心', type: '殡仪馆', address: '海淀区清河中街68号', phone: '010-88888882', hours: '24小时', distance: '5.6km', rating: 4.4, lat: 28, lng: 30 },
-      { id: '3', name: '八达岭陵园', type: '公墓', address: '延庆区八达岭镇延岭路', phone: '010-77777771', hours: '08:00-17:30', distance: '45km', rating: 4.8, lat: 15, lng: 20 },
-      { id: '4', name: '天寿陵园', type: '公墓', address: '昌平区南口镇天寿路', phone: '010-77777772', hours: '07:30-18:00', distance: '38km', rating: 4.6, lat: 20, lng: 45 },
-      { id: '5', name: '裕龙殡葬用品店', type: '殡葬用品', address: '丰台区马家堡东路9号', phone: '010-66666661', hours: '09:00-20:00', distance: '1.1km', rating: 4.3, lat: 72, lng: 50 },
-      { id: '6', name: '思念鲜花店', type: '花店', address: '西城区长椿街42号', phone: '010-55555551', hours: '08:00-21:00', distance: '0.8km', rating: 4.7, lat: 60, lng: 40 },
-      { id: '7', name: '北京八宝山殡仪馆', type: '殡仪馆', address: '石景山区鲁谷路甲1号', phone: '010-88888883', hours: '24小时', distance: '8.2km', rating: 4.9, lat: 50, lng: 22 },
-      { id: '8', name: '永安公墓', type: '公墓', address: '通州区潞城镇永顺路', phone: '010-77777773', hours: '08:00-18:00', distance: '22km', rating: 4.5, lat: 42, lng: 78 },
-    ]
-    const categories = ['全部', '殡仪馆', '公墓', '殡葬用品', '花店']
-    const typeColors: Record<string, string> = {
-      '殡仪馆': 'bg-blue-100 text-blue-700',
-      '公墓': 'bg-green-100 text-green-700',
-      '殡葬用品': 'bg-purple-100 text-purple-700',
-      '花店': 'bg-pink-100 text-pink-700',
-    }
-    const typePinColors: Record<string, string> = {
-      '殡仪馆': 'bg-blue-500',
-      '公墓': 'bg-green-600',
-      '殡葬用品': 'bg-purple-500',
-      '花店': 'bg-pink-500',
-    }
-    const filtered = nearbyMapCategory === '全部' ? locations : locations.filter(l => l.type === nearbyMapCategory)
-    const selected = locations.find(l => l.id === nearbyMapSelected)
+export default function NearbyMapPage(){
+  const {seriousMode}=useProfile()
+  const {filteredNearby,nearbyFilter,setNearbyFilter,nearbyReviews,setNearbyReviews,nearbyMapView,setNearbyMapView}=useExplore()
+  const {currentPage,focus,leaf:selected,showLeaf:view}=useNavigation()
+  const [layout,layoutAs]=useListField<boolean>('map',currentPage!=='nearby')
+  useEffect(()=>setNearbyMapView(layout?'map':'list'),[layout,setNearbyMapView])
+  const [area,setArea]=useListField<string>('area',otherRegion()?'其他地区':'北京市')
+  const [choice,change]=useListField<FilterKind>('filter',focus?'practical':'all')
+  const filter=seriousMode&&(choice==='fiction'||choice==='parody')?'practical':choice
+  const [q,search]=useListField<string>('q','')
+  const [saved,save,failed]=useSession<string[]>('saved-places',[],false)
+  const [favorites,toggle]=useListField<boolean>('stars',false)
+  const [text,edit]=useState('')
+  const [category,choose]=useListField<string>('placeType','全部')
+  useEffect(()=>{setNearbyFilter(category)},[category,setNearbyFilter])
+  const list=filteredNearby.filter(p=>(!favorites||selected||saved.includes(p.id))&&visible(p.kind,seriousMode)&&(filter==='all'||p.kind===filter)&&p.name.includes(q.trim()))
+  const physical=list.filter(p=>p.kind==='demo')
+  const sites=offices.filter(([district,name,id])=> (!favorites||selected||saved.includes(id))&&!stale(id) && (area==='北京市'||area===district)
+    && (district+name).includes(q.trim()) && (filter==='practical'||['全部','殡仪馆'].includes(nearbyFilter)))
+  const map=nearbyMapView==='map'
+  const office=sites.find(x=>x[2]===selected)
+  const p=list.find(x=>x.id===selected)
+  const topic=product(selectedService())?.title
+  const parody=p?.kind==='parody'
+  const sourceDue=parody&&stale('lantern')
+  const share=office?['【实用工具 · 北京公开名录】',office[1],...officeDetails[office[2]],'出发前请核对接待时间和办理窗口。',sourceText(office[2])]:
+    p?['【'+(p.kind==='demo'?'模拟示例 · 不可拨号或导航':parody?'真假混编 · 仅供娱乐':'虚构娱乐')+'】',p.name,
+      parody?'民俗资料 · '+lanternFact+'\n'+sourceText('lantern'):'',
+      p.kind==='demo'?'示例接待时间 '+p.hours:'故事演绎 · '+p.story]:[]
+  if(selected)return <main className="world"><Header title="地点资料"/>
+    {office?<><Mark kind="practical" note="官方名录"/><h2>{office[1]}</h2><p>{officeDetails[office[2]][0]}</p><p>名录电话 · {officeDetails[office[2]][1]}</p><small>出发前请核对接待时间和办理窗口。项目与收费以最新公示为准。</small><Reference id={office[2]}/></>:p?<><Mark kind={p.kind} note="模拟地点 · 不可拨号"/>
+      <h2>{p.name}</h2>{p.kind==='demo'&&<p>示例距离 {p.distance} · 不提供导航</p>}
+      {parody&&<><h2>民俗资料</h2>{!sourceDue&&<p>{lanternFact}</p>}<Reference id="lantern"/></>}
+      {p.kind!=='demo'?<><h2>故事演绎</h2><p>{p.story}</p></>:<>
+          <p>{p.type} · 示例接待时间 {p.hours}</p>
+          <small>模拟评价 · 仅本机预览</small>
+          {nearbyReviews[p.id]?.map((r,i)=><p key={i}>{r.user} · {r.text}</p>)}
+          <form className="chat" onSubmit={e=>{e.preventDefault();if(!text.trim())return
+            setNearbyReviews(prev=>({...prev,[p.id]:[...(prev[p.id]??[]),{user:'我',text,rating:0,date:''}]}));edit('')
+          }}><input maxLength={80} value={text} placeholder="写一条示例评价" onChange={e=>edit(e.target.value)}/><button>预览</button></form>
+        </>}</>:<p>资料已过期或不在当前筛选范围内，请返回重新选择。</p>}
+    {share.length>0&&!sourceDue&&<details className="sheet"><summary>分享预览</summary><CopyText text={share.filter(Boolean).join('\n')}/></details>}
+    {(office||p)&&<button className="light" aria-pressed={saved.includes(selected)} onClick={()=>save(saved.includes(selected)?saved.filter(x=>x!==selected):[...saved,selected])}>{saved.includes(selected)?'取消收藏':'收藏地点'}</button>}
+    {failed&&<p role="alert">收藏保存失败</p>}
+    {office&&<div className="rows"><LinkRow icon={ListChecks} page="expert" title="整理要问的问题" desc={topic?'问问是否提供「'+topic+'」':'准备费用和材料问法'}/><LinkRow icon={ListChecks} page="compare" title="自己核对两份报价"/></div>}
+  </main>
+  return <main className="world">
+    <Header title="周边服务"><button aria-pressed={favorites} onClick={()=>toggle(!favorites)}>{favorites?'全部地点':'只看收藏'}</button></Header>
+    <small>手选地区，不读取定位。官方名录与模拟地点分开展示。</small>
+    {topic&&(filter==='all'||filter==='practical')&&<small>待询项目 · {topic}，请向窗口确认是否提供。</small>}
+    <Filter value={filter} change={v=>{change(v);choose('全部');search('')}}/>
+    {(filter==='all'||filter==='practical') && <div className="rows"><LinkRow page="policy" icon={ListChecks} title="联系机构前的清单" kind="practical"/></div>}
+    <div className="chat"><input type="search" placeholder="搜索地点" value={q} onChange={e=>search(e.target.value)}/><button onClick={()=>layoutAs(!map)}>{map?'列表':'示意图'}</button></div>
+      {(filter==='all'||filter==='demo') && <div className="filters">{['全部','殡仪馆','公墓','花店','殡葬用品'].map(t=><button aria-pressed={t===nearbyFilter} key={t} onClick={()=>choose(t)}>{t}</button>)}</div>}
+    {(filter==='all'||filter==='practical') && <section className="sheet">
+      <Mark kind="practical" note="公开名录 · 请向机构核实"/>
+      <div className="filters">{['北京市','石景山区','朝阳区','其他地区'].map(v=><button key={v} aria-pressed={v===area} onClick={()=>{setArea(v);chooseRegion(v==='其他地区')}}>{v}</button>)}</div>
+      {area==='其他地区'?<><p>暂未收录，请访问办理地民政部门官网，搜索「殡葬服务机构名录」，核对机构全名、地址和接待时间。</p><CopyText text="【实用工具 · 窗口核对】请问这里可以办理吗？需要预约吗？地址、窗口和当天接待时间是什么？"/></>:<>
+        {map && sites.length>0 && <div className="diagram"><small>分区示意 · 不提供导航</small><div>{sites.map(([d,,id])=><button key={id} onClick={()=>view(id)}>{d}</button>)}</div></div>}
+        {sites.map(([d,,id])=><div className="pt-3 border-b pb-3" key={id} id={'site-'+id}><button className="text-brand" onClick={()=>view(id)}>{d} · 查看地点资料 〉</button><small>{officeDetails[id][0]}</small><Reference id={id}/></div>)}
+        {!sites.length && <p>未收录匹配机构或资料待复核。可查完整名录。</p>}
+        <Reference id="directory"/></>}
+    </section>}
+    {filter!=='practical' && <>
+      <h2>模拟地点与故事</h2>
+      {map && !!physical.length && <section className="diagram"><Mark kind="demo" note="分区示意，不能导航"/>
+        <div>{physical.map((p,i)=><button key={p.id} onClick={()=>{view(p.id);edit('')}}>{i+1} · {p.type}</button>)}</div></section>}
+      {list.map(p=><article key={p.id} id={'place-'+p.id} className="sheet">
+        <Mark kind={p.kind} note={p.kind==='demo'?'不可拨号':'非真实地点'}/>
+        <button className="product"  onClick={()=>{view(p.id);edit('')}}>
+          <strong>{p.kind==='demo'&&physical.indexOf(p)+1+' · '}{p.name}</strong><small>{p.kind==='demo'?'示例 '+p.distance:'看剧情'}</small></button>
 
-    // 评价详情弹窗
-    if (nearbyMapSelected && selected) {
-      const reviews = nearbyReviews[nearbyMapSelected] || []
-      return (
-        <div className="bg-surface min-h-screen pb-20">
-          <div className="bg-brand pt-12 pb-4 px-5">
-            <div className="flex items-center gap-3">
-              <button onClick={() => setNearbyMapSelected(null)} className="text-white">
-                <ChevronRight className="w-5 h-5 rotate-180" />
-              </button>
-              <h1 className="text-white font-medium text-lg">{selected.name}</h1>
-            </div>
-          </div>
-          <div className="p-5 space-y-4">
-            {/* 基本信息 */}
-            <div className="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-              <div className="flex items-center justify-between">
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${typeColors[selected.type]}`}>{selected.type}</span>
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star key={i} className={`w-4 h-4 ${i < Math.floor(selected.rating) ? 'text-amber-400 fill-amber-400' : 'text-gray-200'}`} />
-                  ))}
-                  <span className="text-sm font-bold text-gray-700 ml-1">{selected.rating}</span>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 text-sm text-gray-600">
-                <MapPin className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
-                <span>{selected.address}</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Clock className="w-4 h-4 text-gray-400 shrink-0" />
-                <span>{selected.hours}</span>
-                <span className="text-gray-300">·</span>
-                <span className="text-brand">{selected.distance}</span>
-              </div>
-              <a href={`tel:${selected.phone}`} className="flex items-center gap-2 text-sm text-white bg-brand rounded-xl px-4 py-2.5 w-full justify-center">
-                <Phone className="w-4 h-4" />
-                {selected.phone}
-              </a>
-            </div>
-
-            {/* 用户评价 */}
-            <div className="bg-white rounded-2xl p-4 shadow-sm">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-medium text-gray-800">用户评价</h3>
-                <span className="text-xs text-gray-400">{reviews.length} 条</span>
-              </div>
-              <div className="space-y-3">
-                {reviews.map((r, i) => (
-                  <div key={i} className="pb-3 border-b border-gray-50 last:border-0 last:pb-0">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm font-medium text-gray-700">{r.user}</span>
-                      <div className="flex items-center gap-1">
-                        {Array.from({ length: 5 }).map((_, j) => (
-                          <Star key={j} className={`w-3 h-3 ${j < r.rating ? 'text-amber-400 fill-amber-400' : 'text-gray-200'}`} />
-                        ))}
-                      </div>
-                    </div>
-                    <p className="text-xs text-gray-500 leading-relaxed">{r.text}</p>
-                    <p className="text-[10px] text-gray-300 mt-1">{r.date}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* 写评价 */}
-              <div className="mt-4 pt-3 border-t border-gray-100">
-                <p className="text-xs text-gray-400 mb-2">写下你的评价</p>
-                <textarea
-                  value={nearbyReviewInput}
-                  onChange={e => setNearbyReviewInput(e.target.value)}
-                  placeholder="分享你的使用体验..."
-                  className="w-full text-sm bg-gray-50 border border-gray-200 rounded-xl p-3 outline-none resize-none focus:border-brand"
-                  rows={3}
-                />
-                <button
-                  onClick={() => {
-                    if (!nearbyReviewInput.trim()) return
-                    setNearbyReviews(prev => ({
-                      ...prev,
-                      [nearbyMapSelected]: [
-                        { user: '我', rating: 5, text: nearbyReviewInput, date: new Date().toISOString().slice(0, 10) },
-                        ...(prev[nearbyMapSelected] || [])
-                      ]
-                    }))
-                    setNearbyReviewInput('')
-                  }}
-                  className="mt-2 w-full py-2.5 bg-brand text-white text-sm rounded-xl font-medium"
-                >
-                  发布评价
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )
-    }
-
-    return (
-      <div className="bg-surface min-h-screen pb-20">
-        {/* 顶部 */}
-        <div className="bg-brand pt-12 pb-3 px-5">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-3">
-              <button onClick={() => setCurrentPage('home')} className="text-white">
-                <ChevronRight className="w-5 h-5 rotate-180" />
-              </button>
-              <h1 className="text-white font-bold text-xl">周边服务</h1>
-            </div>
-            {/* 地图/列表切换 */}
-            <div className="flex bg-white/15 rounded-lg p-0.5">
-              <button
-                onClick={() => setNearbyMapView('map')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'map' ? 'bg-white text-brand' : 'text-white/70'}`}
-              >
-                地图
-              </button>
-              <button
-                onClick={() => setNearbyMapView('list')}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-all ${nearbyMapView === 'list' ? 'bg-white text-brand' : 'text-white/70'}`}
-              >
-                列表
-              </button>
-            </div>
-          </div>
-          {/* 分类过滤 */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {categories.map(c => (
-              <button
-                key={c}
-                onClick={() => setNearbyMapCategory(c)}
-                className={`shrink-0 px-3 py-1 rounded-full text-xs transition-all ${nearbyMapCategory === c ? 'bg-white text-brand font-medium' : 'bg-white/20 text-white'}`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* 地图视图 */}
-        {nearbyMapView === 'map' && (
-          <div className="relative mx-4 mt-4 bg-[#E8F0E8] rounded-2xl overflow-hidden border border-gray-200" style={{ height: 260 }}>
-            {/* 网格背景模拟路网 */}
-            <svg className="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                  <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--brand-primary)" strokeWidth="0.5"/>
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#grid)" />
-              {/* 模拟道路 */}
-              <line x1="0" y1="100" x2="100%" y2="100" stroke="#fff" strokeWidth="5" opacity="0.6"/>
-              <line x1="0" y1="180" x2="100%" y2="180" stroke="#fff" strokeWidth="3" opacity="0.5"/>
-              <line x1="120" y1="0" x2="120" y2="100%" stroke="#fff" strokeWidth="5" opacity="0.6"/>
-              <line x1="260" y1="0" x2="260" y2="100%" stroke="#fff" strokeWidth="3" opacity="0.5"/>
-            </svg>
-            {/* 当前位置 */}
-            <div className="absolute" style={{ left: '50%', top: '50%', transform: 'translate(-50%,-50%)' }}>
-              <div className="w-5 h-5 bg-blue-500 rounded-full border-2 border-white shadow-lg flex items-center justify-center">
-                <div className="w-2 h-2 bg-white rounded-full" />
-              </div>
-              <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[9px] text-blue-600 whitespace-nowrap font-medium">我的位置</div>
-            </div>
-            {/* 位置标注 */}
-            {filtered.map(loc => (
-              <button
-                key={loc.id}
-                onClick={() => setNearbyMapSelected(loc.id)}
-                style={{ position: 'absolute', left: `${loc.lng}%`, top: `${loc.lat}%`, transform: 'translate(-50%,-100%)' }}
-                className="flex flex-col items-center group"
-              >
-                <div className={`w-7 h-7 ${typePinColors[loc.type]} rounded-full flex items-center justify-center shadow-md border-2 border-white group-active:scale-110 transition-transform`}>
-                  <MapPin className="w-3.5 h-3.5 text-white" />
-                </div>
-                <div className="mt-0.5 bg-white rounded px-1 py-0.5 text-[9px] text-gray-700 shadow whitespace-nowrap font-medium">
-                  {loc.name.length > 8 ? loc.name.slice(0, 8) + '…' : loc.name}
-                </div>
-              </button>
-            ))}
-            {/* 图例 */}
-            <div className="absolute bottom-2 left-2 bg-white/90 rounded-xl px-2 py-1.5 flex flex-col gap-1">
-              {Object.entries(typePinColors).map(([type, color]) => (
-                <div key={type} className="flex items-center gap-1.5">
-                  <div className={`w-2.5 h-2.5 ${color} rounded-full`} />
-                  <span className="text-[9px] text-gray-600">{type}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* 位置卡片列表 */}
-        <div className={`px-4 space-y-3 ${nearbyMapView === 'map' ? 'mt-3' : 'mt-4'}`}>
-          {filtered.map(loc => {
-            const reviews = nearbyReviews[loc.id] || []
-            return (
-              <div
-                key={loc.id}
-                onClick={() => setNearbyMapSelected(loc.id)}
-                className="bg-white rounded-2xl p-4 shadow-sm cursor-pointer active:bg-gray-50 transition-colors"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1 flex-wrap">
-                      <span className="text-sm font-medium text-gray-800">{loc.name}</span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${typeColors[loc.type]}`}>{loc.type}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-xs text-gray-400 mb-1">
-                      <MapPin className="w-3 h-3" />
-                      <span className="truncate">{loc.address}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs text-gray-400">
-                      <span>{loc.hours}</span>
-                      <span className="text-brand font-medium">{loc.distance}</span>
-                    </div>
-                  </div>
-                  <div className="text-right ml-3 shrink-0">
-                    <div className="flex items-center gap-1 justify-end mb-1">
-                      <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                      <span className="text-sm font-bold text-gray-700">{loc.rating}</span>
-                    </div>
-                    <span className="text-[10px] text-gray-400">{reviews.length} 条评价</span>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-gray-50">
-                  <span className="text-xs text-gray-400 flex items-center gap-1">
-                    <Phone className="w-3 h-3" />{loc.phone}
-                  </span>
-                  <span className="text-xs text-brand font-medium">查看评价 →</span>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-    )
+      </article>)}
+      {!list.length && <p>没有符合条件的地点。</p>}
+    </>}
+  </main>
 }

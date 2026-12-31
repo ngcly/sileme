@@ -150,3 +150,8 @@
   .hall-header button { width:36px; }
   .hall-panel { width:min(100%,540px); }
 }
+.hall-panel.hall-leaf{inset:0;z-index:12;width:100%;max-height:none;overflow:auto;border-radius:0;background:var(--stock);color:#26362f}
+.hall-leaf .hall-content{max-width:510px;margin:auto}
+.hall-leaf header{background:var(--stock);border-bottom:3px double #87958c;padding-top:max(9px,env(safe-area-inset-top))}
+.hall-leaf .hall-submit{background:var(--brand-primary);color:white;border-radius:5px}
+.hall-leaf h2{font-family:var(--book);white-space:nowrap}

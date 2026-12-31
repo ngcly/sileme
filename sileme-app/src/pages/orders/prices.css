@@ -1,0 +1,15 @@
+.price-table{margin:16px auto;overflow-wrap:anywhere}
+.price-table>div{padding:12px 6px;border-top:3px double var(--accent);color:var(--accent)}
+.price-table table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.88rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.price-table :is(td,th){text-align:right;padding:9px 5px;border-bottom:1px solid var(--line)}
+.price-table th:first-child{text-align:left;width:30%}
+.price-table thead{color:white;background:var(--accent)}
+.price-table tbody th{font-weight:500}
+.price-table tbody tr:last-child{font-weight:700;color:var(--accent);background:rgb(var(--brand-rgb)/.075)}
+.price-changes{padding:10px 12px;border-left:3px solid var(--accent);background:rgb(var(--brand-rgb)/.055);margin-block:8px}
+.price-changes p{font-size:.86rem;margin:4px 0}
+.compare-form .pair{align-items:flex-start}
+.compare-form label{display:block;font-weight:600;margin-block:8px;font-size:.91rem}
+.compare-form :is(input,select){display:block;width:100%;min-width:0;margin-top:5px}
+.compare-form .pair input{padding-inline:6px}
+.compare-form .pair button{font-size:.85rem;min-width:0}

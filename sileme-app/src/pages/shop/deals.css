@@ -1,0 +1,17 @@
+.duo fieldset{min-width:0}
+.duo-product,.duo-error{display:flex;align-items:center;gap:12px;margin:10px 0}
+.duo-product img{width:32%;max-width:118px}
+.duo .duo-product h2{margin:0 0 6px;font-size:1.29rem}
+.duo-product strong{color:var(--accent);font-weight:750}
+.duo-ticket{margin:12px 0;padding:11px 8px;border-block:1px dashed #7a8b7a;background:#eae7d6}
+.duo-ticket strong{font-family:var(--book);font-size:1.1rem;display:block;color:var(--accent)}
+.duo-ticket small{margin-top:4px}
+.duo-wallet{border-bottom:1px solid var(--line);padding-block:10px;font-size:.88rem}
+.duo-error{position:sticky;top:0;z-index:5;background:var(--stock);color:var(--seal);justify-content:space-between}
+.duo-error button{flex-shrink:0;min-width:70px}
+.duo .code{max-width:100%;height:auto;display:block;margin:10px auto;background:white}
+.duo details{margin:8px 0}
+.duo button:disabled{opacity:.5}
+.duo .pair button{font-size:.91rem}
+.duo .sheet{margin:12px 0}
+.duo select{margin-block:8px}

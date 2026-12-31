@@ -1,0 +1,10 @@
+.chapter{padding:13px 14px;color:#493423;border-radius:14px;background:#fff9e8;border:1px solid #e4cfaa;margin-bottom:12px}
+.world .chapter small{color:#68523a}
+.chapter nav{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:3px;margin:8px -5px}
+.chapter nav button{display:flex;flex-direction:column;gap:0;padding:4px 0;border-radius:8px}
+@media(max-width:380px){.chapter nav{grid-template-columns:repeat(4,minmax(44px,1fr))}}
+.chapter nav b{font-family:var(--serif);font-size:1rem}
+.chapter nav span{font-size:.72rem}
+.chapter [aria-current=step]{background:#993421;color:#fff3d8}
+.chapter button:disabled{color:#968770}
+.world .chapter .between{gap:5px}

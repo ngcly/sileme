@@ -1,560 +1,79 @@
-import { useNavigation, useShop, useSoul, useProfile } from '@/contexts'
-import { SectionHeading, StampBadge } from '@/components/ui/EditorialPrimitives'
-import { getCopy } from '@/lib/copy'
-import {
-  Award,
-  Check,
-  ChevronRight,
-  Flame,
-  MessageCircle,
-  Plus,
-  Search,
-  ShoppingCart,
-  Siren,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react'
+import { craftInfo } from '@/services/crafts'
+import { ChevronRight, ScrollText, Drama } from 'lucide-react'
+import { useListField,useNavigation } from '@/contexts/navigation'
+import { useProfile,useShop } from '@/contexts'
+import { Mark } from '@/components/ContentMark'
+import { Filter, filterLabels, type FilterKind } from '@/components/Filter'
+import { Header, LinkRow } from '@/components/World'
+import { Illustration, Title } from '@/components/Print'
+import { Basket, ItemArt } from '@/pages/shop/Catalog'
 
-export default function ShopPage() {
-  const { setCurrentPage } = useNavigation()
-  const {
-    shopProducts, shopCategory, setShopCategory,
-    cartItems, setCartItems, shopSearchQuery, setShopSearchQuery,
-    shopVoiceActive, setShopVoiceActive, shopARProductId, setShopARProductId,
-    shopARStage, setShopARStage, shopARMaterial, setShopARMaterial,
-    shopARReflect, setShopARReflect, shopSceneOpen, setShopSceneOpen,
-    shopSceneGender, setShopSceneGender, shopSceneAge, setShopSceneAge,
-    shopSceneDone, setShopSceneDone, shopCheckoutOpen, setShopCheckoutOpen,
-    shopOrderDone, setShopOrderDone, cartTotal, filteredProducts,
-    handleAddToCart, handleShopVoiceSearch, handleShopARStart, handleShopARScan, getSceneProducts,
-  } = useShop()
-  const { treePoints } = useSoul()
-  const { seriousMode } = useProfile()
-  const copy = getCopy(seriousMode)
-const arProduct = shopProducts.find(p => p.id === shopARProductId)
-    const sceneProducts = shopSceneDone ? getSceneProducts() : []
-    const sceneAge = parseInt(shopSceneAge) || 0
-    const sceneDesc = sceneAge >= 70
-      ? `为${sceneAge}岁${shopSceneGender === 'male' ? '男性' : '女性'}逝者推荐传统礼俗套餐，${shopSceneGender === 'male' ? '松鹤延年' : '牡丹凤凰'}纹样寓意吉祥`
-      : sceneAge >= 40
-      ? `为中年逝者推荐简约现代风格，庄重典雅`
-      : `为逝者精选素雅简约款式`
-    const materialMeta = {
-      silk: { label: '丝绸', desc: '光泽柔和，高贵典雅', reflect: '高反光' },
-      hemp: { label: '麻布', desc: '质朴天然，透气亲肤', reflect: '低反光' },
-      lace: { label: '蕾丝', desc: '细腻精致，纹样丰富', reflect: '中等光泽' },
-    }
-    return (
-      <>
-        <div className="bg-surface min-h-screen pb-32">
-          {/* 顶部：与其余主 Tab 统一的新中式弧底页头 */}
-          <div className="tab-hero-header pb-5">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h1 className="font-editorial text-white font-bold text-[22px] tracking-wide leading-tight">
-                  {copy.shopTitle}
-                </h1>
-                <p className="text-white/75 text-xs mt-0.5 tracking-wide">
-                  {seriousMode ? '严选丧葬用品与透明服务' : '器物甄选 · 应急直达与非遗匠作'}
-                </p>
-              </div>
-              <button
-                className="relative w-9 h-9 bg-white/15 border border-white/15 rounded-full flex items-center justify-center"
-                onClick={() => setShopCheckoutOpen(true)}
-                aria-label="购物车"
-              >
-                <ShoppingCart className="w-4 h-4 text-white" strokeWidth={1.75} />
-                {cartItems.length > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-alert border border-white rounded-full text-[10px] text-white flex items-center justify-center tabular-nums">
-                    {cartItems.reduce((s, i) => s + i.quantity, 0)}
-                  </span>
-                )}
-              </button>
-            </div>
-            {/* 搜索栏 */}
-            <div className="flex items-center bg-white/15 border border-white/15 rounded-xl px-3.5 py-2.5 gap-2">
-              <Search className="w-4 h-4 text-white/65 flex-shrink-0" strokeWidth={1.75} />
-              <input
-                value={shopVoiceActive === 'done' ? '急需接尸用品' : shopSearchQuery}
-                onChange={e => { setShopSearchQuery(e.target.value); setShopVoiceActive('idle') }}
-                placeholder="搜索用品、花束或非遗器物..."
-                className="flex-1 bg-transparent text-white text-sm placeholder-white/55 outline-none"
-              />
-              <button
-                onClick={handleShopVoiceSearch}
-                aria-label="语音搜索"
-                className={`flex-shrink-0 ${shopVoiceActive === 'listening' ? 'text-accent' : 'text-white/65'}`}
-              >
-                <MessageCircle className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-            </div>
-          </div>
+const featured=['8','3','4','12','10','9','plain','play1','play2']
+const rank=(id:string)=>featured.includes(id)?featured.indexOf(id):featured.length
+const short:Record<string,string>={'祭祀用品':'祭祀','非遗题材':'工艺','应急物资':'应急','虚拟道具':'道具'}
+export default function ShopPage(){
+  const {seriousMode}=useProfile()
+  const {shopProducts,setShopSceneDone}=useShop()
+  const {focus:visit,leaf,showLeaf,goBack,openItem,setCurrentPage:go}=useNavigation()
+  const [choice,change]=useListField<FilterKind>('filter','all')
+  const filter=seriousMode&&(choice==='fiction'||choice==='parody')?'practical':choice
+  const [query,search]=useListField<string>('q','')
+  const [selected,pick]=useListField<string>('category','全部')
 
-          {/* 语音识别提示 */}
-          {shopVoiceActive === 'listening' && (
-            <div className="mx-5 mt-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3 flex items-center gap-3">
-              <div className="w-3 h-3 rounded-full bg-red-500" style={{ animation: 'pulse 1s ease-in-out infinite' }} />
-              <span className="text-red-600 text-sm">正在聆听... 请说出您需要的物品</span>
-            </div>
-          )}
-          {shopVoiceActive === 'done' && (
-            <div className="mx-5 mt-3 bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center gap-2">
-              <Check className="w-4 h-4 text-green-500 flex-shrink-0" />
-              <span className="text-green-700 text-sm">已识别：<strong>急需接尸用品</strong> — 为您显示应急物资</span>
-              <button onClick={() => { setShopVoiceActive('idle'); setShopSearchQuery(''); setShopCategory('全部') }} className="ml-auto text-gray-400">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* 三大专区入口：与首页同源的细线白卡 */}
-          <div className="px-5 mt-5">
-            <SectionHeading title="甄选专区" meta="按场景快速选购" />
-            <div className="grid grid-cols-3 gap-2.5">
-              <button
-                onClick={() => { setShopCategory('应急物资'); setShopVoiceActive('idle') }}
-                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
-              >
-                <span className="w-10 h-10 rounded-xl bg-alert/10 text-alert flex items-center justify-center">
-                  <Siren className="w-5 h-5" strokeWidth={1.75} />
-                </span>
-                <span className="text-gray-800 text-xs font-semibold">应急专区</span>
-                <span className="text-gray-400 text-[10px]">30 分钟直达</span>
-              </button>
-              <button
-                onClick={() => { setShopSceneOpen(true); setShopSceneDone(false) }}
-                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
-              >
-                <span className="w-10 h-10 rounded-xl bg-accent/15 text-accent-deep flex items-center justify-center">
-                  <Sparkles className="w-5 h-5" strokeWidth={1.75} />
-                </span>
-                <span className="text-gray-800 text-xs font-semibold">AI 场景配</span>
-                <span className="text-gray-400 text-[10px]">按礼俗定制</span>
-              </button>
-              <button
-                onClick={() => setShopCategory('非遗制品')}
-                className="surface-card p-3.5 flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
-              >
-                <span className="w-10 h-10 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                  <Award className="w-5 h-5" strokeWidth={1.75} />
-                </span>
-                <span className="text-gray-800 text-xs font-semibold">非遗匠作</span>
-                <span className="text-gray-400 text-[10px]">手作认证</span>
-              </button>
-            </div>
-          </div>
-
-          {/* 素雅票券式专题横滑（正经版隐藏恶搞促销） */}
-          {!seriousMode && (
-          <div className="mt-6">
-            <div className="px-5">
-              <SectionHeading title="特别企划" meta="趣味福利 · 仅供体验" />
-            </div>
-            <div className="flex gap-2.5 overflow-x-auto px-5 pb-1 scrollbar-hide">
-              <button
-                onClick={() => setCurrentPage('service-custom')}
-                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <StampBadge variant="gold">分期</StampBadge>
-                  <Sparkles className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
-                </div>
-                <div className="font-editorial text-gray-900 font-bold text-sm">升天宝·免息分期</div>
-                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">最高 12 期免息，每月 ¥800 起</p>
-              </button>
-              <button
-                onClick={() => setCurrentPage('insurance')}
-                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <StampBadge variant="seal">保障</StampBadge>
-                  <Flame className="w-4 h-4 text-alert" strokeWidth={1.75} />
-                </div>
-                <div className="font-editorial text-gray-900 font-bold text-sm">火化险</div>
-                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">不满意可申请重烧，¥299/年起</p>
-              </button>
-              <button
-                onClick={() => setCurrentPage('group-cremation')}
-                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <StampBadge variant="ink">团购</StampBadge>
-                  <Users className="w-4 h-4 text-brand" strokeWidth={1.75} />
-                </div>
-                <div className="font-editorial text-gray-900 font-bold text-sm">拼单火化</div>
-                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed">3 人 8 折 · 5 人 7 折 · 10 人 6 折</p>
-              </button>
-              <button
-                onClick={() => setCurrentPage('points')}
-                className="shrink-0 w-48 surface-card p-3.5 text-left active:scale-98 transition-transform"
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <StampBadge variant="gold">积分</StampBadge>
-                  <Award className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
-                </div>
-                <div className="font-editorial text-gray-900 font-bold text-sm">积分兑礼</div>
-                <p className="text-gray-400 text-[11px] mt-1 leading-relaxed tabular-nums">当前可用 {treePoints} 积分</p>
-              </button>
-            </div>
-          </div>
-          )}
-
-          {/* 应急专区 banner */}
-          {shopCategory === '应急物资' && (
-            <div className="mx-5 mt-4 surface-card border-alert/30 bg-alert/10 p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Siren className="w-4 h-4 text-alert" strokeWidth={1.75} />
-                <span className="font-editorial text-gray-900 font-bold text-sm">应急物资专区</span>
-                <StampBadge variant="seal" className="ml-auto">30 分钟达</StampBadge>
-              </div>
-              <p className="text-gray-600 text-xs">覆盖北上广深等主要城市 · 24 小时配送 · 专业殡仪级别</p>
-            </div>
-          )}
-
-          {/* 非遗专区 banner */}
-          {shopCategory === '非遗制品' && (
-            <div className="mx-5 mt-4 surface-card border-accent/35 bg-accent/10 p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Award className="w-4 h-4 text-accent-deep" strokeWidth={1.75} />
-                <span className="font-editorial text-gray-900 font-bold text-sm">非遗匠人专区</span>
-                <StampBadge variant="gold" className="ml-auto">大师认证</StampBadge>
-              </div>
-              <p className="text-gray-600 text-xs">景泰蓝 · 苏绣 · 蜀锦 · 景德镇青花 — 传承千年工艺，致敬生命尊严</p>
-            </div>
-          )}
-
-          {/* 分类 Tab */}
-          <div className="px-5 mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {['全部', '应急物资', '骨灰盒', '寿衣', '鲜花', '祭祀用品', '非遗制品'].map(cat => (
-              <button
-                key={cat}
-                onClick={() => { setShopCategory(cat); setShopVoiceActive('idle'); setShopSearchQuery('') }}
-                className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors ${
-                  shopCategory === cat
-                    ? 'bg-brand border-brand text-white'
-                    : 'bg-surface-card border-surface-border text-gray-600'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          {/* 商品网格 */}
-          <div className="px-5 mt-4 grid grid-cols-2 gap-3 pb-4">
-            {filteredProducts.map(product => {
-              const inCart = cartItems.find(i => i.productId === product.id)
-              return (
-                <div
-                  key={product.id}
-                  className="surface-card p-3.5 relative overflow-hidden flex flex-col"
-                >
-                  <div className="flex items-center justify-between gap-1 min-h-[20px]">
-                    {product.isEmergency ? (
-                      <StampBadge variant="seal">急送</StampBadge>
-                    ) : product.isHeritage ? (
-                      <StampBadge variant="gold">非遗</StampBadge>
-                    ) : product.isRecommended ? (
-                      <StampBadge variant="ink">推荐</StampBadge>
-                    ) : (
-                      <span />
-                    )}
-                    {product.deliveryTime && (
-                      <span className="text-[10px] text-gray-400">{product.deliveryTime}</span>
-                    )}
-                  </div>
-                  <div className="text-3xl my-3 text-center">{product.emoji}</div>
-                  <div className="font-semibold text-gray-800 text-xs leading-snug">{product.name}</div>
-                  {product.craftsmanName && (
-                    <div className="text-accent-deep text-[10px] mt-0.5 truncate">
-                      {product.craftsmanName} · {product.craftsmanCert}
-                    </div>
-                  )}
-                  {product.pattern && !product.isHeritage && (
-                    <div className="text-gray-400 text-[10px] mt-0.5">纹样：{product.pattern}</div>
-                  )}
-                  <div className="flex items-center justify-between mt-auto pt-3">
-                    <span className="font-editorial text-alert font-bold text-sm tabular-nums">
-                      ¥{product.price.toLocaleString()}
-                    </span>
-                    <button
-                      onClick={() => handleAddToCart(product.id)}
-                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-all flex-shrink-0 ${
-                        inCart ? 'bg-brand text-white' : 'bg-surface text-gray-600 border border-surface-border'
-                      }`}
-                    >
-                      {inCart ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                    </button>
-                  </div>
-                  {product.canARTryOn && (
-                    <button
-                      onClick={() => handleShopARStart(product.id)}
-                      className="w-full mt-2 py-1.5 border border-brand/30 bg-brand/5 text-brand rounded-lg text-[11px] font-medium"
-                    >
-                      AR 实景试穿
-                    </button>
-                  )}
-                  {inCart && <div className="text-[10px] text-brand mt-1 text-right tabular-nums">已加 ×{inCart.quantity}</div>}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* 购物车底部栏 */}
-          {cartItems.length > 0 && (
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 px-5 py-3 flex items-center gap-4">
-              <button className="relative" onClick={() => setShopCheckoutOpen(true)}>
-                <ShoppingCart className="w-7 h-7 text-brand" />
-                <span className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-red-500 rounded-full text-[10px] text-white flex items-center justify-center">
-                  {cartItems.reduce((s, i) => s + i.quantity, 0)}
-                </span>
-              </button>
-              <div>
-                <div className="text-xs text-gray-400">合计</div>
-                <div className="text-alert font-bold">¥{cartTotal.toLocaleString()}</div>
-              </div>
-              <button onClick={() => setShopCheckoutOpen(true)} className="flex-1 py-3 bg-brand text-white rounded-2xl font-medium">
-                去结算
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* ===== AR试穿浮层 ===== */}
-        {shopARProductId && arProduct && (
-          <div className="fixed inset-0 z-50 bg-black flex flex-col">
-            <div className="flex items-center justify-between px-4 pt-12 pb-3 bg-black/80 flex-shrink-0">
-              <button onClick={() => setShopARProductId(null)} className="text-white flex items-center gap-1">
-                <ChevronRight className="w-5 h-5 rotate-180" />
-                <span className="text-sm">退出</span>
-              </button>
-              <h1 className="text-white font-medium">AR试穿</h1>
-              <div className="text-green-400 text-xs">误差 ≤2cm</div>
-            </div>
-
-            <div className="flex-1 relative overflow-hidden">
-              <div
-                className="absolute inset-0 bg-immersive"
-                style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,255,100,0.03) 3px, rgba(0,255,100,0.03) 4px)' }}
-              />
-              {/* 取景框 */}
-              <div className="absolute top-4 left-6 w-8 h-8 border-t-2 border-l-2 border-green-400/50" />
-              <div className="absolute top-4 right-6 w-8 h-8 border-t-2 border-r-2 border-green-400/50" />
-              <div className="absolute bottom-32 left-6 w-8 h-8 border-b-2 border-l-2 border-green-400/50" />
-              <div className="absolute bottom-32 right-6 w-8 h-8 border-b-2 border-r-2 border-green-400/50" />
-
-              {shopARStage === 'init' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="text-8xl mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(201,169,98,0.4))' }}>🧍</div>
-                  <p className="text-white font-medium text-lg mb-2">AR试穿</p>
-                  <p className="text-white/50 text-sm mb-2 text-center px-8">{arProduct.name}</p>
-                  {arProduct.pattern && <p className="text-accent text-xs mb-8">纹样：{arProduct.pattern}</p>}
-                  <button onClick={handleShopARScan} className="px-10 py-3 bg-accent text-white rounded-full font-medium">
-                    开始体型扫描
-                  </button>
-                </div>
-              )}
-
-              {shopARStage === 'scanning' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div className="w-44 h-44 relative mb-6">
-                    <div className="absolute inset-0 rounded-full border-2 border-green-400/20" />
-                    <div className="absolute inset-0 rounded-full border-t-2 border-green-400" style={{ animation: 'spin 1s linear infinite' }} />
-                    <div className="absolute inset-0 flex items-center justify-center text-5xl">🧍</div>
-                  </div>
-                  <p className="text-green-400 font-medium">正在扫描体型数据...</p>
-                  <p className="text-white/40 text-sm mt-2">精度 ≤2cm · 数据本地处理不上传</p>
-                </div>
-              )}
-
-              {shopARStage === 'fitting' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                  <div
-                    className="text-9xl mb-2"
-                    style={{
-                      filter: shopARMaterial === 'silk'
-                        ? `drop-shadow(0 0 ${shopARReflect * 0.3}px rgba(201,169,98,${shopARReflect / 100}))`
-                        : shopARMaterial === 'lace'
-                        ? `drop-shadow(0 0 ${shopARReflect * 0.2}px rgba(255,255,255,${shopARReflect / 150}))`
-                        : 'none',
-                      opacity: 0.95,
-                    }}
-                  >
-                    {arProduct.emoji === '🧵' || arProduct.emoji === '🧶' ? '👘' : arProduct.emoji}
-                  </div>
-                  <p className="text-accent font-medium text-base">{arProduct.name}</p>
-                  {arProduct.pattern && <p className="text-white/50 text-xs mt-0.5">纹样：{arProduct.pattern}</p>}
-                </div>
-              )}
-            </div>
-
-            {shopARStage === 'fitting' && (
-              <div className="bg-gray-900 px-5 pt-3 pb-8 flex-shrink-0">
-                {/* 材质选择 */}
-                <p className="text-white/60 text-xs mb-2">材质模拟</p>
-                <div className="grid grid-cols-3 gap-2 mb-3">
-                  {(['silk', 'hemp', 'lace'] as const).map(m => (
-                    <button
-                      key={m}
-                      onClick={() => setShopARMaterial(m)}
-                      className={`py-2 rounded-xl text-xs transition-colors ${shopARMaterial === m ? 'bg-accent text-white' : 'bg-white/10 text-white/60'}`}
-                    >
-                      <div>{materialMeta[m].label}</div>
-                      <div className="text-[10px] mt-0.5 opacity-70">{materialMeta[m].reflect}</div>
-                    </button>
-                  ))}
-                </div>
-                {/* 反光滑块 */}
-                <p className="text-white/60 text-xs mb-1">反光强度 <span className="text-accent">{shopARReflect}%</span></p>
-                <input
-                  type="range" min={0} max={100} value={shopARReflect}
-                  onChange={e => setShopARReflect(Number(e.target.value))}
-                  className="w-full accent-accent mb-3"
-                />
-                <div className="text-white/40 text-xs mb-3">{materialMeta[shopARMaterial].desc}</div>
-                <div className="flex gap-3">
-                  <button onClick={() => setShopARProductId(null)} className="flex-1 py-3 border border-white/20 text-white/60 rounded-xl text-sm">取消</button>
-                  <button
-                    onClick={() => { handleAddToCart(arProduct.id); setShopARProductId(null) }}
-                    className="flex-1 py-3 bg-accent text-white rounded-xl text-sm font-medium"
-                  >
-                    加入购物车
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ===== AI场景推荐浮层 ===== */}
-        {shopSceneOpen && (
-          <div className="fixed inset-0 z-50 bg-black/60 flex items-end">
-            <div className="w-full bg-white rounded-t-3xl px-5 pt-4 pb-8">
-              <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-gray-800 text-lg">🤖 AI智能推荐</h2>
-                <button onClick={() => { setShopSceneOpen(false); setShopSceneDone(false) }} className="text-gray-400"><X className="w-5 h-5" /></button>
-              </div>
-              {!shopSceneDone ? (
-                <>
-                  <p className="text-gray-500 text-sm mb-4">填写逝者信息，AI为您生成专属套餐</p>
-                  <p className="text-gray-700 text-sm mb-2 font-medium">性别</p>
-                  <div className="grid grid-cols-2 gap-3 mb-4">
-                    {(['male', 'female'] as const).map(g => (
-                      <button
-                        key={g}
-                        onClick={() => setShopSceneGender(g)}
-                        className={`py-3 rounded-xl border text-sm font-medium transition-colors ${shopSceneGender === g ? 'bg-brand border-brand text-white' : 'border-gray-200 text-gray-600'}`}
-                      >
-                        {g === 'male' ? '👴 男性' : '👵 女性'}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="text-gray-700 text-sm mb-2 font-medium">年龄</p>
-                  <input
-                    type="number"
-                    value={shopSceneAge}
-                    onChange={e => setShopSceneAge(e.target.value)}
-                    placeholder="请输入逝者年龄"
-                    className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none mb-5"
-                  />
-                  <button
-                    onClick={() => shopSceneAge ? setShopSceneDone(true) : null}
-                    className={`w-full py-3 rounded-xl font-medium text-sm ${shopSceneAge ? 'bg-accent text-white' : 'bg-gray-100 text-gray-400'}`}
-                  >
-                    生成推荐方案
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="bg-amber-50 rounded-xl p-3 mb-4">
-                    <p className="text-amber-700 text-xs font-medium">🤖 AI推荐说明</p>
-                    <p className="text-amber-600 text-xs mt-1">{sceneDesc}</p>
-                  </div>
-                  <div className="space-y-2 mb-4">
-                    {sceneProducts.map(p => (
-                      <div key={p.id} className="flex items-center gap-3 bg-gray-50 rounded-xl p-3">
-                        <span className="text-2xl">{p.emoji}</span>
-                        <div className="flex-1">
-                          <div className="text-sm font-medium text-gray-800">{p.name}</div>
-                          {p.pattern && <div className="text-xs text-accent">纹样：{p.pattern}</div>}
-                        </div>
-                        <span className="text-alert font-bold text-sm">¥{p.price.toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex gap-3">
-                    <button onClick={() => setShopSceneDone(false)} className="flex-1 py-3 border border-gray-200 text-gray-600 rounded-xl text-sm">重新选择</button>
-                    <button
-                      onClick={() => { sceneProducts.forEach(p => handleAddToCart(p.id)); setShopSceneOpen(false); setShopSceneDone(false) }}
-                      className="flex-1 py-3 bg-accent text-white rounded-xl text-sm font-medium"
-                    >
-                      一键加入套餐
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* ===== 结算浮层 ===== */}
-        {shopCheckoutOpen && !shopOrderDone && (
-          <div className="fixed inset-0 z-50 bg-black/60 flex items-end">
-            <div className="w-full bg-white rounded-t-3xl px-5 pt-4 pb-8 max-h-[80vh] overflow-y-auto">
-              <div className="w-10 h-1 bg-gray-200 rounded-full mx-auto mb-4" />
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-bold text-gray-800 text-lg">购物车</h2>
-                <button onClick={() => setShopCheckoutOpen(false)} className="text-gray-400"><X className="w-5 h-5" /></button>
-              </div>
-              <div className="space-y-3 mb-4">
-                {cartItems.map(item => {
-                  const p = shopProducts.find(x => x.id === item.productId)
-                  if (!p) return null
-                  return (
-                    <div key={item.productId} className="flex items-center gap-3">
-                      <span className="text-2xl">{p.emoji}</span>
-                      <div className="flex-1">
-                        <div className="text-sm font-medium text-gray-800">{p.name}</div>
-                        <div className="text-xs text-gray-400">×{item.quantity}</div>
-                      </div>
-                      <span className="text-alert font-bold text-sm">¥{(p.price * item.quantity).toLocaleString()}</span>
-                    </div>
-                  )
-                })}
-              </div>
-              <div className="flex justify-between items-center py-3 border-t border-gray-100 mb-4">
-                <span className="text-gray-600 font-medium">合计</span>
-                <span className="text-alert font-bold text-xl">¥{cartTotal.toLocaleString()}</span>
-              </div>
-              <button
-                onClick={() => setShopOrderDone(true)}
-                className="w-full py-3 bg-brand text-white rounded-2xl font-medium"
-              >
-                确认下单
-              </button>
-            </div>
-          </div>
-        )}
-        {shopOrderDone && (
-          <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center px-5">
-            <div className="w-full bg-white rounded-3xl px-5 pt-8 pb-8 text-center">
-              <div className="w-16 h-16 rounded-full bg-green-50 flex items-center justify-center mx-auto mb-4">
-                <Check className="w-8 h-8 text-green-500" />
-              </div>
-              <h2 className="font-bold text-gray-800 text-xl mb-2">订单已提交</h2>
-              <p className="text-gray-400 text-sm mb-1">专属顾问将在30分钟内联系您确认配送</p>
-              <p className="text-brand font-medium text-sm mb-6">¥{cartTotal.toLocaleString()}</p>
-              <button
-                onClick={() => { setShopOrderDone(false); setShopCheckoutOpen(false); setCartItems([]) }}
-                className="w-full py-3 bg-brand text-white rounded-xl font-medium"
-              >
-                完成
-              </button>
-            </div>
-          </div>
-        )}
-      </>
-    )
+  const categories=['全部',...new Set(shopProducts.slice().sort((a,b)=>rank(a.id)-rank(b.id)).map(p=>p.category))]
+  const category=categories.includes(selected)?selected:'全部'
+  if(leaf==='voice')return <main className="world directory"><Header title="语音选品"/>
+    <div className="folio"><Illustration name="mic"/><span>模拟语音搜索<small>不采集声音。选择一句试试。</small></span></div>
+    {categories.filter(c=>c!=='全部').map(c=><button className="light" key={c} onClick={()=>{window.addEventListener('popstate',()=>pick(c),{once:true});goBack()}}>我想找{c}</button>)}
+  </main>
+  // 用途与分类独立，扩大搜索范围由用户决定。见 2026-12-31-directory-access.md。
+  const keyword=query.trim()
+  const items=shopProducts.filter(p=>(filter==='all'||p.kind===filter)&&(category==='全部'||p.category===category)
+    &&(p.name+p.category).includes(keyword)).sort((a,b)=>rank(a.id)-rank(b.id))
+  const showGuide=category==='全部'&&(filter==='all'||filter==='practical')&&'询价核对单'.includes(keyword)
+  const showInsurance=category==='全部'&&filter==='all'&&!seriousMode&&'荒诞保险'.includes(keyword)
+  const empty=!items.length&&!showGuide&&!showInsurance
+  const guide=<LinkRow page="policy" icon={ScrollText} title="询价核对单" kind="practical"/>
+  return <main className="world directory market">
+    <Title title="白事商城"><Basket/></Title>
+    <form className="search-line" onSubmit={e=>{e.preventDefault();e.currentTarget.querySelector('input')?.blur()}}>
+      <input type="search" aria-label="搜索商品" placeholder="搜索商品" value={query}
+        onChange={e=>search(e.target.value)}/>
+      <button>搜索</button>
+    </form>
+    <div className="categories" role="group" aria-label="商品分类">{categories.map(cat=>
+      <button key={cat} aria-pressed={category===cat} onClick={()=>pick(cat)}>{short[cat]||cat}</button>)}
+    </div>
+    <div className="market-tools">
+      <small>样品 · 不发货</small>
+      <button onClick={()=>go('deals')}>两人拼团<ChevronRight size={14}/></button>
+      <button onClick={()=>{setShopSceneDone(false);go('matching')}}>场景搭配<ChevronRight size={14}/></button>
+      <button onClick={()=>showLeaf('voice')}>语音选品<ChevronRight size={14}/></button>
+    </div>
+    {visit&&showGuide&&<div className="rows">{guide}</div>}
+    <details className="purpose" open={filter!=='all'}>
+      <summary>按用途筛选{filter!=='all'&&' · '+filterLabels[filter]}</summary>
+      <Filter value={filter} change={change}/>
+    </details>
+    {items.length>0&&<div className="catalog">{items.map(p=>
+        <button key={p.id} onClick={()=>openItem('product',p.id)}>
+          <ItemArt product={p}/>
+          <strong>{p.name}</strong>
+          {p.kind==='demo'&&<span><Mark kind="demo" note={p.isHeritage?'未认证':'不发货'}/></span>}
+          {p.isHeritage&&<small>工艺参考 · {craftInfo(p.id)?.name} <br/>中国非物质文化遗产网</small>}
+          <span>{p.kind==='demo'?<><b>¥{p.price.toLocaleString()}</b><small>{p.category}</small></>:<Mark kind={p.kind} note="试玩"/>}</span>
+        </button>)}</div>}
+    {empty&&<div className="market-empty">
+      <p role="status">{filter==='practical'?'「只看实用」下只有询价核对单。':'没有符合当前条件的商品。'}</p>
+      {filter!=='all'&&<button className="light" onClick={()=>change('all')}>清除「{filterLabels[filter]}」用途筛选</button>}
+      {category!=='全部'&&<button className="light" onClick={()=>pick('全部')}>
+        {keyword?'在全部分类搜索「'+keyword+'」':'查看全部分类'}
+      </button>}
+      {keyword&&<button className="light" onClick={()=>search('')}>清空关键词</button>}
+    </div>}
+    {((!visit&&showGuide)||showInsurance)&&<div className="rows">
+      {!visit&&showGuide&&guide}
+      {showInsurance&&<LinkRow icon={Drama} kind="fiction" page="insurance" title="荒诞保险"/>}
+    </div>}
+  </main>
 }

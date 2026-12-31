@@ -1,38 +1,44 @@
-# Product Guide
+# 死了么 · 产品指南
 
-Current product snapshot and visual design tokens for 「死了么」. For the 43-page cross-platform roadmap (Web → WeChat Mini Program → Native App), see `.agents/notes/proposed/product/2026-12-28-unified-ia-and-release-roadmap.md`. Legacy specs live under `docs/archive/`.
+## 首页、地府或纪念、白事商城、我的
 
-## Positioning & Serious Mode (`正经版`)
+- [首页六格与广播](home-radio.md)含签到、紧急联络、守护和家属办事。两版都有通知和政策，恶搞版另有虚构广播与破事回收。个人待办独立设置日期、勾选和撤销。守护优先，本机签到独立记录。
+- 一键收尸分家人办事和[给我彩排](m13-acceptance.md)。正常版只显示身后事一条龙。合作机构、回电、分项方案与协办进度仅演示。[家属办事](lan-business.md)支持查材料和窗口、整理问法、比价和通知导出。局域网可共享清单、询价、报价、交付和模拟退款。
+- 地府有社交、游戏、活动、灵堂发现。我的场次含彩排和预约。地府加项仅供本人纸替身，协办中隐藏。[点播与留底](m15-acceptance.md)在阴间档案。存根仅本机，不下单、不计功德。
+- 正常版的纪念空间提供家庭纪念、公开灵堂、追思、陪伴与共读。公开灵堂支持搜索、关注、供奉和留言。
+- 白事商城按分类、关键词和用途共同筛选，支持场景搭配、试穿与模拟购物车。我的提供显示模式、家庭纪念、服务与订单、设备、隐私和本机记录。
+- 正常版或哀伤保护隐藏娱乐入口、消息、商品、地点与文章，受限链接提示返回。家庭链接和 ?mode=serious 显示「本次安静 · 恢复偏好」。哀伤保护优先，不改写个人模式。
 
-- **Default Experience**: Practical end-of-life planning and daily safety check-in tools paired with lighthearted dark humor and playful entertainment cards.
-- **Serious Mode (`正经版`)**: Opt-in setting inside `sileme-app/src/pages/profile/ProfilePage.tsx` and `sileme-app/src/pages/privacy/PrivacyPage.tsx` (also activatable via `?mode=serious` URL query for family share links, plus a dismissible bridge hint on sensitive pages via `sileme-app/src/components/SeriousModeHint.tsx`).
-  - Hides all `seriousMode: 'hide'` pages and satirical promotions across Home, Soul, and Shop.
-  - Shifts CSS theme variables (`data-app-mode="serious"`) to calm low-saturation green/slate tones and switches copy via `sileme-app/src/lib/copy.ts`.
+## 内容标记
 
-## Four Product Pillars & Primary Tabs
+实用工具可直接使用，包括清单、询价话术、回忆采访问法。模拟示例使用虚构业务资料。虚构娱乐是纯虚拟内容。真假混编使用民俗等题材，明确标出演绎，不能当作事实。标签用图标和文字表示。虚拟商品无实物，不能加入模拟购物车。示例地点不能导航或拨号。非遗题材注明出处与未认证。
 
-1. **Living (`living`)**: Daily safe check-in, health device monitoring, notifications, points, and playful life games (`HomePage`).
-2. **Planning (`planning`)**: Planning hub, wills, emergency contacts, medical wishes, funeral preferences, digital legacy, checklist, family tree, privacy (`ProfilePage`, `PlanningPage`).
-3. **Service & Knowledge (`service`)**: Funeral packages & proxy sweeping, nearby funeral homes/maps, encyclopedia/customs/policy, supplies store, orders (`ShopPage`, `FuneralServicePage`).
-4. **Memorial & Healing (`memorial`)**: Family & public memorials, online vigil, cloud hall, crisis hotlines (`LifeStationPage`), and grief counseling (`SoulPage`).
+## 每周公文和虚拟场
 
-## Visual Design Tokens (`sileme-app/src/index.css` & `sileme-app/tailwind.config.js`)
+四套七日公文按周轮换，次日回音取昨日批示。可补看、跨周搜收藏、预览匿名周报。判词保留近 60 场，收藏上限 120 条。个人心愿可选本机保存。
 
-All components use semantic Tailwind tokens (`bg-surface`, `surface-card`, `bg-brand`, `bg-brand-deep`, `bg-alert`, `text-accent-deep`, `bg-immersive`) backed by RGB CSS variables. Hardcoded brand hexes in `sileme-app/src/**/*.{ts,tsx}` are blocked by `pnpm doc-sync`.
+[万物戏台](m8-acceptance.md)有八场虚构节目，支持单人试玩与受邀合写。每轮 180 秒，15 秒进入互动，90 秒投票，120 秒公布结果，165 秒结算。开场即可试道具。票可改选，平票再审，无票休庭。演示可暂停、快进、断线重连和重开。司仪按剧本选读。单人留言限本标签页。匿名判词海报排除投稿和身份。
 
-- **Default Mode (`[data-app-mode="default"]`)**: Warm Xuan-paper surface `#F6F5F0`, Brand `#2E4E7E` (黛青) → `#1E375C`, Alert `#9C2B2B` (朱砂), Accent `#C9A962` (金) / `#8B6914` (暗金), Immersive `#131B26`.
-- **Serious Mode (`[data-app-mode="serious"]`)**: Calm stone-paper surface `#F4F6F5`, Brand `#2D5A4B` (青石) → `#214539`, Alert `#475569` (石板灰), Accent `#8C8577` / `#5E594F`, Immersive `#131F1C`, marquee animations paused.
-- **Surface Hierarchy**: All four primary tabs share the light `bg-surface` canvas and `from-brand to-brand-deep` header chrome; `bg-immersive` is reserved strictly for full-screen ritual/AR views where `BottomNav` is hidden.
-- **Visual Grammar (Neo-Chinese Editorial / 现代生命手账)**: Serif `font-editorial` headings (`Songti SC` / `Noto Serif SC`) paired with sans body and `tabular-nums` metrics; consistent `tab-hero-header` (`rounded-b-[28px]` + warm gold accent hairline), `surface-card` hairline cards, unified `strokeWidth={1.75}` vector icons (zero emoji chrome on primary tabs), and `BrandLogo` (indigo gold-rim witty skull SVG) / `SectionHeading` / `StampBadge` primitives (`sileme-app/src/components/ui/EditorialPrimitives.tsx`).
-- **Layout**: Mobile-first viewport (`viewport-fit=cover`), fixed `BottomNav` (`pb-safe`), rounded card surfaces (`surface-card`).
+?room=family 打开家庭候场。示例允许开场、关闭留言、模拟画面中断和结束，画面使用插画，未连接直播服务。致意、花烛、鞠躬和留言只在本次停留可见。
 
-## 云上灵堂
+## 好友局
 
-A `?hall=<id>` link selects a local memorial and carries no visitor data. Within the scene, scoped walnut and linen tones and fine line icons match the physical altar. The full-screen hall combines a still portrait or wooden tablet, an interactive altar, four light settings by time of day and optional muted-by-default chimes. The altar opens a life book, album, keepsake, letter book and visitor records. More (⋯) offers an alternative to tapping objects. Rituals include incense, flowers, candles, a memorial lamp, refreshments, kneeling, one or three bows and silent remembrance. Motion can be skipped and respects reduced motion.
+本人开局，单机好友凭本机邀请抢岗、投票。邀请限时一天。重演保留旧版。匿名分享默认隐去评语，私人摘录独立保存。投胎小传可客串，功德只用于娱乐。周报告别式为单人试演。
 
-Incense lasts 45 minutes, candles 6 hours, tea 12 hours, wine and lamps 24 hours, fruit 3 days and flowers 7 days. At most seven incense bundles and eight flower arrangements represent the offerings. Dedications and visit records remain after expiry or clearing. 时光预览 is read-only. Records, photos and letter visibility choices are local simulations. Album additions last for one visit. The private remembrance view uses simulated text and photo effects.
+[直播与彩排联调](lan-pilot.md) · [改戏、票选与拼团](m14-acceptance.md)
 
-## Content & Safety Boundaries
+## 视觉
 
-- Real crisis/support resources in `sileme-app/src/pages/life-station/LifeStationPage.tsx` remain accessible and non-satirical in all modes.
-- All runtime order, payment, blockchain certification, living portrait preview, and device telemetry flows are frontend simulations backed by `sileme-app/src/mock/` and `localStorage` (`sileme:serious-mode`, `sileme:checkin`, `sileme:living-portraits`).
+四个一级页共用纸底、宋体标题和底栏。版画与写实角色见 sileme-app/public/prints/，样式见 sileme-app/src/print.css 与 sileme-app/src/world.css。小屋暖亮，祭拜用深色。
+
+主题变量见 `sileme-app/src/index.css` 和 `sileme-app/tailwind.config.js`。默认纸色 #F9F6EB，朱砂 #A22C20，松绿 #275849。正常版纸色 #F8F9F4，主色 #2D5A4B。
+
+## 家庭纪念
+
+?hall=1 和 ?hall=2 进入不同家庭示例的回忆小屋。可翻相册、写回忆、读生平。信件默认私密。选择庄重祭拜后进入云上灵堂，保留纪念像或木牌、昼夜光照、供桌和可跳过的祭拜动作。
+
+Incense lasts 45 minutes, candles 6 hours, tea 12 hours, wine and lamps 24 hours, fruit 3 days and flowers 7 days. At most seven incense bundles and eight flower arrangements represent the offerings. Dedications and visit records remain after expiry or clearing. 时光预览 is read-only. Local examples and invited family spaces have separate records.
+
+## 数据与能力
+
+[双端自检](m9-acceptance.md)与[体验记录](m7-acceptance.md)。单机纪念编辑、医疗和丧葬草稿、协办、预约与结算明细按标签页暂存。关注、地点收藏和上次祭拜对象留在本机。局域网守护、档案授权与家庭共建见[联调指南](lan-care.md)。请用虚构资料。无监测、签署、付款或线下执行能力。

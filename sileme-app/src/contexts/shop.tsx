@@ -1,17 +1,14 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import {useSession} from '@/services/session'
+import { useProfile } from '@/contexts/profile'
+import { visible } from '@/components/ContentMark'
+import { useEffect, createContext, useContext, useState, type ReactNode } from 'react'
 import type { ShopProduct, CartItem } from '@/types'
 import { shopProducts as shopProductsData } from '@/mock/shop'
 
 interface ShopContextValue {
   shopProducts: ShopProduct[]
-  shopCategory: string
-  setShopCategory: (v: string) => void
   cartItems: CartItem[]
   setCartItems: React.Dispatch<React.SetStateAction<CartItem[]>>
-  shopSearchQuery: string
-  setShopSearchQuery: (v: string) => void
-  shopVoiceActive: 'idle' | 'listening' | 'done'
-  setShopVoiceActive: (v: 'idle' | 'listening' | 'done') => void
   shopARProductId: string | null
   setShopARProductId: (v: string | null) => void
   shopARStage: 'init' | 'scanning' | 'fitting'
@@ -20,22 +17,16 @@ interface ShopContextValue {
   setShopARMaterial: (v: 'silk' | 'hemp' | 'lace') => void
   shopARReflect: number
   setShopARReflect: (v: number) => void
-  shopSceneOpen: boolean
-  setShopSceneOpen: (v: boolean) => void
+
   shopSceneGender: 'male' | 'female'
   setShopSceneGender: (v: 'male' | 'female') => void
   shopSceneAge: string
   setShopSceneAge: (v: string) => void
   shopSceneDone: boolean
   setShopSceneDone: (v: boolean) => void
-  shopCheckoutOpen: boolean
-  setShopCheckoutOpen: (v: boolean) => void
-  shopOrderDone: boolean
-  setShopOrderDone: (v: boolean) => void
+
   cartTotal: number
-  filteredProducts: ShopProduct[]
-  handleAddToCart: (productId: string) => void
-  handleShopVoiceSearch: () => void
+  handleAddToCart: (productId: string,spec?:string) => void
   handleShopARStart: (productId: string) => void
   handleShopARScan: () => void
   getSceneProducts: () => ShopProduct[]
@@ -44,51 +35,33 @@ interface ShopContextValue {
 const ShopContext = createContext<ShopContextValue | null>(null)
 
 export function ShopProvider({ children }: { children: ReactNode }) {
-  const shopProducts = shopProductsData
-  const [shopCategory, setShopCategory] = useState('全部')
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
-  const [shopSearchQuery, setShopSearchQuery] = useState('')
-  const [shopVoiceActive, setShopVoiceActive] = useState<'idle' | 'listening' | 'done'>('idle')
+  const {seriousMode}=useProfile()
+  const shopProducts = shopProductsData.filter(p=>visible(p.kind,seriousMode))
+  const [stored, setCartItems] = useSession<CartItem[]>('cart',[])
+  const cartItems=Array.isArray(stored)?stored.filter(i=>i&&Number.isSafeInteger(i.quantity)&&i.quantity>0&&shopProducts.some(p=>p.id===i.productId&&p.kind==='demo')):[]
   const [shopARProductId, setShopARProductId] = useState<string | null>(null)
   const [shopARStage, setShopARStage] = useState<'init' | 'scanning' | 'fitting'>('init')
   const [shopARMaterial, setShopARMaterial] = useState<'silk' | 'hemp' | 'lace'>('silk')
   const [shopARReflect, setShopARReflect] = useState(60)
-  const [shopSceneOpen, setShopSceneOpen] = useState(false)
+
   const [shopSceneGender, setShopSceneGender] = useState<'male' | 'female'>('male')
   const [shopSceneAge, setShopSceneAge] = useState('')
   const [shopSceneDone, setShopSceneDone] = useState(false)
-  const [shopCheckoutOpen, setShopCheckoutOpen] = useState(false)
-  const [shopOrderDone, setShopOrderDone] = useState(false)
 
   const cartTotal = cartItems.reduce((sum, item) => {
     const product = shopProducts.find(p => p.id === item.productId)
     return sum + (product ? product.price * item.quantity : 0)
   }, 0)
 
-  const filteredProducts = (() => {
-    let list = shopCategory === '全部' ? shopProducts : shopProducts.filter(p => p.category === shopCategory)
-    if (shopSearchQuery) list = list.filter(p => p.name.includes(shopSearchQuery))
-    if (shopVoiceActive === 'done') list = shopProducts.filter(p => p.isEmergency)
-    return list
-  })()
-
-  const handleAddToCart = (productId: string) => {
+  const handleAddToCart = (productId: string,spec='标准款') => {
+    if (!shopProducts.some(p=>p.id===productId && p.kind==='demo')) return
     setCartItems(prev => {
-      const existing = prev.find(i => i.productId === productId)
+      const existing = prev.find(i => i.productId === productId && i.spec===spec)
       if (existing) {
-        return prev.map(i => i.productId === productId ? { ...i, quantity: i.quantity + 1 } : i)
+        return prev.map(i => i.productId === productId && i.spec===spec ? { ...i, quantity: i.quantity + 1 } : i)
       }
-      return [...prev, { productId, quantity: 1 }]
+      return [...prev, { productId,spec, quantity: 1 }]
     })
-  }
-
-  const handleShopVoiceSearch = () => {
-    setShopVoiceActive('listening')
-    setShopSearchQuery('')
-    setTimeout(() => {
-      setShopVoiceActive('done')
-      setShopCategory('应急物资')
-    }, 2000)
   }
 
   const handleShopARStart = (productId: string) => {
@@ -98,10 +71,12 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setShopARReflect(60)
   }
 
-  const handleShopARScan = () => {
-    setShopARStage('scanning')
-    setTimeout(() => setShopARStage('fitting'), 2200)
-  }
+  const handleShopARScan = () => setShopARStage('scanning')
+  useEffect(()=>{
+    if(shopARStage!=='scanning')return
+    const timer=setTimeout(()=>setShopARStage('fitting'),2200)
+    return ()=>clearTimeout(timer)
+  },[shopARStage,shopARProductId])
 
   const getSceneProducts = () => {
     const age = parseInt(shopSceneAge) || 0
@@ -120,22 +95,18 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   return (
     <ShopContext.Provider value={{
       shopProducts,
-      shopCategory, setShopCategory,
       cartItems, setCartItems,
-      shopSearchQuery, setShopSearchQuery,
-      shopVoiceActive, setShopVoiceActive,
       shopARProductId, setShopARProductId,
       shopARStage, setShopARStage,
       shopARMaterial, setShopARMaterial,
       shopARReflect, setShopARReflect,
-      shopSceneOpen, setShopSceneOpen,
+
       shopSceneGender, setShopSceneGender,
       shopSceneAge, setShopSceneAge,
       shopSceneDone, setShopSceneDone,
-      shopCheckoutOpen, setShopCheckoutOpen,
-      shopOrderDone, setShopOrderDone,
-      cartTotal, filteredProducts,
-      handleAddToCart, handleShopVoiceSearch,
+
+      cartTotal,
+      handleAddToCart,
       handleShopARStart, handleShopARScan,
       getSceneProducts,
     }}>

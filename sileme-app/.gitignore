@@ -29,3 +29,9 @@ dist-ssr
 !.dev.vars.example
 .env*
 !.env.example
+
+# LAN keys, state and local bundle
+.lan/
+
+# Generated local Mini Program
+.mini-pilot/

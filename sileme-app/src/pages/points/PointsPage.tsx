@@ -1,156 +1,95 @@
-import { useNavigation, useSoul, useExplore } from '@/contexts'
-import { Check, ChevronRight } from 'lucide-react'
+import { readFile, keepsake } from '@/services/farewell'
+import {Entry} from '@/components/Print'
+import StageHistory from '@/pages/points/StageHistory'
+import { useState } from 'react'
+import { Award, Clapperboard, Cat, Soup, Sprout, Gavel, ScrollText, Drama, BookOpen } from 'lucide-react'
+import { useProfile, useNavigation } from '@/contexts'
+import { Play } from '@/components/Play'
+import { LinkRow } from '@/components/World'
+import { balance, decorations, earned, equip, usePlay } from '@/services/playRepository'
+import { issueFor, receipt, shift } from '@/services/dispatches'
+import { cameo, posts } from '@/services/postings'
+import { styles, total, tricks } from '@/lib/rehearsal'
 
-export default function PointsPage() {
-  const { setCurrentPage } = useNavigation()
-  const {
-    treePoints, setTreePoints, waterCooldown, handleWaterTree, getTreeStage,
-  } = useSoul()
-  const { installmentPlan, setInstallmentPlan, completedTasks, setCompletedTasks } = useExplore()
-const earnTasks = [
-      { id: 'daily-checkin', icon: '📅', title: '每日签到', desc: '每天打开 App 签到', pts: 5, type: '每日' },
-      { id: 'counsel-other', icon: '💬', title: '心理援助他人', desc: '在社区回复一位求助用户', pts: 30, type: '社区互助' },
-      { id: 'fill-will', icon: '📝', title: '完善遗嘱', desc: '填写并保存遗嘱内容', pts: 50, type: '规划' },
-      { id: 'fill-medical', icon: '🏥', title: '填写医疗意愿', desc: '完成医疗意愿表', pts: 50, type: '规划' },
-      { id: 'vigil-candle', icon: '🕯️', title: '参与网络公祭', desc: '为他人点燃一根蜡烛', pts: 15, type: '社区互助' },
-      { id: 'eco-plant', icon: '🌱', title: '生态葬浇水', desc: '在生态游戏中浇水', pts: 10, type: '每日' },
-      { id: 'invite-family', icon: '👨‍👩‍👧', title: '邀请家人加入', desc: '成功邀请一位家人注册', pts: 100, type: '推广' },
-      { id: 'share-article', icon: '📖', title: '分享生命百科', desc: '分享一篇文章给好友', pts: 20, type: '传播' },
-    ]
-    const redeemItems = [
-      { pts: 100, title: '白事商城 ¥10 优惠券', icon: '🎫', color: 'bg-orange-50 border-orange-200', textColor: 'text-orange-700' },
-      { pts: 300, title: '殡葬服务 9 折券', icon: '🎟️', color: 'bg-blue-50 border-blue-200', textColor: 'text-blue-700' },
-      { pts: 500, title: '墓地维护一个月', icon: '🪦', color: 'bg-green-50 border-green-200', textColor: 'text-green-700' },
-      { pts: 800, title: '升天宝免首期', icon: '✨', color: 'bg-purple-50 border-purple-200', textColor: 'text-purple-700' },
-      { pts: 1000, title: '季度鲜花祭奠服务', icon: '💐', color: 'bg-pink-50 border-pink-200', textColor: 'text-pink-700' },
-      { pts: 2000, title: '年度专属祭扫服务', icon: '🏆', color: 'bg-amber-50 border-amber-200', textColor: 'text-amber-700' },
-    ]
-    const categoryColors: Record<string, string> = {
-      '每日': 'bg-green-100 text-green-700',
-      '社区互助': 'bg-blue-100 text-blue-700',
-      '规划': 'bg-purple-100 text-purple-700',
-      '推广': 'bg-orange-100 text-orange-700',
-      '传播': 'bg-pink-100 text-pink-700',
-    }
-    return (
-      <div className="bg-surface min-h-screen pb-20">
-        {/* 顶部积分卡 */}
-        <div className="bg-gradient-to-br from-brand to-brand-deep pt-12 pb-8 px-5">
-          <div className="flex items-center gap-3 mb-5">
-            <button onClick={() => setCurrentPage('profile')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">生命积分</h1>
-          </div>
-          <div className="bg-white/10 rounded-2xl p-5 border border-white/20">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-white/60 text-sm">当前积分</p>
-                <div className="text-4xl font-bold text-accent mt-1">{treePoints}</div>
-                <p className="text-white/50 text-xs mt-1">积分越高，身后服务越优质</p>
-              </div>
-              <div className="text-right">
-                <div className="text-white/60 text-xs mb-2">本月已获</div>
-                <div className="text-xl font-bold text-white">+{completedTasks.length * 25}</div>
-                <button
-                  onClick={() => setCurrentPage('eco-game')}
-                  className="mt-2 text-xs px-3 py-1 bg-accent text-white rounded-full"
-                >
-                  去种树 →
-                </button>
-              </div>
-            </div>
-            {/* 积分进度 */}
-            <div className="mt-4">
-              <div className="flex justify-between text-xs text-white/50 mb-1">
-                <span>距下一等级</span>
-                <span>{Math.max(0, 500 - treePoints)} 分</span>
-              </div>
-              <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-accent rounded-full"
-                  style={{ width: `${Math.min(100, (treePoints / 500) * 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="p-5 space-y-4">
-          {/* 兑换区 */}
-          <div>
-            <h2 className="text-sm font-semibold text-gray-700 mb-3">积分兑换</h2>
-            <div className="grid grid-cols-2 gap-3">
-              {redeemItems.map((item, i) => {
-                const canRedeem = treePoints >= item.pts
-                return (
-                  <div key={i} className={`rounded-2xl p-3 border ${item.color} relative overflow-hidden`}>
-                    {!canRedeem && <div className="absolute inset-0 bg-white/60" />}
-                    <div className="text-xl mb-1">{item.icon}</div>
-                    <div className={`text-xs font-medium ${item.textColor} leading-tight`}>{item.title}</div>
-                    <div className={`text-xs mt-1.5 font-bold ${canRedeem ? item.textColor : 'text-gray-400'}`}>{item.pts} 积分</div>
-                    {canRedeem && (
-                      <button
-                        onClick={() => setTreePoints(p => p - item.pts)}
-                        className={`mt-2 w-full py-1 text-xs font-medium rounded-lg bg-white/60 ${item.textColor}`}
-                      >
-                        立即兑换
-                      </button>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* 赚取任务 */}
-          <div>
-            <h2 className="text-sm font-semibold text-gray-700 mb-3">获取积分</h2>
-            <div className="space-y-2">
-              {earnTasks.map(task => {
-                const done = completedTasks.includes(task.id)
-                return (
-                  <div key={task.id} className="bg-white rounded-2xl p-4 shadow-sm flex items-center gap-3">
-                    <div className="text-2xl">{task.icon}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-800">{task.title}</span>
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${categoryColors[task.type] || 'bg-gray-100 text-gray-500'}`}>{task.type}</span>
-                      </div>
-                      <p className="text-xs text-gray-400 mt-0.5 truncate">{task.desc}</p>
-                    </div>
-                    <div className="text-right shrink-0">
-                      {done ? (
-                        <span className="text-xs text-green-500 flex items-center gap-1"><Check className="w-3 h-3" />已完成</span>
-                      ) : (
-                        <button
-                          onClick={() => {
-                            setCompletedTasks(prev => [...prev, task.id])
-                            setTreePoints(p => p + task.pts)
-                          }}
-                          className="text-xs px-3 py-1.5 bg-brand text-white rounded-full"
-                        >
-                          +{task.pts}分
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* 积分说明 */}
-          <div className="bg-brand/5 rounded-2xl p-4 border border-brand/10">
-            <h3 className="text-xs font-semibold text-brand mb-2">积分制度说明</h3>
-            <ul className="text-xs text-gray-500 space-y-1">
-              <li>• 积分永久有效，不设清零规则</li>
-              <li>• 社区互助类任务积分是普通任务的 2 倍</li>
-              <li>• 帮助 10 位以上用户可解锁「守护者」称号，享受全年 9 折</li>
-              <li>• 积分可与「升天宝」分期优惠叠加使用</li>
-            </ul>
-          </div>
-        </div>
+const unlocks=['报到即送','彩排谢幕','接收调剂','写完小传','浇一次树','专场投票']
+const icons=[Award,Clapperboard,Cat,Soup,Sprout,Gavel]
+export default function PointsPage(){
+  const {today}=useProfile()
+  const {openShow,leaf,showLeaf,openItem}=useNavigation()
+  const book=usePlay()
+  const [error,fail]=useState('')
+  const tab=leaf||'经历'
+  const set=(name:string)=>showLeaf(name,!!leaf)
+  const entries=Object.entries(book.ledger).reverse()
+  const shows=book.shows.filter(s=>s.phase==='done')
+  const replies=Array.from({length:7},(_,i)=>shift(today,-i)).filter(d=>(receipt(d)?.choice??-1)>=0)
+  const Icon=icons[book.equipped]
+  return <Play title="阴间档案">
+    <section className="paper">
+      <div className="between"><b>虚拟功德簿</b><span className="verdict">{decorations[book.equipped][0]}</span></div>
+      <div className="between"><h1>{balance(book)} 功德</h1><Icon size={48} strokeWidth={1.4}/></div>
+      <strong>{shows.length} 次谢幕 · {book.postings.length} 篇转生记录</strong>
+      <p>本机娱乐记录。不能抵钱、兑换服务或增加票数。守护、家庭纪念与购物均不计分。</p>
+    </section>
+    <div className="opt">{['经历','徽章与装扮','功德流水'].map(name=>
+      <button key={name} aria-pressed={name===tab} onClick={()=>set(name)}>{name}</button>)}</div>
+    {tab==='经历' && <>
+      <Entry art="cab" title="我的方案 · 给我彩排" desc={keepsake()?'已留底，随时重演或修改':readFile(false).saved?'本标签页已生成方案':'给纸替身挑个出场方式'} page="farewell"/>
+      <div className="rows"><LinkRow title="地府加项 · 虚拟存根" page="stubs" icon={ScrollText}/></div>
+      <Entry art="bear" title="我的场次" desc="审片、继续演出或回看" page="my-shows"/>
+      <Entry art="book" title="公文回执 · 近七天" onOpen={()=>set('公文')}/>
+      <Entry art="seal" title="彩排存根" tag={shows.length+' 场'} onOpen={()=>set('彩排')}/>
+      <Entry art="wheel" title="投胎调剂回执" tag={book.postings.length+' 份'} onOpen={()=>set('投胎')}/>
+      <StageHistory/>
+    </>}
+    {tab==='公文'&&<>
+      <h2>公文回执 · 近七天</h2>
+      <div className="rows">
+        {replies.map(d=><p key={d}><span><strong>{issueFor(d)[0]}</strong><small>{issueFor(d)[2][receipt(d)!.choice]}</small></span>{d.slice(5)}</p>)}
+        <LinkRow page="daily" icon={ScrollText} title={replies.length?'看回音与周报':'还没有批示，去收公文'}/>
       </div>
-    )
+    </>}
+    {tab==='彩排'&&<>
+      <h2>彩排存根</h2>
+      <div className="rows">
+        {shows.map(s=><button key={s.id} onClick={()=>openShow(s.id)}><span><strong>{s.nickname} · 第 {s.edition} 版</strong>
+          <small>{styles[s.style][0]} · 纸币 {total(s)} 枚</small></span>回看</button>)}
+        <LinkRow icon={Drama} page="pickup-custom" title="我开的场与模拟邀请"/>
+      </div>
+    </>}
+    {tab==='投胎'&&<>
+      <h2>投胎调剂回执</h2>
+      <div className="rows">
+        {book.postings.map(p=><p key={p.id}><span>{posts[p.wish].job}<small>{cameo(p)||'等你立传'}</small></span>{p.id.slice(0,6)}</p>)}
+        <LinkRow icon={BookOpen} page={book.postings.length?'life-script':'reincarnation'} title={book.postings.length?'翻开第二人生':'去填志愿'}/>
+      </div>
+    </>}
+    {tab==='徽章与装扮' && <>
+      <p>解锁后可把徽章佩戴在档案和「我的」里。只管好看，免死金牌也只管好看。</p>
+      <div className="rows">{decorations.map(([name,key],i)=>{
+        const ready=earned(book,key), Badge=icons[i]
+        return <button key={name} disabled={!ready||book.equipped===i} onClick={()=>void equip(i).catch(e=>fail(e.message))}>
+          <Badge/><span><strong>{name}</strong><small>{unlocks[i]}</small></span>{book.equipped===i?'已佩戴':ready?'佩戴':'未解锁'}</button>
+      })}</div>
+      {error && <p role="alert">{error}</p>}
+      <Entry art="cab" title="我的装扮 · 无常专车" desc="同网获得的虚拟外观" onOpen={()=>openItem('deals','mine')}/>
+      <h2>彩排道具箱</h2>
+      <small>开演时本人可选一件加戏，每场一次，免费重复使用。</small>
+      <div className="rows">{tricks.map(t=><p key={t.label}><strong>{t.label}</strong><small>{earned(book,t.key)?'已获得':t.unlock+'解锁'}</small></p>)}
+        <LinkRow icon={Drama} page="pickup-custom" title="去彩排试道具"/>
+      </div>
+    </>}
+    {tab==='功德流水' && <div className="sheet">
+      <p>批公文 +5、浇树 +10，每天各一次。专场投票 +5、彩排谢幕 +20，每场各一次。接收调剂 +10、写小传 +15，每种志愿各一次。</p>
+      <small>改投、留言和模拟好友操作不额外发放。</small>
+      {!entries.length && <p>账本比脸还干净，先去浇棵树？</p>}
+      {entries.map(([id,line])=><div key={id} className="ledger between"><span>{line.label}<small>{line.day}</small></span><b>{line.delta>0?'+':''}{line.delta}</b></div>)}
+    </div>}
+    <h2>随手玩一局</h2>
+    <div className="rows">
+      <LinkRow icon={Sprout} page="eco-game" title="功德林"/>
+      <LinkRow icon={BookOpen} page="life-countdown" title="趣味人生结算"/>
+      <LinkRow icon={Gavel} page="soul" title="去专场投票"/>
+    </div>
+  </Play>
 }

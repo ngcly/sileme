@@ -1,0 +1,10 @@
+.world .souvenirs{gap:8px;display:flex;margin:12px 0}
+.world .souvenirs button{transition:none;border:1px solid #c49f6f;border-radius:11px;background:#fff5df;color:#7e341e;font-size:.92rem;font-weight:700;flex:1}
+.world .souvenirs button[aria-pressed=true]{background:#852a1c;color:#fff2cd}
+.world dialog.play-poster{position:fixed;inset:0;width:min(92vw,420px);max-height:94dvh;margin:auto;padding:12px 17px;border:0;border-radius:18px;background:#fffaef;color:#382218;overflow:auto}
+.play-poster::backdrop{background:#1b100ac4}
+.world dialog.play-poster img{position:static;width:auto;max-height:60dvh;max-width:100%;height:auto;margin:8px auto 12px;display:block}
+.play-poster a.solid{display:flex;align-items:center;justify-content:center;min-height:48px;gap:8px}
+.world .album-query{width:100%;margin-top:10px}
+.world .verdict-entry summary{color:var(--rust);font-size:1.05rem}
+.verdict-entry .archive-line{margin:10px 0;padding:10px 12px;background:#fff5de;border-radius:9px;font-family:var(--serif)}

@@ -1,11 +1,9 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { TabType, PageType, Memorial } from '@/types'
-import { useNavigation } from './navigation'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import type { Memorial } from '@/types'
+import { useNavigation } from '@/contexts/navigation'
 
 interface ARContextValue {
   // Cemetery
-  showARView: boolean
-  setShowARView: (v: boolean) => void
   arScanning: boolean
   arScanDone: boolean
   arSelectedPlotId: string | null
@@ -24,9 +22,6 @@ interface ARContextValue {
   arDoneType: 'booking' | 'selecting'
   setArDoneType: (v: 'booking' | 'selecting') => void
   arPurpose: 'select' | 'sweep'
-  setArPurpose: (v: 'select' | 'sweep') => void
-  arOriginTab: TabType
-  setArOriginTab: (v: TabType) => void
 
   // Sweep
   arSweepMemorialId: string | null
@@ -64,10 +59,9 @@ interface ARContextValue {
 const ARContext = createContext<ARContextValue | null>(null)
 
 export function ARProvider({ children }: { children: ReactNode }) {
-  const { setActiveTab, setCurrentPage } = useNavigation()
+  const { goBack, currentPage } = useNavigation()
 
   // Cemetery
-  const [showARView, setShowARView] = useState(false)
   const [arScanning, setArScanning] = useState(false)
   const [arScanDone, setArScanDone] = useState(false)
   const [arSelectedPlotId, setArSelectedPlotId] = useState<string | null>(null)
@@ -78,8 +72,7 @@ export function ARProvider({ children }: { children: ReactNode }) {
   const [arBookingDate, setArBookingDate] = useState('')
   const [arBookingTime, setArBookingTime] = useState('')
   const [arDoneType, setArDoneType] = useState<'booking' | 'selecting'>('booking')
-  const [arPurpose, setArPurpose] = useState<'select' | 'sweep'>('select')
-  const [arOriginTab, setArOriginTab] = useState<TabType>('home')
+  const arPurpose = currentPage==='ar-sweep'?'sweep':'select'
 
   // Sweep
   const [arSweepMemorialId, setArSweepMemorialId] = useState<string | null>(null)
@@ -104,10 +97,10 @@ export function ARProvider({ children }: { children: ReactNode }) {
     }, 2200)
   }
 
-  const handleArExit = () => {
-    setShowARView(false)
-    setActiveTab(arOriginTab)
-    setCurrentPage(arOriginTab as PageType)
+  const handleArExit = goBack
+  // Browser Back and the exit control both discard the previous visit, retaining plot favorites.
+  useEffect(() => {
+    if(currentPage==='ar-sweep'||currentPage==='ar-plots')return
     setArScanDone(false)
     setArScanning(false)
     setArSelectedPlotId(null)
@@ -125,11 +118,12 @@ export function ARProvider({ children }: { children: ReactNode }) {
     setArSweepAiPrayer('')
     setArSweepAiPrayerLoading(false)
     setArSweepFamilyShared(false)
-  }
+    setArSweepMessage('')
+  },[currentPage])
 
   const handleArSweepAction = (type: 'incense' | 'flower' | 'bow') => {
     setArSweepActions(prev => ({ ...prev, [type]: prev[type] + 1 }))
-    const msgs: Record<string, string> = { incense: '🕯️ 已上香', flower: '💐 已献花', bow: '🙏 已鞠躬' }
+    const msgs: Record<string, string> = { incense: '已上香', flower: '已献花', bow: '已鞠躬' }
     setArSweepFeedback(msgs[type])
     setTimeout(() => setArSweepFeedback(''), 1500)
   }
@@ -171,7 +165,6 @@ export function ARProvider({ children }: { children: ReactNode }) {
 
   return (
     <ARContext.Provider value={{
-      showARView, setShowARView,
       arScanning, arScanDone,
       arSelectedPlotId, setArSelectedPlotId,
       arViewMode, setArViewMode,
@@ -181,8 +174,7 @@ export function ARProvider({ children }: { children: ReactNode }) {
       arBookingDate, setArBookingDate,
       arBookingTime, setArBookingTime,
       arDoneType, setArDoneType,
-      arPurpose, setArPurpose,
-      arOriginTab, setArOriginTab,
+      arPurpose,
       arSweepMemorialId, setArSweepMemorialId,
       arSweepActions, setArSweepActions,
       arSweepMessage, setArSweepMessage,

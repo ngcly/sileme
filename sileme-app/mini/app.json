@@ -1,0 +1,5 @@
+{
+  "pages":["home/index"],
+  "subPackages":[{"root":"memory","pages":["index"]},{"root":"stage","pages":["index"]}],
+  "window":{"navigationBarTitleText":"死了么 · 本机试验","backgroundColor":"#f9f6ee"}
+}

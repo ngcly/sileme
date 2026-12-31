@@ -12,7 +12,7 @@ export const playback: Record<Ritual, number> = {
 
 export const panels = {
   menu: '灵堂', share: '分享灵堂', people: '切换灵堂', portrait: '纪念像', life: '生平册', album: '影集',
-  keepsake: '旧物', archive: '祭拜记录', letters: '留言簿', write: '写一封信', flowers: '献花',
+  story: '记一件开心事', keepsake: '旧物与故事', archive: '祭拜记录', letters: '留言簿', write: '写一封信', flowers: '献花',
   tags: '花签', incense: '香火', more: '祭拜与供奉', clear: '整理供桌', preview: '时光预览',
 }
 export type Panel = keyof typeof panels

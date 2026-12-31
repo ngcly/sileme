@@ -1,87 +1,15 @@
-import { useNavigation } from '@/contexts'
-import { ChevronRight, Check } from 'lucide-react'
-
-export default function InsurancePage() {
-  const { setCurrentPage } = useNavigation()
-const plans = [
-      {
-        name: '火化基础险',
-        price: '¥299/年',
-        tag: '最受欢迎',
-        tagColor: 'bg-orange-500',
-        features: ['不满意可申请重烧一次', '服务质量保障金 ¥5,000', '24小时投诉通道', '指定火化师服务'],
-        color: 'border-orange-300 bg-orange-50',
-      },
-      {
-        name: '全程殡葬险',
-        price: '¥699/年',
-        tag: '推荐',
-        tagColor: 'bg-brand',
-        features: ['火化险全部权益', '殡仪服务延误赔付', '墓地纠纷法律援助', '家属心理援助 3 次', '意外身故极速理赔'],
-        color: 'border-brand bg-blue-50',
-      },
-      {
-        name: '数字遗产险',
-        price: '¥199/年',
-        tag: '',
-        tagColor: '',
-        features: ['数字账号被盗保障', '遗产继承法律费用赔付', '平台拒绝配合时介入协调', '区块链遗嘱公证费减免'],
-        color: 'border-gray-200 bg-white',
-      },
-    ]
-    return (
-      <div className="bg-surface min-h-screen pb-20">
-        <div className="bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5">
-          <div className="flex items-center gap-3 mb-2">
-            <button onClick={() => setCurrentPage('shop')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">殡葬保障险</h1>
-          </div>
-          <p className="text-white/80 text-sm">不满意可申请重烧 · 全程质量护航</p>
-        </div>
-
-        <div className="p-5 space-y-4">
-          <div className="bg-white rounded-2xl p-4 shadow-sm flex items-start gap-3">
-            <div className="text-2xl">🔥</div>
-            <div>
-              <p className="text-sm font-medium text-gray-800">火化险核心保障</p>
-              <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                若您或家属对火化服务流程、操作规范、骨灰质量不满意，可在 7 日内申请<strong>免费重烧一次</strong>，并由平台专员全程监督。
-              </p>
-            </div>
-          </div>
-
-          {plans.map((plan, i) => (
-            <div key={i} className={`rounded-2xl p-5 border-2 ${plan.color} relative`}>
-              {plan.tag && (
-                <span className={`absolute top-4 right-4 text-[10px] text-white px-2 py-0.5 rounded-full ${plan.tagColor}`}>{plan.tag}</span>
-              )}
-              <div className="flex items-end gap-2 mb-3">
-                <span className="text-lg font-bold text-gray-900">{plan.name}</span>
-                <span className="text-base font-bold text-alert ml-auto">{plan.price}</span>
-              </div>
-              <ul className="space-y-1.5">
-                {plan.features.map((f, j) => (
-                  <li key={j} className="flex items-start gap-2 text-xs text-gray-600">
-                    <Check className="w-3.5 h-3.5 text-green-500 shrink-0 mt-0.5" />
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <button className={`mt-4 w-full py-2.5 rounded-xl text-sm font-medium ${i === 1 ? 'bg-brand text-white' : 'bg-gray-900/10 text-gray-700'}`}>
-                立即投保
-              </button>
-            </div>
-          ))}
-
-          <div className="bg-amber-50 rounded-2xl p-4 border border-amber-200 text-xs text-amber-700 space-y-1">
-            <p className="font-medium">理赔须知</p>
-            <p>• 投保后 30 天内生效，重烧申请需提交现场照片或证明材料</p>
-            <p>• 积分用户享受保费 9.5 折优惠（需 300 积分以上）</p>
-            <p>• 与「升天宝」分期用户可组合购买，首年免保费</p>
-          </div>
-        </div>
-      </div>
-    )
+import {useNavigation} from '@/contexts'
+import { Illustration,Entry} from '@/components/Print'
+import { Header } from '@/components/World'
+import { Mark } from '@/components/ContentMark'
+export default function InsurancePage(){
+  const {leaf,showLeaf}=useNavigation()
+  const policies=[['周末失踪险','理赔员已亲自去找周末，预计下周六归来。'],['忘带脑子险','索赔时须出示脑子，窗口陷入沉思。'],['早会超时险','按分钟赔付哈欠，开完会到前台领取。']]
+  const policy=policies.find(p=>p[0]===leaf)
+  if(policy)return <main className="world"><Header title={policy[0]}/><Mark kind="fiction" note="不可投保"/>
+    <article className="paper"><img alt="" src="/prints/seal.webp" className="mx-auto w-32"/><h2>地府理赔处</h2><p>{policy[1]}</p>
+    <span className="stamp">仅供一笑</span></article></main>
+  return <main className="world"><Header title="荒诞保险"/><p>地府段子铺 · 没有保单，不收费，不提供保障。</p>
+    {policies.map(([title])=><Entry key={title} title={title} art="seal" tag="看看怎么赔" onOpen={()=>showLeaf(title)}/>)}
+  </main>
 }

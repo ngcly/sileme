@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 234">
+  <defs><pattern id="woven" width="21" height="21" patternUnits="userSpaceOnUse">
+    <rect width="21" height="21" fill="#69292a"/><path d="M0 0L21 21M0 21L21 0" stroke="#ae7448" fill="none" stroke-width="1.4"/>
+    <path fill="#f0c77d" d="M10 5L16 10L10 16L5 10Z"/>
+  </pattern><g id="peony" fill="#b74a41" stroke="#f6ca8b" stroke-width="2">
+  <path d="M-25 2C-35-9-30-19-17-18C-14-31-3-30 3-24C17-31 22-22 22-16C36-16 32-2 27 3C31 15 19 23 12 19C6 33-10 27-14 21C-30 23-33 7-25 2Z"/>
+  <path fill="#dc8363" d="M-16 2C-24-11-11-18-4-14C4-23 14-16 14-10C27-1 12 3 15 12Q9 20 2 13Q-9 21-14 12Z"/>
+  <path fill="#f2c880" d="M-4-7Q10-11 8 1Q2 13-7 4Z"/>
+  </g></defs>
+  <ellipse cx="160" cy="211" rx="103" ry="8" fill="#223029" opacity=".23"/>
+  <g stroke="#19241f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M124 32H196L227 50L297 68L269 151L219 135L236 200Q160 216 84 200L101 135L51 151L23 68L93 50Z" fill="#993d35"/>
+    <path d="M121 31H199L195 51H125Z" fill="url(#woven)"/>
+    <path d="M110 39L199 108L206 206L185 208L179 119L93 50Z" fill="url(#woven)"/>
+    <path d="M120 33V19Q160 13 200 19V51H120Z" fill="#ae4839"/>
+    <path fill="url(#woven)" d="M27 68L52 59L80 141L51 151ZM293 68L268 59L240 142L269 151ZM87 183Q160 198 232 183L236 200Q160 216 84 200Z"/>
+    <path d="M159 22V48M147 33H173M151 85L165 70M177 105L192 90M180 136H203M182 166H206" stroke-width="4" stroke="#f1c37d"/>
+    <path d="M121 182Q169 134 113 101M133 166Q104 160 113 144M126 169Q150 145 166 161M222 109Q244 90 224 74" fill="none" stroke="#ecc687" stroke-width="3"/>
+    <path d="M130 170Q147 149 165 165Q157 178 130 170M128 173Q95 164 108 144Z" fill="#416653" stroke-width="2"/>
+    <use href="#peony" transform="translate(129 127)"/><use href="#peony" transform="translate(225 90) scale(.7)"/>
+  </g>
+</svg>

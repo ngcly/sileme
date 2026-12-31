@@ -1,0 +1,20 @@
+.office fieldset{margin-top:14px}
+.office .intro h2,.office .sheet h2{margin:6px 0 10px}
+.office .intro{padding:16px 18px;background:linear-gradient(112deg,rgb(var(--brand-rgb)/.12),rgb(var(--brand-rgb)/.025))}
+.office a{color:var(--accent);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.office .intro .between{font-size:.87rem}
+.office .docket{background:#fffdf7;border-color:#dbd4c7}
+.office .subtotal{padding:12px 0 4px;border-top:1px dashed #c9bea9}
+.office .subtotal b{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.office .latest{padding-top:9px;border-top:1px solid rgb(var(--brand-rgb)/.15);margin-bottom:0}
+.office .stepper{display:flex;align-items:center;gap:5px}
+.office .stepper button{min-width:44px;background:rgb(var(--brand-rgb)/.06);font-size:1.2rem;border-radius:12px}
+.office .pick button{padding-inline:5px}
+.office .line b,.office .line small{font-variant-numeric:tabular-nums}
+.office fieldset:disabled{cursor:progress}
+.office .sheet .copy p{font-size:.8rem}
+.office strong,.office h2{overflow-wrap:anywhere}
+.office .pick{margin:10px 0}
+.office input[type=date]{appearance:none}
+
+.office :is(button,input,select,textarea,summary,article){scroll-margin-block:90px}

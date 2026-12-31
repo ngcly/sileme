@@ -1,5 +1,7 @@
+import { PageHeader } from '@/components/layout/PageHeader'
 import { useState } from 'react'
-import { Check, Star, Users, X } from 'lucide-react'
+import {useService,useNavigation} from '@/contexts'
+import {Check, Circle, Star, Users,UserRound} from 'lucide-react'
 import {
   CEMETERY_STYLES,
   CEREMONY_TEMPLATES,
@@ -17,20 +19,28 @@ export interface BookingTarget {
 interface BookingSheetProps {
   target: BookingTarget
   onClose: () => void
-  onViewOrder: () => void
+  onViewOrder: (id:string) => void
 }
 
 export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps) {
-  const [bookingStep, setBookingStep] = useState(1)
+  const {record}=useService()
+  const {leaf,showLeaf,depth,setCurrentPage}=useNavigation()
+  const bookingStep=Number(leaf)||1
+  function setBookingStep(next:number){showLeaf(String(next))}
   const [selectedConsultant, setSelectedConsultant] = useState<string | null>(null)
   const [bookingDate, setBookingDate] = useState('')
   const [bookingTime, setBookingTime] = useState('10:00')
+  const [timeInput,setTimeInput]=useState('')
+  const time=bookingTime==='自定义'?timeInput:bookingTime
   const [bookingLocation, setBookingLocation] = useState('')
   const [bookingNotes, setBookingNotes] = useState('')
   const [selectedHearse, setSelectedHearse] = useState<string | null>(null)
   const [selectedCemetery, setSelectedCemetery] = useState<string | null>(null)
   const [selectedCeremony, setSelectedCeremony] = useState<string | null>(null)
-  const [bookingDone, setBookingDone] = useState(false)
+  const bookingDone=leaf.startsWith('booked/')?leaf.slice(7):''
+  const returnToList=()=>history.state?.silemeV2?.previous==='funeral-service'
+    ?history.go(-depth-1)
+    :setCurrentPage('funeral-service')
 
   const isCustomPackage = target.packageId === 'custom'
 
@@ -46,7 +56,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
     CONSULTANTS.find((c) => c.id === selectedConsultant)?.name ?? '未选择'
 
   const bookingStepTitle = () => {
-    if (bookingDone) return '预约成功'
+    if (bookingDone) return '模拟预约完成'
     switch (bookingStep) {
       case 1:
         return '服务确认'
@@ -55,7 +65,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
       case 3:
         return '个性化定制'
       case 4:
-        return '确认预约'
+        return '模拟预约'
       default:
         return '预约'
     }
@@ -65,25 +75,16 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
     if (bookingStep === 2 && !isCustomPackage) {
       setBookingStep(4)
     } else {
-      setBookingStep((prev) => prev + 1)
+      setBookingStep(bookingStep+1)
     }
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-end">
-      <div className="bg-white rounded-t-3xl w-full max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100">
-          <h2 className="text-base font-bold text-gray-800">{bookingStepTitle()}</h2>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center"
-          >
-            <X className="w-4 h-4 text-gray-500" />
-          </button>
-        </div>
-
+    <div className="bg-surface min-h-screen pb-20">
+      <div>
+        <PageHeader title={bookingStepTitle()} onBack={bookingDone?returnToList:onClose}/>
         {!bookingDone && (
-          <div className="flex items-center justify-center gap-2 py-4 px-5">
+          <div className="flex items-center justify-center gap-1 py-4 px-2">
             {[1, 2, 3, 4].map((step) => {
               if (!isCustomPackage && step === 3) return null
               const actualStep = !isCustomPackage && step === 4 ? 3 : step
@@ -95,7 +96,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                 1: '服务确认',
                 2: '时间地点',
                 3: '个性定制',
-                4: '确认预约',
+                4: '模拟预约',
               }
               return (
                 <div key={step} className="flex items-center gap-2">
@@ -117,7 +118,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                   </div>
                   {step < (isCustomPackage ? 4 : 3) && (
                     <div
-                      className={`w-6 h-0.5 mb-3 ${
+                      className={`w-3 h-0.5 mb-3 ${
                         bookingStep > step ? 'bg-green-400' : 'bg-gray-200'
                       }`}
                     />
@@ -132,7 +133,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
           {bookingStep === 1 && !bookingDone && (
             <div>
               <div className="bg-gray-50 rounded-2xl p-4 mb-4">
-                <p className="text-xs text-gray-400 mb-1">已选服务</p>
+                <p className="text-xs text-gray-400 mb-1">模拟示例 · 请使用虚构资料</p>
                 <p className="text-base font-bold text-gray-800">{selectedName}</p>
                 <p className="text-brand font-bold mt-1">
                   {selectedPrice > 0 ? `¥${selectedPrice.toLocaleString()}` : '免费咨询'}
@@ -144,18 +145,19 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                   <Users className="w-4 h-4 text-brand" />
                   <p className="text-sm font-medium text-gray-700">选择顾问</p>
                 </div>
-                <div className="flex gap-3 overflow-x-auto pb-2">
+                <div className="grid grid-cols-2 gap-2">
                   {CONSULTANTS.map((c) => (
                     <button
                       key={c.id}
-                      onClick={() => setSelectedConsultant(c.id)}
-                      className={`flex-shrink-0 bg-white rounded-2xl p-3 w-36 text-left border-2 transition-colors ${
+                      aria-pressed={selectedConsultant===c.id}
+                      onClick={() => setSelectedConsultant(selectedConsultant===c.id?null:c.id)}
+                      className={`flex-shrink-0 bg-white rounded-2xl p-3 text-left border-2 transition-colors ${
                         selectedConsultant === c.id
                           ? 'border-brand bg-brand/5'
                           : 'border-gray-100'
                       }`}
                     >
-                      <div className="text-2xl mb-2">{c.emoji}</div>
+                      <div className="text-2xl mb-2"><UserRound size={22}/></div>
                       <p className="text-sm font-bold text-gray-800">{c.name}</p>
                       <p className="text-xs text-gray-400">{c.title}</p>
                       <p className="text-xs text-gray-400">{c.exp}</p>
@@ -196,6 +198,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     {['09:00', '10:00', '14:00', '自定义'].map((t) => (
                       <button
                         key={t}
+                        aria-pressed={bookingTime===t}
                         onClick={() => setBookingTime(t)}
                         className={`px-4 py-2 rounded-xl text-sm font-medium border transition-colors ${
                           bookingTime === t
@@ -207,6 +210,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                       </button>
                     ))}
                   </div>
+                  {bookingTime==='自定义'&&<input type="time" aria-label="自定义服务时间" className="w-full mt-2 border p-2" value={timeInput} onChange={e=>setTimeInput(e.target.value)}/>}
                 </div>
 
                 <div>
@@ -233,7 +237,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
               </div>
 
               <button
-                onClick={handleNextStep}
+                disabled={!time} onClick={handleNextStep}
                 className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
                 下一步
@@ -250,14 +254,15 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     {HEARSE_STYLES.map((h) => (
                       <button
                         key={h.id}
-                        onClick={() => setSelectedHearse(h.id)}
+                        aria-pressed={selectedHearse===h.id}
+                        onClick={() => setSelectedHearse(selectedHearse===h.id?null:h.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedHearse === h.id
                             ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
-                        <span className="text-xl">{h.emoji}</span>
+                        {selectedHearse===h.id?<Check size={16}/>:<Circle size={16}/>}
                         <span className="text-xs text-gray-700 text-left">{h.name}</span>
                       </button>
                     ))}
@@ -270,14 +275,15 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     {CEMETERY_STYLES.map((c) => (
                       <button
                         key={c.id}
-                        onClick={() => setSelectedCemetery(c.id)}
+                        aria-pressed={selectedCemetery===c.id}
+                        onClick={() => setSelectedCemetery(selectedCemetery===c.id?null:c.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedCemetery === c.id
                             ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
-                        <span className="text-xl">{c.emoji}</span>
+                        {selectedCemetery===c.id?<Check size={16}/>:<Circle size={16}/>}
                         <span className="text-xs text-gray-700 text-left">{c.name}</span>
                       </button>
                     ))}
@@ -290,14 +296,15 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                     {CEREMONY_TEMPLATES.map((t) => (
                       <button
                         key={t.id}
-                        onClick={() => setSelectedCeremony(t.id)}
+                        aria-pressed={selectedCeremony===t.id}
+                        onClick={() => setSelectedCeremony(selectedCeremony===t.id?null:t.id)}
                         className={`flex items-center gap-2 p-3 rounded-xl border transition-colors ${
                           selectedCeremony === t.id
                             ? 'border-brand bg-brand/5'
                             : 'border-gray-100 bg-white'
                         }`}
                       >
-                        <span className="text-xl">{t.emoji}</span>
+                        {selectedCeremony===t.id?<Check size={16}/>:<Circle size={16}/>}
                         <span className="text-xs text-gray-700 text-left">{t.name}</span>
                       </button>
                     ))}
@@ -333,7 +340,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-400">时间</span>
-                    <span className="text-gray-800 font-medium">{bookingTime}</span>
+                    <span className="text-gray-800 font-medium">{time}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-400">地点</span>
@@ -341,6 +348,7 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
                       {bookingLocation || '待确认'}
                     </span>
                   </div>
+                  {bookingNotes&&<p className="break-words">备注 · {bookingNotes}</p>}
                   {isCustomPackage && (
                     <>
                       {selectedHearse && (
@@ -379,10 +387,16 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
               </div>
 
               <button
-                onClick={() => setBookingDone(true)}
+                onClick={() => {
+                  const lines=[selectedConsultantName,(bookingDate||'日期待定')+' · '+time,
+                    HEARSE_STYLES.find(x=>x.id===selectedHearse)?.name??'', CEMETERY_STYLES.find(x=>x.id===selectedCemetery)?.name??'',
+                    CEREMONY_TEMPLATES.find(x=>x.id===selectedCeremony)?.name??''].filter(Boolean)
+                  const id=record({kind:'预约',name:selectedName,amount:selectedPrice,lines})
+                  showLeaf('booked/'+id,true)
+                }}
                 className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm"
               >
-                提交预约
+                完成模拟预约
               </button>
             </div>
           )}
@@ -392,21 +406,21 @@ export function BookingSheet({ target, onClose, onViewOrder }: BookingSheetProps
               <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-4">
                 <Check className="w-10 h-10 text-green-500" />
               </div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">预约成功！</h3>
+              <h3 className="text-xl font-bold text-gray-800 mb-2">模拟预约完成！</h3>
               <p className="text-sm text-gray-400 text-center mb-8">
-                顾问将在1小时内联系您确认细节
+                仅供演示，未向机构发送预约
               </p>
               <button
-                onClick={onViewOrder}
+                onClick={()=>onViewOrder(bookingDone)}
                 className="w-full bg-brand text-white py-3 rounded-2xl font-medium text-sm mb-3"
               >
-                查看订单进度
+                查看本次预约
               </button>
               <button
-                onClick={onClose}
+                onClick={returnToList}
                 className="w-full bg-gray-100 text-gray-600 py-3 rounded-2xl font-medium text-sm"
               >
-                返回首页
+                返回服务列表
               </button>
             </div>
           )}

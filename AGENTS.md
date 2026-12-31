@@ -4,7 +4,14 @@ Canonical engineering rules for AI coding agents working in this repository. Kee
 
 ## Project Overview
 
-「死了么」(`sileme`) is a mobile-first single-page React + TypeScript + Vite web application deployed to Cloudflare Workers (`sileme-app/wrangler.jsonc`). All runtime data is currently in-memory mock data (`sileme-app/src/mock/`) accessed through service seams (`sileme-app/src/services/`); no backend API or Supabase client is connected yet.
+「死了么」(`sileme`) is a mobile-first single-page React + TypeScript + Vite web application deployed to Cloudflare Workers (`sileme-app/wrangler.jsonc`). Business data is simulated. The standalone preview uses local state and browser storage. The invited LAN service uses SQLite and real cross-device sessions. Supabase is unconnected.
+
+## Product decisions — read before changing a flow
+
+- Read [product direction](.agents/notes/implemented/product/2026-12-31-product-direction.md) first. The [M12–M16 proposal](.agents/notes/proposed/product/2026-12-31-m12-m16-everyday-services.md) is a plan, not authorization to build later stages. Archived plans are history.
+- Keep the user's print-style 3 × 2 home, one broadcast line, and quiet family spaces. Practical utility lives in the interaction. A joke can end at the punchline. Do not attach unrelated tasks, shifts, expense splitting, or sign-offs.
+- Default to one responsible person for family services. No mandatory group setup, duty roster, joint pricing or approvals. A multiplayer action needs a concrete shared result and real LAN verification with separate clients. Distinguish physical-device evidence from browser tests.
+- Keep practical, simulated, fictional and mixed content visibly distinct through sharing. Use simulated business data and LAN only. No publishing without an explicit request.
 
 ## Repository Layout
 

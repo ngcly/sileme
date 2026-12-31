@@ -1,70 +1,36 @@
-import { useNavigation, usePlanning } from '@/contexts'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { SeriousModeHint } from '@/components/SeriousModeHint'
-import type { PageType } from '@/types'
-import { Check, ChevronRight, FileText, Image, Phone, Plane, Stethoscope } from 'lucide-react'
+import { CareLink } from '@/components/CareLink'
+import { pilot } from '@/services/care'
+import Book from '@/pages/care/Book'
+import {useListField} from '@/contexts/navigation'
+import { usePlanning } from '@/contexts'
+import { Entry, Section } from '@/components/Print'
+import { Header } from '@/components/World'
+import { Check, FileText, Image, Phone, Flower2, Stethoscope } from 'lucide-react'
 
 export default function PlanningPage() {
-  const { setCurrentPage } = useNavigation()
-  const {
-    emergencyContacts, wills, medicalSaved, funeralSaved,
-    checklistItems, legacyItems,
-  } = usePlanning()
-
-  const planningModules = [
-    { id: 'will', title: '遗嘱管理', icon: <FileText className="w-7 h-7" />, color: 'bg-blue-500', desc: '财产分配与法律文件', badge: wills.length > 0 ? '已设置' : undefined },
-    { id: 'contacts', title: '紧急联系人', icon: <Phone className="w-7 h-7" />, color: 'bg-green-500', desc: '重要联系人设置', badge: emergencyContacts.length > 0 ? '已设置' : undefined },
-    { id: 'medical', title: '医疗意愿', icon: <Stethoscope className="w-7 h-7" />, color: 'bg-red-500', desc: '临终医疗决策', badge: medicalSaved ? '已设置' : undefined },
-    { id: 'funeral', title: '丧葬偏好', icon: <Plane className="w-7 h-7" />, color: 'bg-purple-500', desc: '身后事安排', badge: funeralSaved ? '已设置' : undefined },
-    { id: 'legacy', title: '数字遗产', icon: <Image className="w-7 h-7" />, color: 'bg-violet-500', desc: '数字账号与资产交接', badge: legacyItems.length > 0 ? '已设置' : undefined },
-    {
-      id: 'checklist', title: '生前清单', icon: <Check className="w-7 h-7" />, color: 'bg-amber-500', desc: '人生必做任务清单',
-      badge: (() => { const done = checklistItems.filter(i => i.isCompleted).length; return `${done}/${checklistItems.length}` })(),
-    },
-  ]
-
-  return (
-    <div className="bg-surface min-h-screen pb-20">
-      <PageHeader
-        title="临终规划"
-        subtitle="提前规划，从容面对生命的终点"
-        variant="gradient"
-        onBack={() => setCurrentPage('home')}
-      />
-
-      <SeriousModeHint />
-
-      <div className="p-5 space-y-4">
-        {planningModules.map(module => (
-          <div
-            key={module.id}
-            onClick={() => setCurrentPage(module.id as PageType)}
-            className="bg-white rounded-2xl p-5 shadow-sm flex items-center gap-4 active:scale-98 transition-transform"
-          >
-            <div className={`${module.color} w-14 h-14 rounded-xl flex items-center justify-center text-white`}>
-              {module.icon}
-            </div>
-            <div className="flex-1">
-              <h3 className="font-medium text-gray-800">{module.title}</h3>
-              <p className="text-sm text-gray-500">{module.desc}</p>
-            </div>
-            <div className="flex items-center gap-2">
-              {module.badge && (
-                <span className="bg-green-100 text-green-600 text-xs px-2 py-1 rounded-full">{module.badge}</span>
-              )}
-              <ChevronRight className="w-5 h-5 text-gray-300" />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="px-5 mt-4">
-        <div className="bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-2xl p-5 border border-blue-200">
-          <h3 className="font-medium text-gray-800 mb-2">💡 规划建议</h3>
-          <p className="text-sm text-gray-600">建议您定期更新临终规划，确保您的意愿能够被准确执行。建议至少每年检查一次。</p>
-        </div>
-      </div>
-    </div>
-  
-  )
+  return pilot?<Book/>:<LocalDraft/>
+}
+function LocalDraft(){
+  const [scope,choose]=useListField<string>('scope','个人意愿')
+  const { medical,funeral, emergencyContacts, wills, medicalSaved, funeralSaved, checklistItems, legacyItems } = usePlanning()
+  const done=checklistItems.filter(i=>i.isCompleted).length
+  return <main className="world">
+    <Header title="生前规划"/>
+    <small>本机模拟示例 · 请只用虚构资料。草稿不会自动执行、转交或通知家人。</small>
+    <div className="filters">{['个人意愿','待办事项','档案授权'].map(x=><button key={x} aria-pressed={scope===x} onClick={()=>choose(x)}>{x}</button>)}</div>
+    {scope==='个人意愿'?<>
+    <Section title="个人意愿"/>
+    <small>医疗第 {medical.version} 版 · 丧葬第 {funeral.version} 版 · {wills.length} 份遗嘱草稿</small>
+    <Entry art={FileText} page="will" title="遗嘱草稿" desc="记录想法，不提供存证" tag={wills.length?'已设置':''}/>
+    <Entry art={Phone} page="contacts" title="紧急联系人" desc="重要联系人设置" tag={emergencyContacts.length?'已设置':''}/>
+    <Entry art={Stethoscope} page="medical" title="医疗意愿" desc="临终医疗决策" tag={medicalSaved?'已保存':''}/>
+    <Entry art={Flower2} page="funeral" title="丧葬偏好" desc="身后事安排" tag={funeralSaved?'已保存':''}/>
+    <Entry art={Image} page="legacy" title="数字遗产" desc="数字账号与资产交接" tag={legacyItems.length?'已设置':''}/>
+    </>:scope==='待办事项'?<>
+      <Section title="尚未完成"/>
+      {checklistItems.filter(i=>!i.isCompleted).map(i=><p key={i.id}>{i.title} · {i.dueDate||'未设日期'}</p>)}
+    </>:<p>联调档案需在配对设备上确认版本与访问权限，个人演示资料不会自动上传。</p>}
+    <Entry art={Check} page="checklist" title="生前清单" desc="个人心愿" tag={done+' / '+checklistItems.length}/>
+    <CareLink page="planning" title="人生说明书 · 局域网档案与授权"/>
+  </main>
 }

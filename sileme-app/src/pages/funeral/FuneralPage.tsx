@@ -1,12 +1,16 @@
+import { pilot } from '@/services/care'
+import Book from '@/pages/care/Book'
 import { useState } from 'react'
-import { useNavigation, usePlanning, useAR } from '@/contexts'
+import { useNavigation, usePlanning } from '@/contexts'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Check, MapPin, Save } from 'lucide-react'
 
 export default function FuneralPage() {
-  const { setActiveTab, setCurrentPage } = useNavigation()
-  const { funeralPref, setFuneralPref, funeralSaved, handleFuneralSave } = usePlanning()
-  const { setArOriginTab, setArPurpose, setArViewMode, setShowARView } = useAR()
+  return pilot?<Book section="funeral"/>:<LocalDraft/>
+}
+function LocalDraft(){
+  const { goBack, setCurrentPage,leaf,showLeaf } = useNavigation()
+  const { funeralPref, setFuneralPref, funeral, handleFuneralSave } = usePlanning()
 
   const [musicGenerating, setMusicGenerating] = useState(false)
   const [musicSuggestions, setMusicSuggestions] = useState<string[]>([])
@@ -20,9 +24,19 @@ export default function FuneralPage() {
     }, 1800)
   }
 
+  if(leaf!=='edit')return <main className="world">
+    <PageHeader title={leaf?'复核丧葬偏好':'丧葬偏好'} onBack={goBack}/>
+    <article className="paper"><small>演示草稿 · 不会转交机构</small>
+      <h2>{funeral.clean?'已保存':'偏好摘要'}</h2><small>版本 {funeral.version} · {funeral.status}</small>
+      {Object.entries({处理方式:funeralPref.bodyDisposal,仪式:funeralPref.ceremonyType,宗教:funeralPref.religionType,安葬地点:funeralPref.burialLocation,棺木:funeralPref.coffinType,音乐:funeralPref.musicPreferences,鲜花:funeralPref.flowerPreferences,讣告:funeralPref.obituaryText,预算:funeralPref.budgetRange,补充:funeralPref.specialInstructions}).map(([label,text])=><p key={label}>{label} · {text||'未填写'}</p>)}
+    </article>
+    {!leaf&&<button className="light" onClick={()=>setCurrentPage('farewell-plan')}>安排告别流程与预算</button>}
+    {leaf?<button className="solid" onClick={handleFuneralSave}>保存丧葬偏好</button>:<button className="solid" onClick={()=>showLeaf('edit')}>编辑丧葬偏好</button>}
+  </main>
   return (
     <div className="bg-surface min-h-screen pb-20">
-      <PageHeader title="丧葬偏好" onBack={() => setCurrentPage('planning')} />
+      <PageHeader title="丧葬偏好" onBack={goBack} />
+      <p className="p-3 text-sm">演示草稿仅在本标签页暂存，请勿填写真实隐私。不会交给任何机构。</p>
 
       <div className="p-5 space-y-4">
         {/* 遗体处理方式 */}
@@ -35,7 +49,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, bodyDisposal: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.bodyDisposal === option 
-                    ? 'bg-brand text-white' 
+                    ? 'bg-brand text-white'
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -55,7 +69,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, ceremonyType: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.ceremonyType === option 
-                    ? 'bg-brand text-white' 
+                    ? 'bg-brand text-white'
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -75,7 +89,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, religionType: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.religionType === option 
-                    ? 'bg-purple-500 text-white' 
+                    ? 'bg-brand text-white'
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -96,7 +110,7 @@ export default function FuneralPage() {
             className="w-full p-3 bg-gray-50 rounded-xl text-sm mb-3"
           />
           <button
-            onClick={() => { setArOriginTab('home'); setArPurpose('select'); setArViewMode('ar'); setActiveTab('soul'); setCurrentPage('soul'); setShowARView(true) }}
+            onClick={()=>setCurrentPage('ar-plots')}
             className="w-full py-2.5 bg-brand/10 text-brand rounded-xl text-sm font-medium flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
             <MapPin className="w-4 h-4" /> AR实景选墓
@@ -113,7 +127,7 @@ export default function FuneralPage() {
                 onClick={() => setFuneralPref({...funeralPref, coffinType: option})}
                 className={`py-2 rounded-xl text-sm transition-all ${
                   funeralPref.coffinType === option 
-                    ? 'bg-brand text-white' 
+                    ? 'bg-brand text-white'
                     : 'bg-gray-100 text-gray-600'
                 }`}
               >
@@ -212,13 +226,18 @@ export default function FuneralPage() {
           />
         </div>
 
+        {funeral.done && <button className="p-3 text-alert" onClick={()=>{
+          if (window.confirm('清空本标签页的这份演示记录和草稿？')) funeral.clear()
+        }}>删除演示记录</button>}
+        <p role="status"  className="text-sm text-brand">{funeral.status}</p>
+        <button className="w-full text-brand p-3" onClick={()=>showLeaf('review')}>复核草稿</button>
         <button
           onClick={handleFuneralSave}
           className={`w-full py-4 rounded-2xl font-medium flex items-center justify-center gap-2 transition-all ${
-            funeralSaved ? 'bg-green-500 text-white' : 'bg-purple-500 text-white'
+            funeral.clean ? 'bg-green-500 text-white' : 'bg-brand text-white'
           }`}
         >
-          {funeralSaved ? <><Check className="w-5 h-5" />已保存</> : <><Save className="w-5 h-5" />保存丧葬偏好</>}
+          {funeral.clean ? <><Check className="w-5 h-5" />已保存</> : <><Save className="w-5 h-5" />保存丧葬偏好</>}
         </button>
       </div>
     </div>

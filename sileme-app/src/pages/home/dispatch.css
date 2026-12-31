@@ -1,0 +1,33 @@
+.dispatch-list{container-type:inline-size}
+.world .daily-cover{
+  position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  width:calc(100% + 2 * var(--gutter));margin-inline:calc(-1 * var(--gutter));
+  gap:7px;min-height:calc(50cqw + var(--gutter));padding:15px 51% 15px var(--gutter);text-align:left;
+  color:#3c2a17;border-bottom:1px solid #b18a59;background:#f8dfbb;overflow:hidden
+}
+.daily-cover:before{content:'';position:absolute;inset:0;z-index:-1;background:url(/world/dispatch-folk.jpg) left top/100% 300%;clip-path:inset(0 50% 0 0)}
+.daily-cover .portrait{position:absolute;top:0;right:0;width:50%;height:100%;object-fit:cover;z-index:-1}
+.daily-cover.clerk .portrait{width:100%;object-position:right;mask-image:linear-gradient(90deg,transparent 25%,black 57%)}
+.daily-cover small{font-size:.83rem;color:#86371c;font-weight:650}
+.daily-cover strong{font:800 1.38rem/1.35 var(--book);text-wrap:balance}
+.daily-cover span{font-size:.87rem;line-height:1.45;font-weight:600;text-wrap:balance}
+.daily-cover b{font-size:.9rem;color:white;background:var(--seal);padding:7px 13px;margin-top:4px;font-weight:650}
+[data-page=soul] .print-section{min-height:53px;border-bottom:none}
+[data-page=soul] .print-section button{font-size:.875rem;color:var(--accent)}
+[data-page=soul] .duets{padding-bottom:9px}
+[data-page=soul] .duets:has(+.print-section){border-bottom:1px solid var(--line)}
+[data-page=soul] .duets .print-entry{padding-block:5px;min-height:66px;border:0}
+[data-page=soul] .print-entry b{font-size:.875rem}
+[data-page=soul] .print-section h2:before{content:none}
+@container (max-width:21rem){
+ .world .daily-cover{gap:4px;padding-block:12px}
+ .daily-cover strong{font-size:1.16rem}
+ .daily-cover span{font-size:.8rem}
+}
+@container (max-width:17rem){
+ .world .daily-cover{padding-right:calc(48% + 8px)}
+ .daily-cover .portrait{height:auto;width:48%;top:50%;transform:translateY(-50%)}
+ .daily-cover.clerk .portrait{height:100%;width:48%;object-position:82%;mask:none}
+ .daily-cover strong{font-size:1.02rem}
+ .daily-cover small,.daily-cover span{font-size:.76rem}
+}

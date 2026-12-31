@@ -1,3 +1,6 @@
+import { Illustration } from '@/components/Print'
+import { pilot } from '@/services/care'
+import Book from '@/pages/care/Book'
 import { useState } from 'react'
 import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning } from '@/contexts'
@@ -7,10 +10,14 @@ import type { Will } from '@/types'
 const EMPTY_WILL = { title: '', content: '' }
 
 export default function WillPage() {
-  const { setCurrentPage } = useNavigation()
-  const { wills, saveWill, deleteWill, setActiveWill, verifyWillOnBlockchain } = usePlanning()
+  return pilot?<Book section="will"/>:<LocalDraft/>
+}
+function LocalDraft(){
+  const { goBack,leaf,showLeaf } = useNavigation()
+  const { wills, saveWill, deleteWill, setActiveWill } = usePlanning()
 
-  const [formOpen, setFormOpen] = useState(false)
+  const formOpen=leaf==='edit'
+  const setFormOpen=(open:boolean)=>open?showLeaf('edit'):goBack()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState(EMPTY_WILL)
   const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -43,15 +50,17 @@ export default function WillPage() {
   return (
     <div className="bg-surface min-h-screen pb-20">
       <PageHeader
-        title="遗嘱管理"
-        onBack={() => setCurrentPage('planning')}
+        title={formOpen?(editingId?'编辑':'新增')+'遗嘱':'遗嘱草稿'}
+        onBack={goBack}
         right={<span className="text-white/60 text-sm">{wills.length} 份</span>}
       />
 
       <div className="p-5 space-y-4">
+        {!formOpen&&!wills.length&&<div className="folio"><Illustration name="folder"/>
+          <div><strong>还没有草稿</strong><small>可以分开写下几份想法，再选一份作为首选。</small></div></div>}
         {formOpen && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border-2 border-brand">
-            <h3 className="font-medium text-gray-800 mb-4">{editingId ? '编辑遗嘱' : '新增遗嘱'}</h3>
+          <div className="bg-white rounded-2xl p-5 shadow-sm border border-brand/25">
+            <div className="folio"><Illustration name="folder"/><small>本机演示 · 请只填写虚构资料</small></div>
             <div className="space-y-3">
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">遗嘱标题</label>
@@ -94,7 +103,7 @@ export default function WillPage() {
           </div>
         )}
 
-        {wills.map((will) => (
+        {!formOpen&&wills.map((will) => (
           <div key={will.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
             {deleteId === will.id ? (
               <div className="p-5">
@@ -125,21 +134,11 @@ export default function WillPage() {
                         <h3 className="font-medium text-gray-800">{will.title}</h3>
                         {will.isActive ? (
                           <span className="bg-green-100 text-green-600 text-xs px-2 py-0.5 rounded-full">
-                            生效中
+                            首选草稿
                           </span>
                         ) : (
                           <span className="bg-gray-100 text-gray-400 text-xs px-2 py-0.5 rounded-full">
-                            未生效
-                          </span>
-                        )}
-                        {will.blockchainStatus === 'verified' && (
-                          <span className="bg-blue-50 text-blue-600 text-xs px-2 py-0.5 rounded-full flex items-center gap-1">
-                            <span>⛓</span> 链上存证
-                          </span>
-                        )}
-                        {will.blockchainStatus === 'pending' && (
-                          <span className="bg-yellow-50 text-yellow-600 text-xs px-2 py-0.5 rounded-full">
-                            上链中…
+                            备选草稿
                           </span>
                         )}
                       </div>
@@ -148,10 +147,10 @@ export default function WillPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-3 ml-2">
-                      <button onClick={() => openEdit(will)} className="text-brand">
+                      <button aria-label="编辑遗嘱" onClick={() => openEdit(will)} className="text-brand">
                         <Edit3 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => setDeleteId(will.id)} className="text-red-400">
+                      <button aria-label="删除遗嘱" onClick={() => setDeleteId(will.id)} className="text-red-400">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -175,11 +174,6 @@ export default function WillPage() {
                   )}
                 </div>
 
-                {will.blockchainStatus === 'verified' && will.blockchainTxHash && (
-                  <div className="px-5 pb-3 text-xs text-gray-400 font-mono break-all">
-                    TX: {will.blockchainTxHash}
-                  </div>
-                )}
 
                 <div className="border-t border-gray-100 flex">
                   {!will.isActive && (
@@ -187,24 +181,8 @@ export default function WillPage() {
                       onClick={() => setActiveWill(will.id)}
                       className="flex-1 py-3 text-sm text-brand font-medium"
                     >
-                      设为生效遗嘱
+                      设为首选草稿
                     </button>
-                  )}
-                  {(!will.blockchainStatus || will.blockchainStatus === 'none') && (
-                    <button
-                      onClick={() => verifyWillOnBlockchain(will.id)}
-                      className={`flex-1 py-3 text-sm text-blue-600 font-medium ${
-                        !will.isActive ? 'border-l border-gray-100' : ''
-                      }`}
-                    >
-                      ⛓ 区块链存证
-                    </button>
-                  )}
-                  {will.blockchainStatus === 'pending' && (
-                    <div className="flex-1 py-3 text-sm text-yellow-500 text-center">上链中…</div>
-                  )}
-                  {will.blockchainStatus === 'verified' && (
-                    <div className="flex-1 py-3 text-sm text-blue-500 text-center">✓ 已上链存证</div>
                   )}
                 </div>
               </>
@@ -215,16 +193,16 @@ export default function WillPage() {
         {!formOpen && (
           <button
             onClick={openAdd}
-            className="w-full py-4 border-2 border-dashed border-brand text-brand rounded-2xl font-medium flex items-center justify-center gap-2"
+            className="w-full py-3 bg-brand text-white rounded font-medium flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
             添加新遗嘱
           </button>
         )}
 
-        <div className="bg-yellow-50 rounded-2xl p-4 border border-yellow-200">
-          <h4 className="font-medium text-yellow-800 mb-1">⚠️ 重要提示</h4>
-          <p className="text-sm text-yellow-700">遗嘱需经公证才具法律效力，建议咨询专业律师。</p>
+        <div className="border-t border-current/20 pt-3 text-sm">
+          <h4 className="font-editorial font-semibold mb-1">重要提示</h4>
+          <p className="text-sm text-gray-500">仅供整理思路，不提供遗嘱订立、公证或存证服务。</p>
         </div>
       </div>
     </div>

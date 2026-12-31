@@ -1,3 +1,6 @@
+import { Illustration } from '@/components/Print'
+import { pilot } from '@/services/care'
+import Book from '@/pages/care/Book'
 import { useState } from 'react'
 import { Edit3, Plus, X } from 'lucide-react'
 import { useNavigation, usePlanning, useSoul } from '@/contexts'
@@ -15,11 +18,15 @@ const EMPTY_LEGACY: Omit<LegacyItem, 'id'> = {
 }
 
 export default function LegacyPage() {
-  const { setCurrentPage, prevPage } = useNavigation()
+  return pilot?<Book section="legacy"/>:<LocalDraft/>
+}
+function LocalDraft(){
+  const { goBack,leaf,showLeaf } = useNavigation()
   const { legacyItems, saveLegacyItem, deleteLegacyItem } = usePlanning()
-  const { LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META } = useSoul()
+  const { LEGACY_TYPES, LEGACY_METHODS } = useSoul()
 
-  const [formOpen, setFormOpen] = useState(false)
+  const formOpen=leaf==='edit'
+  const setFormOpen=(open:boolean)=>open?showLeaf('edit'):goBack()
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<Omit<LegacyItem, 'id'>>(EMPTY_LEGACY)
   const [deleteId, setDeleteId] = useState<string | null>(null)
@@ -62,46 +69,43 @@ export default function LegacyPage() {
   return (
     <div className="bg-surface min-h-screen pb-24">
       <PageHeader
-        title="数字遗产"
-        variant="gradient"
-        onBack={() => setCurrentPage(prevPage)}
+        title={formOpen?(editingId?'编辑':'新增')+'数字资产':'数字遗产'}
+        onBack={goBack}
         right={<span className="text-white/60 text-sm">{legacyItems.length} 项资产</span>}
       >
-        <div className="grid grid-cols-3 gap-2 mt-4">
+        {!formOpen&&<div className="grid grid-cols-3 gap-2 mt-4">
           {['社交账号', '金融账户', '虚拟资产'].map((type) => {
             const count = legacyItems.filter((i) => i.type === type).length
-            const meta = LEGACY_TYPE_META[type]
+
             return (
               <div key={type} className="bg-white/10 rounded-xl p-3 text-center">
-                <div className="text-xl mb-0.5">{meta.emoji}</div>
+
                 <div className="text-white font-bold text-lg leading-none">{count}</div>
                 <div className="text-white/60 text-xs mt-0.5">{type}</div>
               </div>
             )
           })}
-        </div>
+        </div>}
       </PageHeader>
 
       <div className="px-5 mt-4 space-y-4">
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        {!formOpen&&<div className="flex gap-2 flex-wrap pb-1">
           {['全部', ...LEGACY_TYPES].map((cat) => (
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs transition-all ${
+              className={`flex-shrink-0 px-3 py-1.5 rounded text-xs transition-all ${
                 filter === cat ? 'bg-brand text-white' : 'bg-white text-gray-600 shadow-sm'
               }`}
             >
-              {cat === '全部' ? '全部' : `${LEGACY_TYPE_META[cat]?.emoji} ${cat}`}
+              {cat}
             </button>
           ))}
-        </div>
+        </div>}
 
         {formOpen && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border-2 border-purple-400">
-            <h3 className="font-medium text-gray-800 mb-4">
-              {editingId ? '编辑数字资产' : '添加数字资产'}
-            </h3>
+          <div className="bg-white rounded-2xl p-5 shadow-sm border border-brand/25">
+            <div className="folio"><Illustration name="seal"/><small>本机演示 · 请只填写虚构资料</small></div>
             <div className="space-y-3">
               <div>
                 <label className="text-xs text-gray-500 mb-1.5 block">资产类型</label>
@@ -114,7 +118,7 @@ export default function LegacyPage() {
                         form.type === t ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600'
                       }`}
                     >
-                      {LEGACY_TYPE_META[t]?.emoji} {t}
+                      {t}
                     </button>
                   ))}
                 </div>
@@ -170,7 +174,7 @@ export default function LegacyPage() {
 
               <div>
                 <label className="text-xs text-gray-500 mb-1 block">
-                  密码提示（选填，不要填明文密码）
+                  演示备注（勿填写任何密码或线索）
                 </label>
                 <input
                   value={form.passwordHint}
@@ -213,15 +217,13 @@ export default function LegacyPage() {
           </div>
         )}
 
-        {filteredLegacy.length === 0 && (
-          <div className="text-center py-12 text-gray-400">
-            <div className="text-4xl mb-3">📭</div>
-            <p className="text-sm">暂无{filter === '全部' ? '' : filter}资产</p>
-          </div>
+        {!formOpen&&filteredLegacy.length === 0 && (
+          <div className="folio"><Illustration name="folder"/><div><strong>暂无{filter === '全部' ? '' : filter}资产</strong>
+            <small>可记录资产分类、交接方式与接收人。</small></div></div>
         )}
 
-        {filteredLegacy.map((item) => {
-          const meta = LEGACY_TYPE_META[item.type] ?? LEGACY_TYPE_META['其他']
+        {!formOpen&&filteredLegacy.map((item) => {
+
           return (
             <div key={item.id} className="bg-white rounded-2xl shadow-sm overflow-hidden">
               {deleteId === item.id ? (
@@ -248,15 +250,15 @@ export default function LegacyPage() {
                 <div className="p-4">
                   <div className="flex items-start gap-3">
                     <div
-                      className={`w-12 h-12 ${meta.bg} rounded-xl flex items-center justify-center text-2xl flex-shrink-0`}
+                      className="w-12 h-12 flex items-center justify-center flex-shrink-0"
                     >
-                      {meta.emoji}
+                      <Illustration name="folder"/>
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-gray-800">{item.name}</span>
-                        <span className={`text-xs px-2 py-0.5 rounded-full ${meta.bg} ${meta.color}`}>
+                        <span className="text-xs border px-2 py-0.5 rounded text-brand">
                           {item.type}
                         </span>
                       </div>
@@ -271,17 +273,17 @@ export default function LegacyPage() {
                       </div>
                       {item.passwordHint && (
                         <p className="text-xs text-amber-600 mt-1.5 flex items-center gap-1">
-                          🔑 密码提示：{item.passwordHint}
+                          演示备注 · {item.passwordHint}
                         </p>
                       )}
-                      {item.notes && <p className="text-xs text-gray-400 mt-1">📝 {item.notes}</p>}
+                      {item.notes && <p className="text-xs text-gray-400 mt-1">备注 · {item.notes}</p>}
                     </div>
 
                     <div className="flex flex-col gap-2 flex-shrink-0">
-                      <button onClick={() => openEdit(item)} className="text-brand">
+                      <button aria-label="编辑数字资产" onClick={() => openEdit(item)} className="text-brand">
                         <Edit3 className="w-4 h-4" />
                       </button>
-                      <button onClick={() => setDeleteId(item.id)} className="text-red-400">
+                      <button aria-label="删除数字资产" onClick={() => setDeleteId(item.id)} className="text-red-400">
                         <X className="w-4 h-4" />
                       </button>
                     </div>
@@ -295,17 +297,17 @@ export default function LegacyPage() {
         {!formOpen && (
           <button
             onClick={openAdd}
-            className="w-full py-4 border-2 border-dashed border-purple-400 text-purple-500 rounded-2xl font-medium flex items-center justify-center gap-2"
+            className="w-full py-3 bg-brand text-white rounded font-medium flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
             添加数字资产
           </button>
         )}
 
-        <div className="bg-amber-50 rounded-2xl p-4 border border-amber-200">
-          <h4 className="font-medium text-amber-800 mb-1 text-sm">🔒 安全说明</h4>
-          <p className="text-xs text-amber-700">
-            账户信息采用加密存储。请勿直接填写明文密码，建议使用密码提示。您可随时修改或删除资产记录。
+        <div className="border-t border-current/20 pt-3 text-sm">
+          <h4 className="font-editorial font-semibold mb-1">安全说明</h4>
+          <p className="text-sm text-gray-500">
+            仅在本次会话演示，请勿填写真实账号、密码或密码提示。
           </p>
         </div>
       </div>

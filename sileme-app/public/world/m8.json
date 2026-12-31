@@ -1,0 +1,12 @@
+{
+  "source": "Original project vector illustrations",
+  "usage": "Fictional programs and their local verdict posters only",
+  "files": [
+    "payday.svg",
+    "hair.svg",
+    "brief.svg",
+    "plan.svg",
+    "bonus.svg"
+  ],
+  "stage": "Court.tsx draws an original paper puppet and props over trial.jpg. Source of trial.jpg and weekend.jpg in artwork.json. salary.svg is the M7 wallet illustration."
+}

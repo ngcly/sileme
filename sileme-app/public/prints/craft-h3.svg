@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 234">
+  <defs><g id="bamboo" stroke="#295879" fill="#295879" stroke-width="2.4">
+      <path d="M0 0Q20-8 34-39M22-19Q48-21 58-14M11-7L3-26" fill="none"/>
+      <path d="M25-21Q14-31 26-55Q21-38 25-21M31-34Q46-52 58-44Q47-46 31-34M42-18Q62-7 56 6Q50-9 42-18M13-9Q34-14 35 0Q26-7 13-9M6-20Q-6-22-8-41Z"/>
+    </g></defs>
+  <ellipse cx="160" cy="211" rx="103" ry="8" fill="#223029" opacity=".23"/>
+  <g stroke="#19241f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#63432d" d="M111 186H209L220 207H100Z"/>
+    <path fill="#f4f2df" d="M112 54L105 76C64 98 75 166 112 192Q160 201 208 192C245 166 256 98 215 76L208 54Z"/>
+    <path stroke="none" fill="#86a5ab" opacity=".46" d="M205 60L212 78Q262 131 206 190L184 194Q216 128 196 61Z"/>
+    <path fill="#234970" d="M103 55Q107 42 147 35L150 23Q160 15 170 23L173 35Q213 42 217 55Z"/>
+    <path fill="#eee9d7" d="M98 52H222V65H98Z"/>
+    <g fill="none" stroke="#214776"><path d="M106 76H214M94 88Q160 96 226 88M104 179Q160 191 216 179M111 188Q160 199 209 188"/>
+    <path stroke-width="3" d="M116 167Q137 149 142 116L146 102M148 172Q170 142 193 122M115 168Q163 162 180 132M96 156Q98 127 110 111"/></g>
+    <use href="#bamboo" transform="translate(150 157) rotate(-8) scale(1.13)"/><use href="#bamboo" transform="translate(139 144) scale(-.78 .78)"/>
+    <circle cx="205" cy="161" r="4" fill="#b83d2d" stroke="none"/>
+  </g>
+</svg>

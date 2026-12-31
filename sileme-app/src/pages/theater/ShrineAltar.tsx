@@ -59,6 +59,7 @@ function Flowers({ gifts, placing }: { gifts: Offering[]; placing: boolean }) {
     return <span key={event.id} aria-hidden
       className={'hall-bouquet pos-' + i + (basket ? ' basket' : '') + (i === 0 && placing ? ' placing' : '')}>
       <img style={style} alt="" src={'/hall/' + (basket ? 'basket' : event.flower) + '.webp'} />
+      {i === 0 && placing && <span className="falling-petals"><i/><i/><i/></span>}
       {i === 0 && placing && <img alt="" className="hall-flower-hand" src="/hall/release.webp" />}
     </span>
   })}</>

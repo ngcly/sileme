@@ -1,0 +1,5 @@
+<view class="hint">模拟示例 · 本次浏览可见</view>
+<view class="head">回忆小屋</view>
+<image wx:if="{{!missing}}" src="./summer.jpg" mode="widthFix" binderror="fallback"/>
+<view class="panel">记得那年夏天，她把家里最大的一只桃子给了我，自己拿走最甜的那只。</view>
+<button bindtap="tea" disabled="{{tea}}">{{tea?'茶已经泡好了，坐会儿吧':'沏一杯茶'}}</button>

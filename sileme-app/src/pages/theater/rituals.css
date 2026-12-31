@@ -32,6 +32,12 @@
   66% { transform:translate(6%,3%) rotate(4deg); opacity:1 }
   83%,100% { transform:translate(98%,40%) rotate(9deg); opacity:0 }
 }
+@media(prefers-reduced-motion:no-preference){
+  .falling-petals i{position:absolute;width:1.7cqw;height:1cqw;left:33%;top:25%;border-radius:90% 0 70% 20%;background:#fff1cb;opacity:0;animation:hall-petal calc(.28 * var(--runtime)) calc(.68 * var(--runtime)) both}
+  .falling-petals i:nth-child(2){left:53%;animation-delay:calc(.62 * var(--runtime));--drift:4cqw}
+  .falling-petals i:nth-child(3){left:45%;animation-delay:calc(.71 * var(--runtime));--drift:1cqw}
+  @keyframes hall-petal{10%{opacity:.95}50%{transform:translate(1cqw,3cqh) rotate(115deg)}85%{opacity:.8}to{opacity:0;transform:translate(var(--drift,-3cqw),7cqh) rotate(225deg)}}
+}
 .hall-bouquet.placing { z-index:5; animation:hall-place var(--runtime) ease-in-out both; }
 .hall-flower-hand { width:187%; left:63%; bottom:18%; animation:hall-release var(--runtime) ease-in-out both; }
 @keyframes hall-place {

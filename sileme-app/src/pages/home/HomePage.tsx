@@ -1,400 +1,128 @@
-import {
-  Bell,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Clapperboard,
-  Dices,
-  FileText,
-  Flame,
-  Heart,
-  HeartHandshake,
-  Hourglass,
-  MapPin,
-  ShieldCheck,
-  ShoppingCart,
-  Smartphone,
-} from 'lucide-react'
-import { useNavigation, useHome, usePlanning, useProfile } from '@/contexts'
-import { BrandLogo, SectionHeading, StampBadge } from '@/components/ui/EditorialPrimitives'
-import { getCopy } from '@/lib/copy'
-import type { PageType } from '@/types'
+import { useEffect, useState } from 'react'
+import { Bell, PhoneCall, ChevronRight, ShieldCheck } from 'lucide-react'
+import { pilot, useCare } from '@/services/care'
+import { GuardCard } from '@/components/CareLink'
+import { DirectoryHeading, Edition, Entry, Illustration } from '@/components/Print'
+import { useNavigation, useProfile, usePlanning, useSoul, useService } from '@/contexts'
+import { readLocal, checkinKey } from '@/services/local'
+import { dueTasks,revise,restore } from '@/services/wishes'
+import { status } from '@/pages/coordination/data'
+import { interruption,radioEnabled } from '@/services/radio'
+import Receiver from '@/pages/home/Receiver'
+import Porters from '@/pages/home/Porters'
 
-interface CoreEntry {
-  page: PageType
-  title: string
-  sub: string
-  icon: React.ReactNode
-  tint: string
-  badge?: string
+function Wishes(){
+  const {setCurrentPage,openItem}=useNavigation()
+  const {checklistItems:items,setChecklistItems,wishError}=usePlanning()
+  const [recent,remember]=useState<string>()
+  const last=items.find(x=>String(x.id)===recent&&x.isCompleted)
+  const {today}=useProfile()
+  const left=dueTasks(items,today)
+  const done=items.filter(t=>t.isCompleted).length
+  const later=items.length-done-left.length
+  return <section className="wishes">
+    <div className="between"><h2>我的待办</h2><progress aria-label="勾选进度" max={items.length||1} value={done}/>
+      <b>{done} / {items.length}</b>
+      <button onClick={()=>setCurrentPage('checklist')}>全部<ChevronRight size={15}/></button></div>
+    {last&&<div className="wish between" role="status"><span>已勾选 · {last.title}</span>
+      <button onClick={()=>{setChecklistItems(list=>list.map(i=>i.id===last.id?restore(i):i));remember(undefined)}}>撤销</button>
+    </div>}
+    {left.slice(0,last?1:2).map(item=><div className="wish" key={item.id}>
+      <label><input type="checkbox" checked={false} onChange={()=>{
+        remember(String(item.id))
+        setChecklistItems(list=>list.map(i=>i.id===item.id?revise(i,today):i))
+      }}/>{item.dueDate?(item.dueDate===today?'今天 · ':'到期 · '):''}{item.title}</label>
+      <button aria-label={'查看清单 · '+item.title} onClick={()=>openItem('checklist',item.id)}><ChevronRight size={16}/></button>
+    </div>)}
+    {later>0&&<button className="light" onClick={()=>setCurrentPage('checklist')}>另有 {later} 件未到期</button>}
+    {done===items.length&&<button className="light" onClick={()=>setCurrentPage('checklist')}>清单已完成 · 添加心愿</button>}
+    {wishError&&<p role="alert">存储操作失败，请检查本机权限。</p>}
+  </section>
 }
 
-interface FunEntry {
-  page: PageType
-  title: string
-  sub: string
-  icon: React.ReactNode
-  tint: string
-}
-
-const FUN_ENTRIES: FunEntry[] = [
-  {
-    page: 'pickup-custom',
-    title: '告别式彩排',
-    sub: '灵车 · BGM · 脑洞定制',
-    icon: <Clapperboard className="w-5 h-5" strokeWidth={1.75} />,
-    tint: 'bg-brand/10 text-brand',
-  },
-  {
-    page: 'group-cremation',
-    title: '拼单火化',
-    sub: '团购折扣图一乐',
-    icon: <Flame className="w-5 h-5" strokeWidth={1.75} />,
-    tint: 'bg-alert/10 text-alert',
-  },
-  {
-    page: 'life-countdown',
-    title: '生命倒计时',
-    sub: '余生必做清单',
-    icon: <Hourglass className="w-5 h-5" strokeWidth={1.75} />,
-    tint: 'bg-accent/15 text-accent-deep',
-  },
-  {
-    page: 'reincarnation',
-    title: '转生模拟器',
-    sub: 'AI 预测下一世身份',
-    icon: <Dices className="w-5 h-5" strokeWidth={1.75} />,
-    tint: 'bg-accent/15 text-accent-deep',
-  },
-]
-
-export default function HomePage() {
-  const { setCurrentPage, setActiveTab, setPrevPage } = useNavigation()
-  const {
-    expandedSection,
-    setExpandedSection,
-    isLongPressing,
-    longPressProgress,
-    handleLongPressStart,
-    handleLongPressEnd,
-  } = useHome()
-  const {
-    checklistItems,
-    setChecklistItems,
-    emergencyContacts,
-    wills,
-    medicalSaved,
-    funeralSaved,
-    legacyItems,
-  } = usePlanning()
-  const {
-    seriousMode,
-    deviceConnected,
-    checkedInToday,
-    checkInStreak,
-    handleDailyCheckIn,
-  } = useProfile()
-
-  const copy = getCopy(seriousMode)
-  const primaryContact = emergencyContacts.find((c) => c.isPrimary) ?? emergencyContacts[0]
-
-  const planDoneCount = [
-    wills.length > 0,
-    emergencyContacts.length > 0,
-    medicalSaved,
-    funeralSaved,
-    legacyItems.length > 0,
-  ].filter(Boolean).length
-
-  const coreEntries: CoreEntry[] = [
-    {
-      page: 'planning',
-      title: '临终规划',
-      sub: '遗嘱 · 联系人',
-      icon: <FileText className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-brand/10 text-brand',
-      badge: `${planDoneCount}/5`,
-    },
-    {
-      page: 'funeral-service',
-      title: '服务预约',
-      sub: '殡仪 · 代祭',
-      icon: <ShoppingCart className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-alert/10 text-alert',
-    },
-    {
-      page: 'nearby-map',
-      title: '周边服务',
-      sub: '附近殡仪馆',
-      icon: <MapPin className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-brand/10 text-brand',
-    },
-    {
-      page: 'encyclopedia',
-      title: '丧葬百科',
-      sub: '习俗 · 政策',
-      icon: <BookOpen className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-accent/15 text-accent-deep',
-    },
-    {
-      page: 'theater',
-      title: '云上灵堂',
-      sub: '在线祭奠',
-      icon: <Heart className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-accent/15 text-accent-deep',
-    },
-    {
-      page: 'life-station',
-      title: '生命驿站',
-      sub: '情绪 · 援助',
-      icon: <HeartHandshake className="w-5 h-5" strokeWidth={1.75} />,
-      tint: 'bg-brand/10 text-brand',
-    },
-  ]
-
-  return (
-    <div className="bg-surface min-h-screen pb-24">
-      <div className="tab-hero-header pb-8">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-3">
-            <BrandLogo size="md" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-editorial text-white font-bold text-[22px] tracking-wide leading-tight">
-                  {copy.brandTitle}
-                </h1>
-                {seriousMode && (
-                  <button
-                    onClick={() => {
-                      setActiveTab('profile')
-                      setCurrentPage('profile')
-                    }}
-                    className="flex items-center gap-1 bg-white/15 border border-white/25 text-white text-[10px] px-2 py-0.5 rounded-md"
-                  >
-                    <ShieldCheck className="w-3 h-3" strokeWidth={1.75} />
-                    正经版
-                  </button>
-                )}
-              </div>
-              <p className="text-white/75 text-xs mt-0.5 tracking-wide">{copy.brandSlogan}</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setCurrentPage('notifications')}
-            aria-label="通知"
-            className="w-9 h-9 bg-white/15 border border-white/15 rounded-full flex items-center justify-center"
-          >
-            <Bell className="w-4 h-4 text-white" strokeWidth={1.75} />
-          </button>
-        </div>
-
-        {/* 每日平安签到 + 智能监护联动卡 */}
-        <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/15 space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="font-editorial text-white text-[15px] font-semibold tracking-wide">
-                {copy.checkInTitle}
-              </div>
-              <p className="text-white/75 text-xs mt-0.5 truncate tabular-nums">
-                {copy.checkInSub(checkInStreak, primaryContact?.name ?? '未设置联系人')}
-              </p>
-            </div>
-            <button
-              onClick={handleDailyCheckIn}
-              disabled={checkedInToday}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex-shrink-0 transition-all ${
-                checkedInToday
-                  ? 'bg-emerald-400/20 text-emerald-100 border border-emerald-300/35'
-                  : 'bg-surface-card text-brand active:scale-95'
-              }`}
-            >
-              {checkedInToday ? '✓ 已确认' : copy.checkInAction}
-            </button>
-          </div>
-          {checkedInToday && (
-            <div className="text-xs text-white/90 bg-white/10 rounded-xl px-3 py-1.5">
-              {copy.checkInDoneText}
-            </div>
-          )}
-
-          <div
-            onClick={() => setCurrentPage('device')}
-            className="pt-2.5 border-t border-white/15 flex items-center justify-between cursor-pointer"
-          >
-            <div className="flex items-center gap-4 text-xs text-white/80 tabular-nums">
-              <span className="flex items-center gap-1.5">
-                <span className={`w-1.5 h-1.5 rounded-full ${deviceConnected ? 'bg-emerald-400' : 'bg-gray-300'}`} />
-                {deviceConnected ? '设备已连接' : '未连接设备'}
-              </span>
-              <span>心率 72</span>
-              <span>血氧 98%</span>
-            </div>
-            <span className="flex items-center gap-1 text-white/65 text-xs">
-              <Smartphone className="w-3.5 h-3.5" strokeWidth={1.75} />
-              监护
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* 紧急长按触发条 */}
-      <div className="px-5 -mt-5 relative z-10">
-        <div
-          className={`bg-gradient-to-r from-alert to-alert-deep border border-white/15 rounded-2xl h-13 py-3.5 flex items-center justify-center relative overflow-hidden shadow-md select-none transition-transform ${
-            isLongPressing ? 'scale-95' : ''
-          }`}
-          onMouseDown={handleLongPressStart}
-          onMouseUp={handleLongPressEnd}
-          onMouseLeave={handleLongPressEnd}
-          onTouchStart={handleLongPressStart}
-          onTouchEnd={handleLongPressEnd}
-        >
-          {isLongPressing && (
-            <div
-              className="absolute inset-0 bg-white/20 transition-all duration-75"
-              style={{ width: `${longPressProgress}%` }}
-            />
-          )}
-          <span className="font-editorial text-white font-semibold text-sm tracking-wider relative z-10 tabular-nums">
-            {isLongPressing ? `${Math.round(longPressProgress)}%` : copy.emergencyButton}
-          </span>
-        </div>
-      </div>
-
-      {/* 核心实用主干 */}
-      <div className="px-5 mt-6">
-        <SectionHeading title="核心服务与规划" meta="实用底座 · 全程可查" />
-        <div className="grid grid-cols-3 gap-2.5">
-          {coreEntries.map((item) => (
-            <button
-              key={item.page}
-              onClick={() => {
-                setPrevPage('home')
-                setCurrentPage(item.page)
-              }}
-              className="surface-card p-3.5 flex flex-col items-center text-center gap-1.5 active:scale-95 transition-transform relative"
-            >
-              {item.badge && (
-                <StampBadge variant="ink" className="absolute top-2 right-2 px-1.5 text-[10px]">
-                  {item.badge}
-                </StampBadge>
-              )}
-              <div className={`${item.tint} w-10 h-10 rounded-xl flex items-center justify-center`}>
-                {item.icon}
-              </div>
-              <span className="text-xs font-semibold text-gray-800">{item.title}</span>
-              <span className="text-[10px] text-gray-400 leading-tight">{item.sub}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* 娱乐彩蛋区（正经版整块隐藏） */}
-      {!seriousMode && (
-        <div className="px-5 mt-6">
-          <SectionHeading
-            title="轻松彩蛋 · 图一乐"
-            meta={
-              <button
-                onClick={() => {
-                  setActiveTab('profile')
-                  setCurrentPage('profile')
-                }}
-                className="text-xs text-gray-400"
-              >
-                设置可切正经版 ›
-              </button>
-            }
-          />
-          <div className="grid grid-cols-2 gap-2.5">
-            {FUN_ENTRIES.map((item) => (
-              <button
-                key={item.page}
-                onClick={() => setCurrentPage(item.page)}
-                className="surface-card p-3.5 flex items-center gap-3 text-left active:scale-95 transition-transform"
-              >
-                <span className={`${item.tint} w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0`}>
-                  {item.icon}
-                </span>
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-gray-800 truncate">{item.title}</div>
-                  <div className="text-[11px] text-gray-400 truncate mt-0.5">{item.sub}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 生前清单 */}
-      <div className="px-5 mt-6">
-        <div
-          className="surface-card overflow-hidden"
-          onClick={() => setExpandedSection(expandedSection === 'checklist' ? null : 'checklist')}
-        >
-          <div className="bg-gradient-to-r from-brand to-brand-deep px-4 py-3.5 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-accent" strokeWidth={2} />
-              <span className="font-editorial text-white font-semibold tracking-wide">生前清单</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-white/80 text-xs tabular-nums">
-                {checklistItems.filter((i) => i.isCompleted).length}/{checklistItems.length}
-              </span>
-              {expandedSection === 'checklist' ? (
-                <ChevronDown className="w-4 h-4 text-white/80" strokeWidth={1.75} />
-              ) : (
-                <ChevronRight className="w-4 h-4 text-white/80" strokeWidth={1.75} />
-              )}
-            </div>
-          </div>
-
-          {expandedSection === 'checklist' && (
-            <div className="p-3 space-y-2">
-              {checklistItems.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 p-3 bg-surface rounded-xl border border-surface-border/60">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setChecklistItems((prev) =>
-                        prev.map((i) => (i.id === item.id ? { ...i, isCompleted: !i.isCompleted } : i)),
-                      )
-                    }}
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${
-                      item.isCompleted ? 'bg-brand border-brand' : 'border-gray-300'
-                    }`}
-                  >
-                    {item.isCompleted && <Check className="w-3 h-3 text-white" />}
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-sm ${item.isCompleted ? 'text-gray-400 line-through' : 'text-gray-800'}`}>
-                      {item.title}
-                    </div>
-                    <div className="text-xs text-gray-400 tabular-nums">{item.dueDate}</div>
-                  </div>
-                  <StampBadge
-                    variant={
-                      item.priority === 'high' ? 'seal' : item.priority === 'normal' ? 'ink' : 'neutral'
-                    }
-                  >
-                    {item.priority === 'high' ? '紧急' : item.priority === 'normal' ? '普通' : '延期'}
-                  </StampBadge>
-                </div>
-              ))}
-              <button
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setCurrentPage('checklist')
-                }}
-                className="w-full py-2.5 text-brand text-xs font-medium"
-              >
-                查看全部清单 ›
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+// Note: 2026-12-31-print-radio.md. The grid never changes with the day's broadcasts.
+const six=import.meta.env.VITE_HOME_GRID!=='four'
+function Tools(){
+  const {setCurrentPage:go,openItem,visitTasks}=useNavigation()
+  const {seriousMode:quiet,deviceConnected,checkInStreak}=useProfile()
+  const {memorials,selectedMemorialId}=useSoul()
+  const {emergencyContacts}=usePlanning()
+  const family=<Entry art="folder" title="家属办事" desc="查材料与费用" onOpen={visitTasks}/>
+  const cottage=<Entry art="album" title="回忆小屋" desc={pilot?'选择受邀家庭':'翻翻老照片'} page={pilot?'memorial':'theater'}/>
+  return <>
+    <div className={'duets tools-grid'+(six?' six':'')}>
+      <Entry art={quiet?'plain0':'pic0'} title="生前规划" desc="留下个人意愿" page="planning"/>
+      <Entry art="pic1" title="云上灵堂" desc={pilot?'选家庭祭奠':'祭奠 · '+(memorials.find(m=>m.id===selectedMemorialId)?.name||'亲友')}
+        onOpen={()=>pilot?go('memorial'):openItem('theater','altar')}/>
+      {six&&family}
+      <Entry art={quiet?'plain4':'pic4'} title="周边服务" desc="查附近服务点" page="nearby-map"/>
+      <Entry art={quiet?'plain5':'pic5'} title="丧葬百科" desc="查习俗与流程" page="encyclopedia"/>
+      {six&&(quiet?cottage:<Entry art="grill" title="破事回收" desc="送走烦心事" page="recycle"/>)}
     </div>
-  )
+    {!six&&family}
+    {quiet&&<div className="between home-status">
+      <button onClick={()=>go('check-in')}>签到 {checkInStreak} 天</button>
+      <button onClick={()=>go('contacts')}>首选联系人 · {emergencyContacts.find(c=>c.isPrimary)?.name??'未设置'}</button>
+      <button onClick={()=>go('device')}>{deviceConnected?'模拟连接':'设备离线'}</button>
+    </div>}
+    <Wishes/>
+    {(!quiet||!six)&&<div className="after-fold">{cottage}</div>}
+  </>
+}
+
+export default function HomePage(){
+  const {setCurrentPage:go,focus}=useNavigation()
+  const care=useCare()
+  const {consultation:{phase}}=useService()
+  const unresolved=pilot&&(!care.v||!!care.lost)
+  const active=!!care.v?.plan?.active||unresolved
+  const {today,seriousMode:quiet,checkInStreak,checkedInToday:done,handleDailyCheckIn,checkError,settingError}=useProfile()
+  const [played,play]=useState('')
+  const time=done?readLocal(checkinKey,{time:''}).time:''
+  const alert=care.v?.inbox.some(j=>!j.closed&&!j.ack)
+  const blocked=interruption(care)
+  const allow=!quiet&&!blocked&&!care.v?.storyHold
+  const playing=played===today&&done&&allow&&!active
+  useEffect(()=>{if(!playing&&played)play('')},[playing,played])
+  const local=<div className={done?"punch signed":"punch"}>
+    <h2>本机签到<time dateTime={today}>{+today.slice(5,7)}月{today.slice(8)}日</time></h2>
+    <button className="framed" aria-describedby="check-in-scope" onClick={()=>{
+      if(done){go('check-in');return}
+      if(handleDailyCheckIn()&&allow&&!active)play(today)
+    }}>{done?<>{active?'本机已签到':'已签到'} <time>{time}</time></>:active?'只记今天':quiet?'确认签到':'今天还活着'}</button>
+    <small id="check-in-scope">{active?'不计入亲友守护':done?'仅本机 · 再点写平安消息':'仅记在本机 · 不通知亲友'}</small>
+    {checkError&&!done&&<small role="alert">本机保存失败，请重试。</small>}
+    <span className="sr-only" aria-live="polite">连续 {checkInStreak} 天</span>
+  </div>
+  return <main className="world directory front">
+    <div className={'front-top'+(active?' protecting':'')}>
+      <header className="brandline">
+        <DirectoryHeading title="首页"><img src="/prints/logotype.webp" alt="死了么"/></DirectoryHeading>
+        <Edition/><button aria-label="消息中心" className={alert?'unread':''} onClick={()=>go('notifications')}><Bell size={22}/></button>
+      </header>
+      {settingError&&<p role="alert">模式未能保存，下次打开会恢复。</p>}
+      {active?<section className="guard-first">
+        <strong>{care.lost?'暂时无法核对守护':unresolved?'正在核对守护计划…':'本周期平安确认'}</strong>
+        <GuardCard c={care} primary/>
+        <details><summary>本机签到 · 不影响守护计划</summary>{local}</details>
+      </section>:<>
+        {local}
+        <Porters key={today} quiet={!allow} done={done} time={time} playing={playing} play={play}/>
+      </>}
+    </div>
+    <button className="coordinate" onClick={()=>go('coordination')}>
+      <Illustration name={quiet||phase!=='ready'?'directory':'bear'}/><span><strong>{quiet||phase!=='ready'?'身后事一条龙':'一键收尸'}</strong>
+      <small>{phase==='ready'?(quiet?'合作机构服务':'协办咨询或彩排'):status[phase]}</small></span>
+      <b>仅演示</b><ChevronRight size={19}/>
+    </button>
+    <div className="quick">
+      <button onClick={()=>go('emergency')}><PhoneCall size={16}/>{care.lost?'手动紧急联络':'紧急联络'}</button>
+      <button onClick={()=>go('care')} aria-label="亲友守护" aria-describedby={pilot?undefined:'care-scope'}>
+        <ShieldCheck size={16}/>亲友守护{!pilot&&<small id="care-scope">需局域网</small>}
+      </button>
+    </div>
+    {!active&&(alert||care.error||care.pending.length>0||care.v?.plan)&&<GuardCard c={care} primary/>}
+    {radioEnabled&&!focus&&!blocked&&<Receiver held={!!care.v?.storyHold}/>}
+    <Tools/>
+  </main>
 }

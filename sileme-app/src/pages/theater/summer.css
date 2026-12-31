@@ -1,0 +1,35 @@
+.hall.cozy,.cozy .hall-viewport{background:#f7f1e1}
+.hall.cozy:before{background-image:url(/world/summer.jpg);filter:blur(36px) brightness(.93)}
+.cozy .hall-viewport{width:min(100vw, max(360px,65dvh))}
+.summer{background:#fffaee;position:absolute;inset:0;overflow:auto;color:#422f19;display:flex;flex-direction:column}
+.sunroom{position:relative;background:url(/world/summer.jpg) center 75%/cover;flex:1;min-height:104cqw;max-height:134cqw}
+.summer.resting .sunroom{min-height:100%;max-height:none;overflow:hidden}
+.sunroom header{position:relative}
+.sunroom .summer-nap{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 52%}
+@media(prefers-reduced-motion:no-preference){
+  .sunroom .summer-nap{animation:summer-light .65s ease-out}
+  .summer.resting .leaf-light{
+    pointer-events:none;position:absolute;inset:14% -12% -12%;
+    background:radial-gradient(ellipse 44% 17% at 70% 44%,#ffefbc8c,transparent),
+      radial-gradient(ellipse 26% 36% at 23% 53%,#fffae1a1,transparent);
+    mix-blend-mode:soft-light;animation:afternoon 9s ease-in-out 3 alternate both
+  }
+  @keyframes summer-light{from{opacity:0}}
+  @keyframes afternoon{from{opacity:.25;transform:translate(-6%,3%)}to{opacity:.9;transform:translate(7%,-5%)}}
+}
+.sunroom .return-to-book{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.sunroom header{display:flex;align-items:center;justify-content:space-between;padding: max(14px,env(safe-area-inset-top)) 12px}
+.sunroom button{display:flex;background:#fffcf1ed;align-items:center;justify-content:center;gap:4px;min-width:44px;min-height:44px;border-radius:24px;font-weight:700;font-size:.94rem;padding:6px 10px;box-shadow:0 1px 5px #53250e30}
+.sunroom .object{position:absolute;font-family:inherit;font-size:.82rem;min-height:44px;padding:6px 12px}
+.sunroom .object:before{content:'';width:10px;height:10px;background:#ae591b;border-radius:50%;box-shadow:0 0 0 3px #c5893333;margin-right:4px}
+.sunroom .tea{top:56%;left:30%}.sunroom .rose{top:40%;left:6%}.sunroom .album{bottom:11%;left:17%}
+.notebook{background:#fffaee;margin-top:-20px;z-index:1;border-radius:24px 24px 0 0;padding:20px 5cqw max(10px,env(safe-area-inset-bottom));text-align:left}
+.notebook small{color:#84684a;font-size:.78rem}
+.notebook h1{margin:6px 0;font-size:clamp(1.13rem,5.5cqw,1.6rem);font-weight:bold}
+.notebook p{font-size:.94rem;line-height:1.7;color:#634a31}
+.notebook>div{display:flex;align-items:center;gap:6px;border-bottom:1px solid #60492433;justify-content:space-between;padding:12px 0}
+.notebook button{display:flex;gap:5px;font-size:.86rem;align-items:center;min-height:44px}
+.notebook svg{width:17px}
+.notebook div button:last-child{background:#416344;color:#fff9e9;border-radius:13px;padding:8px 10px}
+.notebook>button{margin:auto;color:#6d573f}
+.hall-header .back-cozy{width:auto;font-size:.9rem;gap:2px;display:flex;align-items:center}

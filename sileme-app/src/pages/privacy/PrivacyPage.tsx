@@ -1,119 +1,66 @@
+import {useState} from 'react'
+import Identity from '@/pages/privacy/Identity'
+import {Entry} from '@/components/Print'
+import {clearRadio,muted} from '@/services/radio'
+import {forgetRadio} from '@/services/stubs'
+import {retain,storeFile} from '@/services/farewell'
+import {resetExamples} from '@/services/session'
+import { CareLink } from '@/components/CareLink'
 import { useNavigation, useProfile } from '@/contexts'
+import { readLocal } from '@/services/local'
 import { PageHeader } from '@/components/layout/PageHeader'
-import { Plus, Shield, ShieldCheck } from 'lucide-react'
 
-export default function PrivacyPage() {
-  const { setCurrentPage } = useNavigation()
-  const { privacySettings, setPrivacySettings, seriousMode, setSeriousMode } = useProfile()
-
-  return (
-    <div className="bg-surface min-h-screen pb-20">
-      <PageHeader title="隐私保护" onBack={() => setCurrentPage('profile')} />
-      <div className="p-5 space-y-4">
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3">
-          <Shield className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
-          <p className="text-xs text-amber-700">您的隐私保护设置将在系统确认您离世后自动执行，确保个人信息不被滥用。</p>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-sm p-4 flex items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-brand mt-0.5 shrink-0" />
-            <div>
-              <div className="text-sm font-medium text-gray-800">正经版模式</div>
-              <div className="text-xs text-gray-400 mt-0.5">
-                隐藏所有恶搞与虚构内容，仅展示真实规划与服务工具
-              </div>
-            </div>
-          </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={seriousMode}
-            aria-label="正经版模式"
-            onClick={() => setSeriousMode(v => !v)}
-            className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${seriousMode ? 'bg-brand' : 'bg-gray-200'}`}
-          >
-            <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${seriousMode ? 'translate-x-7' : 'translate-x-1'}`} />
-          </button>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-gray-100">
-            <p className="text-xs font-medium text-gray-400 uppercase tracking-wider">身后数据处理</p>
-          </div>
-          <div className="flex items-center justify-between p-4 border-b border-gray-50">
-            <div>
-              <div className="text-sm font-medium text-gray-800">自动清除手机数据</div>
-              <div className="text-xs text-gray-400 mt-0.5">聊天记录、照片、隐私文件将被安全删除</div>
-            </div>
-            <button
-              onClick={() => setPrivacySettings(s => ({ ...s, autoErase: !s.autoErase }))}
-              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.autoErase ? 'bg-alert' : 'bg-gray-200'}`}
-            >
-              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.autoErase ? 'translate-x-7' : 'translate-x-1'}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between p-4 border-b border-gray-50">
-            <div>
-              <div className="text-sm font-medium text-gray-800">设备锁定保护</div>
-              <div className="text-xs text-gray-400 mt-0.5">离世后设备自动锁定，防止他人访问</div>
-            </div>
-            <button
-              onClick={() => setPrivacySettings(s => ({ ...s, lockDevice: !s.lockDevice }))}
-              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.lockDevice ? 'bg-brand' : 'bg-gray-200'}`}
-            >
-              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.lockDevice ? 'translate-x-7' : 'translate-x-1'}`} />
-            </button>
-          </div>
-          <div className="flex items-center justify-between p-4">
-            <div>
-              <div className="text-sm font-medium text-gray-800">通知紧急联系人</div>
-              <div className="text-xs text-gray-400 mt-0.5">自动向联系人发送数字遗产移交通知</div>
-            </div>
-            <button
-              onClick={() => setPrivacySettings(s => ({ ...s, notifyContacts: !s.notifyContacts }))}
-              className={`w-12 h-6 rounded-full transition-colors relative shrink-0 ${privacySettings.notifyContacts ? 'bg-brand' : 'bg-gray-200'}`}
-            >
-              <span className={`absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform ${privacySettings.notifyContacts ? 'translate-x-7' : 'translate-x-1'}`} />
-            </button>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">数字遗产执行人</p>
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-brand/10 rounded-full flex items-center justify-center text-brand font-bold text-sm">
-              {privacySettings.dataExecutorName.slice(0, 1)}
-            </div>
-            <div className="flex-1">
-              <div className="text-sm font-medium text-gray-800">{privacySettings.dataExecutorName}</div>
-              <div className="text-xs text-gray-400">负责执行数字资产移交与数据清理</div>
-            </div>
-            <button
-              onClick={() => setCurrentPage('contacts')}
-              className="text-xs text-brand font-medium"
-            >
-              更换
-            </button>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-2xl shadow-sm p-4">
-          <p className="text-xs font-medium text-gray-400 uppercase tracking-wider mb-3">账号注销计划</p>
-          <div className="space-y-2">
-            {['微信', '支付宝', '微博', '抖音'].map(app => (
-              <div key={app} className="flex items-center justify-between py-1">
-                <span className="text-sm text-gray-700">{app}</span>
-                <span className="text-xs px-2 py-1 bg-green-50 text-green-600 rounded-full">已设置注销</span>
-              </div>
-            ))}
-            <button className="mt-2 w-full py-2 border border-dashed border-gray-300 rounded-xl text-sm text-gray-400 flex items-center justify-center gap-1">
-              <Plus className="w-4 h-4" />
-              添加账号
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+export function Modes() {
+  const p = useProfile()
+  return <div className="rows">
+    {p.temporary && <button onClick={p.endPreview}>本次使用安静视图 · 恢复我的偏好</button>}
+    {([[p.preference,p.setSeriousMode,'正常版','保留日常确认、办事与家庭纪念'],
+      [p.griefMode,p.setGriefMode,'哀伤保护','优先隐藏娱乐内容，直到手动关闭'],
+      [p.showRadio,p.setShowRadio,'首页广播','每日通知和政策速递，可单独关闭'],
+      ...(!p.seriousMode ? [[p.showNews,p.setShowNews,'娱乐消息','关闭后仅保留实用通知与政策'] as const] : [])
+    ] as const).map(([on,toggle,label,desc]) => <button key={label} role="switch" aria-checked={on} onClick={()=>toggle(!on)}>
+      <span><strong>{label}</strong><small>{desc}</small></span><b className="switch">{on?'开':'关'}</b>
+    </button>)}
+    {p.settingError && <p role="alert">浏览器未能保存，下次打开会恢复。</p>}
+  </div>
+}
+function Entertainment(){
+  const {seriousMode}=useProfile()
+  const [message,say]=useState('')
+  const clear=(question:string,action:()=>boolean)=>{
+    if(!confirm(question))return
+    say(action()?'已清除所选记录。':'有记录未清除，请检查浏览器存储。')
+  }
+  if(seriousMode)return null
+  return <details className="sheet">
+    <summary>本机娱乐记录与清除</summary>
+    <p>广播回音只记到次日结束。屏蔽、最多 40 张存根和主动留底的一份彩排保存在本浏览器，直到手动清除或替换。</p>
+    <button className="light" onClick={()=>clear('清除本机广播回音、本页进度并恢复屏蔽？收藏保留。',clearRadio)}>清除广播记录 · 恢复 {muted().length} 条屏蔽</button>
+    <button className="light" onClick={()=>clear('删除全部广播收藏？其他存根保留。',forgetRadio)}>清空广播收藏</button>
+    <button className="light" onClick={()=>clear('删除本浏览器的娱乐方案留底和本标签页的娱乐彩排？普通告别偏好保留。',()=>retain()&&storeFile(false,{}))}>清除娱乐彩排</button>
+    <small>公文收藏在地府公文中取消。同网装扮和订单由局域网电脑保留至三天身份到期，清除站点数据将失去访问资格。</small>
+    <p role="status">{message}</p>
+  </details>
+}
+export default function PrivacyPage(){
+  const {goBack,item,openItem,leaf,showLeaf} = useNavigation()
+  const [failed,fail]=useState(false)
+  function clearDemo(){
+    if(!resetExamples())return fail(true)
+    // Reload the parent entry. Replacing the same URL would restore the confirmation step.
+    window.addEventListener('popstate',()=>location.reload(),{once:true})
+    goBack()
+  }
+  if(item==='identity')return <Identity/>
+  if(leaf==='reset')return <main className="world"><PageHeader title="重置本页演示" onBack={goBack}/>
+    <p>清空此标签页的演示资料、草稿、预约、协办和购物记录，页面将刷新。签到、收藏、祭拜记录与局域网数据保留。</p>
+    <button className="solid" onClick={clearDemo}>确认清空本页演示</button>
+    {failed&&<p role="alert">存储不可用，请检查浏览器设置。</p>}</main>
+  const old = readLocal('checkin',{streak:0})
+  return <main className="world"><PageHeader title="模式与隐私" onBack={goBack}/><Entry art="directory" title="个人资料" desc="编辑本机昵称" onOpen={()=>openItem('privacy','identity')}/><Entry art="directory" title="紧急联系人" page="contacts"/><Modes/><Entertainment/>
+    <CareLink page="planning" title="人生说明书 · 授权、导出与删除"/><CareLink page="memorial" title="家庭成员与访问权限"/><CareLink/>
+    <h2>本机数据</h2><button className="light" onClick={()=>showLeaf('reset')}>重置本页演示</button><p>确认记录、界面偏好和娱乐回执保存在本浏览器。单机医疗和丧葬演示仅在本标签页暂存。联调档案、家庭任务、报价、订单与模拟流水明文保存在局域网电脑。每个浏览器身份有效三天，主办人可在清单中删除已结束的独立清单。请使用虚构资料。</p>
+    <p>亲友守护仅有局域网站内提醒。没有接入设备监测、自动抹除或账号托管。共享设备上请在退出后清理站点数据。</p>
+    {Number.isInteger(old.streak) && old.streak > 0 && <p>旧版记录 {old.streak} 天 · 无法核实日期，未计入连续确认。</p>}
+  </main>
 }

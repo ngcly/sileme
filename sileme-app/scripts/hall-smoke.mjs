@@ -10,6 +10,7 @@ export async function checkHall(page) {
   const leavePreview = () => tap(/退出预览/)
   const count = async (selector, expected) => assert.equal(await page.locator(selector).count(), expected, selector)
 
+  await tap(/庄重祭拜/)
   await button('查看张建国的纪念像').waitFor({ timeout: 5000 })
   await tap('上香')
   await page.locator('.hall-bundle.inserting').waitFor({ timeout: 3000 })
@@ -62,9 +63,12 @@ export async function checkHall(page) {
   await exit()
   await menu(/切换灵堂/)
   await tap(/张建国/)
+  await tap('回到小屋')
   await tap('返回')
+  await page.getByRole('heading',{name:/本机签到/}).waitFor({timeout:5000})
   await page.reload()
-  await page.getByText('云上灵堂').first().click({ timeout: 5000 })
+  await page.getByText('回忆小屋').first().click({ timeout: 5000 })
+  await tap(/庄重祭拜/)
   await button('查看张建国的纪念像').waitFor({ timeout: 5000 })
   await count('.hall-bundle', 2)
   await tap('打开留言簿')
@@ -76,7 +80,9 @@ export async function checkHall(page) {
   await exit()
   await count('.hall-bundle', 0)
   await count('.hall-bouquet', 0)
+  await tap('回到小屋')
   await tap('返回')
+  await page.getByRole('heading',{name:/本机签到/}).waitFor({timeout:5000})
   console.log('  ✓ hall gestures, elapsed time, books, memorial isolation and persistence verified')
 }
 
@@ -85,6 +91,7 @@ export async function checkCrowdedHall(browser, url) {
   const page = await browser.newPage({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' })
   try {
     await page.goto(url + '/?hall=2')
+    await page.getByText(/庄重祭拜/).click()
     await page.getByText('李秀英之灵位', { exact: true }).waitFor({ timeout: 5000 })
     await page.goto(url)
     await page.evaluate(() => {
@@ -101,7 +108,8 @@ export async function checkCrowdedHall(browser, url) {
       }
       localStorage.setItem('sileme:hall:v1:1', JSON.stringify(events))
     })
-    await page.getByText('云上灵堂').first().click({ timeout: 5000 })
+    await page.getByText('回忆小屋').first().click({ timeout: 5000 })
+    await page.getByText(/庄重祭拜/).click()
     await page.locator('.hall-censer').waitFor({ timeout: 5000 })
     assert.equal(await page.locator('.hall-bundle i').count(), 21)
     assert.equal(await page.locator('.hall-bouquet').count(), 8)

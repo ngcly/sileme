@@ -1,0 +1,26 @@
+<view class="hint">本机试验 · 只使用模拟资料</view>
+<view class="head">今天，给自己报个平安</view>
+<button bindtap="safe" disabled="{{done}}">{{done?'今天已记录':'本机报平安'}}</button>
+<view class="hint">仅存本机，不会通知家人。跨设备守护请用网页版。</view>
+<view wx:if="{{note}}">{{note}}</view>
+<button class="plain" bindtap="invitation">收到家庭邀请？</button>
+<view class="panel" wx:if="{{help}}">和主办人连接同一局域网，在手机浏览器打开家属专属邀请，核对联调证书和角色后接受。请勿把私人链接转发到群聊。</view>
+<button data-page="memory" class="plain" bindtap="open">回忆小屋 · 家庭样例</button>
+<button data-page="stage" class="plain" bindtap="open">虚构娱乐 · 下班申请</button>
+<view class="head">北京 · 个人准备清单</view>
+<view class="panel"><checkbox-group bindchange="check">
+<label wx:for="{{tasks}}" wx:key="text"><checkbox value="{{index + ''}}" checked="{{item.checked}}"/>{{item.text}}</label>
+</checkbox-group></view>
+<view class="hint">仅在本机勾选。最新政策和协作清单请在局域网网页版查看。</view>
+<button class="plain" bindtap="inspect">{{probe?'收起自检':'本机自检与走查'}}</button>
+<view class="panel" wx:if="{{probe}}">
+  <view>{{report}} · 返回首页 {{resumes}} 次</view>
+  <view class="hint">按实际结果手动勾选。结果仅在本页，不会同步至家庭。</view>
+  <checkbox-group bindchange="tested">
+    <label><checkbox value="text"/>放大后可读，读屏可辨认按钮</label>
+    <label><checkbox value="restore"/>切至后台再返回，勾选仍在</label>
+    <label><checkbox value="play"/>单人互动、判词分享预览可用</label>
+    <label><checkbox value="hall"/>小屋可打开，能添茶</label>
+  </checkbox-group>
+  <view>本轮手动确认 {{tests.length}} / 4</view>
+</view>

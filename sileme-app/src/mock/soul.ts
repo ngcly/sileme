@@ -44,12 +44,3 @@ export const initialFamilyMembers: FamilyMember[] = [
   { id: '6', name: '张小明', relation: '儿子', generation: 4 },
   { id: '7', name: '张小红', relation: '女儿', generation: 4 },
 ]
-
-export const initialBarrageMessages = [
-  '愿您一路走好 💫',
-  '永远怀念您 🕯️',
-  '您在天上还好吗',
-  '思念如故，岁月无声',
-  '感谢您给我们的一切',
-  '安息吧，一路好走 🌸',
-]

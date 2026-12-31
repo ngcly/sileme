@@ -1,31 +1,27 @@
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { pilot } from '@/services/care'
+import { readLocal,saveLocal } from '@/services/local'
+import { useSession } from '@/services/session'
+import { useNavigation } from '@/contexts/navigation'
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Memorial, FamilyMember } from '@/types'
 import { initialHallId } from '@/services/hallEntry'
 import { initialMemorials } from '@/mock/memorials'
-import { initialFamilyMembers, initialBarrageMessages } from '@/mock/soul'
+import { initialFamilyMembers } from '@/mock/soul'
 import { LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META } from '@/mock/legacy'
 
 interface SoulContextValue {
   // Memorials
   memorials: Memorial[]
+  savePerson:(person:Memorial)=>void
+  milestones:Record<string,{year:string;event:string;id:string}[]>
+  updateMilestones:React.Dispatch<React.SetStateAction<SoulContextValue['milestones']>>
+  storageError:boolean
   selectedMemorialId: string
   setSelectedMemorialId: (id: string) => void
   memorialInviteId: string | null
   setMemorialInviteId: (v: string | null) => void
   memorialInviteDone: string[]
   setMemorialInviteDone: React.Dispatch<React.SetStateAction<string[]>>
-
-  // Soul Match
-  matchState: 'idle' | 'searching' | 'matched'
-  setMatchState: React.Dispatch<React.SetStateAction<'idle' | 'searching' | 'matched'>>
-  handleSoulMatch: () => void
-
-  // Eco Game
-  treePoints: number
-  setTreePoints: React.Dispatch<React.SetStateAction<number>>
-  waterCooldown: boolean
-  handleWaterTree: () => void
-  getTreeStage: (pts: number) => { emoji: string; name: string; next: number | null; color: string }
 
   // Family Tree
   familyMembers: FamilyMember[]
@@ -40,15 +36,6 @@ interface SoulContextValue {
   handleAiGenerate: () => void
   handleAddFamilyMember: () => void
 
-  // Memorial Online
-  barrageInput: string
-  setBarrageInput: (v: string) => void
-  barrageMessages: string[]
-  candleCount: number
-  setCandleCount: React.Dispatch<React.SetStateAction<number>>
-  flowerCount: number
-  setFlowerCount: React.Dispatch<React.SetStateAction<number>>
-  handleSendBarrage: () => void
 
   // Legacy constants
   LEGACY_TYPES: string[]
@@ -60,17 +47,44 @@ const SoulContext = createContext<SoulContextValue | null>(null)
 
 export function SoulProvider({ children }: { children: ReactNode }) {
   // Memorials
-  const [memorials] = useState<Memorial[]>(initialMemorials)
-  const [selectedMemorialId, setSelectedMemorialId] = useState(initialHallId ?? initialMemorials[0]?.id ?? '')
+  const [people,update,failed]=useSession('people',initialMemorials)
+  const memorials=pilot?initialMemorials:people
+  const [milestones,updateMilestones,failedEvents]=useSession<SoulContextValue['milestones']>('milestones',{})
+  const [selectedMemorialId, select] = useState(()=>initialHallId ??
+    memorials.find(m=>!pilot&&m.id===readLocal('last-hall',''))?.id??memorials[0]?.id??'')
+  const switching=useRef('')
+  const setSelectedMemorialId=(id:string)=>{
+    if(!memorials.some(m=>m.id===id))return
+    select(id)
+    if(!pilot)saveLocal('last-hall',id)
+    // A switch closes the whole picker stack. The underlying scene still points at the previous person.
+    if(currentPage==='theater'&&history.state?.silemeV2?.leaf==='people'){
+      switching.current=id
+    }
+  }
+  const {currentPage,room,invalid}=useNavigation()
+  useLayoutEffect(()=>{
+    const restore=()=>{
+      const url=new URL(location.href)
+      const id=switching.current||url.searchParams.get('hall')||url.searchParams.get('memorial')
+      if(switching.current){
+        url.searchParams.set(url.searchParams.has('hall')?'hall':'memorial',switching.current)
+        history.replaceState(history.state,'',url)
+        switching.current=''
+      }
+      if (id && memorials.some(m=>m.id===id)) select(id)
+    }
+    window.addEventListener('popstate',restore)
+    return ()=>window.removeEventListener('popstate',restore)
+  },[memorials])
+  useLayoutEffect(()=>{
+    if (invalid || (currentPage!=='theater' && room!=='family')) return
+    const url=new URL(location.href)
+    url.searchParams.set(url.searchParams.has('hall')?'hall':'memorial',selectedMemorialId)
+    history.replaceState(history.state,'',url)
+  },[currentPage,room,invalid,selectedMemorialId])
   const [memorialInviteId, setMemorialInviteId] = useState<string | null>(null)
   const [memorialInviteDone, setMemorialInviteDone] = useState<string[]>([])
-
-  // Soul Match
-  const [matchState, setMatchState] = useState<'idle' | 'searching' | 'matched'>('idle')
-
-  // Eco Game
-  const [treePoints, setTreePoints] = useState(280)
-  const [waterCooldown, setWaterCooldown] = useState(false)
 
   // Family Tree
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(initialFamilyMembers)
@@ -79,30 +93,6 @@ export function SoulProvider({ children }: { children: ReactNode }) {
   const [newMemberName, setNewMemberName] = useState('')
   const [newMemberRelation, setNewMemberRelation] = useState('')
 
-  // Memorial Online
-  const [barrageInput, setBarrageInput] = useState('')
-  const [barrageMessages, setBarrageMessages] = useState<string[]>(initialBarrageMessages)
-  const [candleCount, setCandleCount] = useState(42)
-  const [flowerCount, setFlowerCount] = useState(28)
-
-  const handleSoulMatch = () => {
-    setMatchState('searching')
-    setTimeout(() => setMatchState('matched'), 2200)
-  }
-
-  const handleWaterTree = () => {
-    setTreePoints(prev => prev + 50)
-    setWaterCooldown(true)
-    setTimeout(() => setWaterCooldown(false), 5000)
-  }
-
-  const getTreeStage = (pts: number) => {
-    if (pts < 100) return { emoji: '🌱', name: '萌芽期', next: 100, color: 'text-green-400' }
-    if (pts < 300) return { emoji: '🌿', name: '生长期', next: 300, color: 'text-green-500' }
-    if (pts < 600) return { emoji: '🌳', name: '茁壮期', next: 600, color: 'text-green-600' }
-    if (pts < 1000) return { emoji: '🌲', name: '成熟期', next: 1000, color: 'text-emerald-600' }
-    return { emoji: '🎋', name: '参天古树', next: null, color: 'text-teal-600' }
-  }
 
   const handleAiGenerate = () => {
     setAiGenerating(true)
@@ -123,33 +113,20 @@ export function SoulProvider({ children }: { children: ReactNode }) {
     setShowAddMember(false)
   }
 
-  const handleSendBarrage = () => {
-    if (barrageInput.trim()) {
-      setBarrageMessages(prev => [...prev, barrageInput.trim()])
-      setBarrageInput('')
-    }
-  }
 
   return (
     <SoulContext.Provider value={{
-      memorials,
+      memorials, milestones,updateMilestones,storageError:failed||failedEvents,
+      savePerson:person=>{if(!pilot)update(list=>list.map(m=>m.id===person.id?person:m))},
       selectedMemorialId, setSelectedMemorialId,
       memorialInviteId, setMemorialInviteId,
       memorialInviteDone, setMemorialInviteDone,
-      matchState, setMatchState, handleSoulMatch,
-      treePoints, setTreePoints,
-      waterCooldown, handleWaterTree, getTreeStage,
       familyMembers, setFamilyMembers,
       aiGenerating,
       showAddMember, setShowAddMember,
       newMemberName, setNewMemberName,
       newMemberRelation, setNewMemberRelation,
       handleAiGenerate, handleAddFamilyMember,
-      barrageInput, setBarrageInput,
-      barrageMessages,
-      candleCount, setCandleCount,
-      flowerCount, setFlowerCount,
-      handleSendBarrage,
       LEGACY_TYPES, LEGACY_METHODS, LEGACY_TYPE_META,
     }}>
       {children}

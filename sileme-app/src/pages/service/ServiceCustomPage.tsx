@@ -1,153 +1,38 @@
-import { useNavigation, useService, useAR, useExplore } from '@/contexts'
-import { PageHeader } from '@/components/layout/PageHeader'
-import { Check, ChevronRight, Image, MapPin, Music, Users } from 'lucide-react'
+import Office from '@/pages/orders/Office'
+import { pilot } from '@/services/care'
+import { path } from '@/services/business'
+import { useNavigation, useService, useExplore } from '@/contexts'
+import { Header } from '@/components/World'
+import { Entry, Section } from '@/components/Print'
+import { MapPin } from 'lucide-react'
+import { services, base, estimate } from '@/pages/service/additional'
 
 export default function ServiceCustomPage() {
-  const { setCurrentPage, activeTab, setActiveTab } = useNavigation()
+  return pilot?<Office initial="custom"/>:<Example/>
+}
+function Example(){
+  const { setCurrentPage } = useNavigation()
   const { selectedDisposal, setSelectedDisposal, additionalServices, toggleService } = useService()
-  const { setArOriginTab, setArPurpose, setShowARView } = useAR()
+  const sampleAmount=estimate(selectedDisposal,additionalServices)
   const { installmentPlan, setInstallmentPlan } = useExplore()
-
-  return (
-    <div className="bg-surface min-h-screen pb-20">
-      <PageHeader title="定制您的告别仪式" onBack={() => setCurrentPage('home')} />
-
-      <div className="p-5">
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h3 className="font-medium text-gray-800 mb-4">遗体处理方式</h3>
-          <div className="flex gap-3">
-            {['火化', '土葬', '生态葬'].map(item => (
-              <button
-                key={item}
-                onClick={() => setSelectedDisposal(item)}
-                className={`flex-1 py-3 rounded-xl font-medium transition-all ${
-                  selectedDisposal === item 
-                    ? 'bg-brand text-white' 
-                    : 'bg-gray-100 text-gray-600'
-                }`}
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="p-5 pt-0">
-        <div className="bg-white rounded-2xl p-5 shadow-sm">
-          <h3 className="font-medium text-gray-800 mb-4">增值服务</h3>
-          <div className="space-y-3">
-            <div
-              onClick={() => { setArOriginTab(activeTab); setActiveTab('soul'); setCurrentPage('soul'); setArPurpose('select'); setShowARView(true); }}
-              className="flex items-center justify-between p-4 rounded-xl border-2 border-gray-100 active:scale-95 transition-all cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <MapPin className="w-5 h-5 text-brand" />
-                <div>
-                  <div className="text-sm font-medium">AR选墓</div>
-                  <div className="text-xs text-gray-400">扫描实景叠加虚拟墓碑，沉浸选墓</div>
-                </div>
-              </div>
-              <ChevronRight className="w-4 h-4 text-gray-400" />
-            </div>
-            <div
-              onClick={() => toggleService('music')}
-              className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${
-                additionalServices.includes('music') ? 'border-brand bg-blue-50' : 'border-gray-100'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Music className="w-5 h-5 text-brand" />
-                <div>
-                  <div className="text-sm font-medium">哀乐选择</div>
-                  <div className="text-xs text-gray-400">传统哀乐 / 定制音乐</div>
-                </div>
-              </div>
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                additionalServices.includes('music') ? 'bg-brand border-brand' : 'border-gray-300'
-              }`}>
-                {additionalServices.includes('music') && <Check className="w-3 h-3 text-white" />}
-              </div>
-            </div>
-
-            <div 
-              onClick={() => toggleService('ritual')}
-              className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${
-                additionalServices.includes('ritual') ? 'border-brand bg-blue-50' : 'border-gray-100'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Users className="w-5 h-5 text-brand" />
-                <div>
-                  <div className="text-sm font-medium">法事类型</div>
-                  <div className="text-xs text-gray-400">佛教 / 道教 / 基督教</div>
-                </div>
-              </div>
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                additionalServices.includes('ritual') ? 'bg-brand border-brand' : 'border-gray-300'
-              }`}>
-                {additionalServices.includes('ritual') && <Check className="w-3 h-3 text-white" />}
-              </div>
-            </div>
-
-            <div 
-              onClick={() => toggleService('scene')}
-              className={`flex items-center justify-between p-4 rounded-xl border-2 transition-all ${
-                additionalServices.includes('scene') ? 'border-brand bg-blue-50' : 'border-gray-100'
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <Image className="w-5 h-5 text-brand" />
-                <div>
-                  <div className="text-sm font-medium">场景布置</div>
-                  <div className="text-xs text-gray-400">3D预览 / 个性化定制</div>
-                </div>
-              </div>
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                additionalServices.includes('scene') ? 'bg-brand border-brand' : 'border-gray-300'
-              }`}>
-                {additionalServices.includes('scene') && <Check className="w-3 h-3 text-white" />}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100">
-        {/* 升天宝分期付款 */}
-        <div className="px-5 pt-3">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xs font-medium text-accent">✨ 升天宝·分期付款</span>
-            <span className="text-[10px] text-gray-400">最高 12 期免息</span>
-          </div>
-          <div className="flex gap-2">
-            {([null, 3, 6, 12] as const).map(plan => (
-              <button
-                key={String(plan)}
-                onClick={() => setInstallmentPlan(plan)}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all ${
-                  installmentPlan === plan
-                    ? 'bg-accent border-accent text-white'
-                    : 'bg-gray-50 border-gray-200 text-gray-600'
-                }`}
-              >
-                {plan === null ? '一次付清' : `${plan}期免息`}
-              </button>
-            ))}
-          </div>
-          {installmentPlan && (
-            <p className="text-[10px] text-gray-400 mt-1">
-              每期约 ¥{Math.round(9800 / installmentPlan).toLocaleString()} · 到期自动扣款
-            </p>
-          )}
-        </div>
-        <div className="p-5 pt-3">
-          <button className="w-full py-4 bg-brand text-white rounded-2xl font-medium">
-            生成预算与协议
-          </button>
-        </div>
-      </div>
-    </div>
-  
-  )
+  return <main className="world">
+    <Header title="自选服务组合"/>
+    <Section title="遗体处理方式"/>
+    <div className="dish-grid my-4">{['火化','土葬','生态葬'].map(item=>
+      <button key={item} aria-pressed={selectedDisposal===item} onClick={()=>setSelectedDisposal(item)}>{item}</button>)}</div>
+    <small>模拟基础费用 ¥{base(selectedDisposal).toLocaleString()}</small>
+    <Section title="场地、布置与接运"/>
+    <Entry art={MapPin} title="AR选墓" desc="模拟选墓与收藏" page="ar-plots"/>
+    {services.map(({id,Icon,name,desc,price})=><div key={id}>{id==='music'&&<Section title="增值服务"/>}<button className="print-entry" aria-pressed={additionalServices.includes(id)} onClick={()=>toggleService(id)}>
+      <Icon size={21}/><span><strong>{name}</strong><small>{desc} · ¥{price}</small></span>
+      <b>{additionalServices.includes(id)?'已选':'添加'}</b>
+    </button></div>)}
+    <Section title="分期试算"/>
+    <div className="filters">{([null,3,6,12] as const).map(plan=>
+      <button key={String(plan)} aria-pressed={installmentPlan===plan} onClick={()=>setInstallmentPlan(plan)}>{plan===null?'一次付清':plan+'期免息'}</button>
+    )}</div>
+    <small>示例合计 ¥{sampleAmount.toLocaleString()} {installmentPlan&&' · 每期约 ¥'+Math.round(sampleAmount/installmentPlan).toLocaleString()} · 不会扣款</small>
+    <button onClick={()=>setCurrentPage('estimate')} className="solid">预览预算与协议要点</button>
+    <a className="entry text-brand" href={path('','','custom')}>进入局域网询价与履约</a>
+  </main>
 }

@@ -1,0 +1,28 @@
+.affairs-desk .between{flex-direction:row-reverse}
+.affairs-desk .between label{font-size:.94rem;display:flex;gap:4px;align-items:center}
+.affairs-desk .between select{background:transparent;font-weight:650;color:var(--accent);padding:0 8px;border:none}
+.affairs-desk .between .mark{font-size:.8125rem;padding-inline:0;outline:none}
+.app-shell:has(.affairs-desk):after{opacity:.006}
+.desk-index{margin:10px 0 30px;border-block:3px double var(--muted)}
+.desk-index button{width:100%;padding:16px 0;min-height:92px;text-align:left;gap:12px;color:var(--brand-primary-end)}
+.desk-index button+button{border-top:1px solid #cddaca}
+.desk-index img{width:65px;height:58px;object-fit:contain}
+.desk-index span{flex:1;min-width:0}
+.desk-index strong,.template strong{font:800 1.3rem var(--serif)}
+.desk-index small{margin-top:4px}
+.desk-index small,.affairs-desk .rows small{font-size:.875rem}
+.world.affairs-desk .rows{border:0;padding:0}
+.world.affairs-desk .rows button{padding:14px 0;min-height:74px}
+.world.affairs-desk .rows strong{font-size:1rem}
+.world.affairs-desk h2{margin-bottom:6px}
+.world.affairs-desk .light{margin:12px 0 22px;font-size:.9rem;font-weight:500;background:none}
+@media(max-width:365px){.affairs-desk .between{gap:4px}.affairs-desk .between .mark{font-size:.75rem}.desk-index button{gap:8px}}
+.notice-editor form label:not(:has(input[type=checkbox])){display:block;margin-top:14px;font-weight:600}
+.notice-editor input:not([type=checkbox]){display:block;margin-top:6px;width:100%;font-weight:400}
+.notice-editor .template{display:grid;justify-items:start;text-align:left;background:#ecf1e8;border:1px solid var(--line);padding:13px;border-radius:5px;position:relative}
+.notice-editor .template.sun{background:#fbefdc}
+.notice-editor .template[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.notice-editor .template[aria-pressed=true]:after{content:"✓";font-weight:bold;color:var(--accent);position:absolute;right:9px;top:8px}
+.notice-editor .notice-paper{width:100%;max-width:430px;display:block;margin:18px auto 8px;box-shadow:0 6px 12px #132b2312}
+.notice-editor a.solid{display:flex;gap:6px;align-items:center;justify-content:center}
+.notice-editor .copy{margin-top:12px}

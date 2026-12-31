@@ -51,7 +51,7 @@ export const PROXY_BASE_PRICE = 98
 export const DEMO_MEMORIALS = ['张建国（父亲）', '李秀英（母亲）', '王大明（祖父）'] as const
 
 export const SERVICES = [
-  { id: 's1', name: '24小时遗体接运', category: '遗体接运', price: 1200, desc: '专业团队全市覆盖，30分钟响应', emoji: '🚐' },
+  { id: 's1', name: '24小时遗体接运', category: '遗体接运', price: 1200, desc: '示例项目，未接入接运服务', emoji: '🚐' },
   { id: 's2', name: '异地遗体接运', category: '遗体接运', price: 3800, desc: '跨城跨省，手续全程代办', emoji: '✈️' },
   { id: 's3', name: '遗体防腐处理', category: '遗体接运', price: 800, desc: '专业低温保存技术', emoji: '❄️' },
   { id: 's4', name: '普通火化', category: '火化', price: 680, desc: '市内合作公墓，手续齐全', emoji: '🔥' },
@@ -98,7 +98,7 @@ export const CEREMONY_TEMPLATES = [
 export const MOCK_ORDER = {
   id: 'ORD-20241105-001',
   packageName: '传统型',
-  deceasedName: '张建国',
+  deceasedName: '周远（示例）',
   totalPrice: 18800,
   date: '2024-11-08',
   stages: [

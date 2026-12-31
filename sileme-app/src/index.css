@@ -9,20 +9,18 @@
   :root[data-app-mode="default"] {
     --radius: 0.75rem;
 
-    /* Warm Xuan-paper surface system */
-    --surface-canvas: 246 245 240;    /* #F6F5F0 */
-    --surface-card: 255 255 255;      /* #FFFFFF */
-    --surface-subtle: 237 235 227;    /* #EDEBE3 */
-    --surface-border: 226 223 213;    /* #E2DFD5 */
-    --ink-primary: 28 36 48;          /* #1C2430 */
-
-    /* Brand palette: 黛青 + 朱砂 + 复古金 */
-    --brand-rgb: 46 78 126;           /* #2E4E7E */
-    --brand-deep-rgb: 30 55 92;       /* #1E375C */
-    --alert-rgb: 156 43 43;           /* #9C2B2B */
-    --alert-deep-rgb: 122 32 32;      /* #7A2020 */
-    --accent-rgb: 201 169 98;         /* #C9A962 */
-    --accent-deep-rgb: 139 105 20;    /* #8B6914 */
+    /* 纸色、松绿与朱砂 */
+    --surface-canvas: 249 246 235;
+    --surface-card: 255 254 248;
+    --surface-subtle: 238 237 225;
+    --surface-border: 210 210 191;
+    --ink-primary: 24 30 26;
+    --brand-rgb: 39 88 73;
+    --brand-deep-rgb: 29 63 51;
+    --alert-rgb: 162 44 32;
+    --alert-deep-rgb: 128 33 22;
+    --accent-rgb: 172 133 69;
+    --accent-deep-rgb: 125 85 21;
 
     /* Hue-matched immersive dark surface (full-screen vigil / theater / AR only) */
     --immersive-rgb: 19 27 38;        /* #131B26 */
@@ -37,11 +35,11 @@
   }
 
   :root[data-app-mode="serious"] {
-    /* Calm stone-paper surface system */
-    --surface-canvas: 244 246 245;    /* #F4F6F5 */
+    /* Quiet spaces */
+    --surface-canvas: 248 249 244;
     --surface-card: 255 255 255;      /* #FFFFFF */
     --surface-subtle: 232 236 234;    /* #E8ECEA */
-    --surface-border: 217 223 220;    /* #D9DFDC */
+    --surface-border: 198 204 194;    /* #C6CCC2 */
     --ink-primary: 26 36 33;          /* #1A2421 */
 
     /* Brand palette: 青石墨绿 + 石板灰 + 暖灰金 */

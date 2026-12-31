@@ -1,0 +1,45 @@
+.plaza .playbill{position:relative;display:block;border-radius:18px;overflow:hidden;background:#302216;color:white;margin-bottom:16px;width:100%;text-align:left}
+.playbill img{width:100%;aspect-ratio:1.85;min-height:188px;object-fit:cover}
+.plaza .playbill{display:grid}.playbill img,.playbill>span{grid-area:1 / 1}.playbill img{height:100%}.playbill>span{position:relative;align-self:stretch;display:flex;align-items:flex-start;flex-direction:column;justify-content:end;padding:16px;background:linear-gradient(180deg,transparent 15%,#130e0575 50%,#150e06f0)}
+.playbill .mark{margin-bottom:auto}
+.playbill strong{font-size:clamp(1.23rem,5vw,1.7rem);font-family:var(--serif)}
+.plaza .playbill small{color:#fff5dc}
+.scene{background:#402e24;position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:1.85;border-radius:16px;margin:12px 0 0;color:white;isolation:isolate}
+.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.evidence{pointer-events:none;position:absolute;inset:0;display:grid;place-items:center}
+.evidence .fold{position:absolute;top:40%;padding:9px 16px;min-width:36%;max-width:68%;display:grid;text-align:center;transform:rotate(-4deg);border:3px double #ad713b;box-shadow:2px 4px 0 #5528108c;background:#fff0c9;color:#51230e;line-height:1.35;font-size:clamp(.76rem,3.4vw,1.1rem);font-family:var(--serif)}
+.evidence .fold span{font-size:.8em;border-top:1px solid #9f6936;margin-top:4px;padding-top:3px}
+.evidence .print,.evidence .egg{position:absolute;left:-13px;bottom:0;color:#822d1d;transform:rotate(-18deg)}
+.evidence .egg{left:auto;right:-12px;color:#b75619;fill:#ffcc47;background:#fff6e1;border-radius:50%;box-shadow:4px -6px #fff6e1,-5px 3px #fff6e1}
+.evidence .papers{position:absolute;bottom:9px;right:9px;border-radius:4px;padding:4px 7px;font-size:.76rem;display:flex;gap:4px;background:#fff3cc;color:#6e2f12}
+.evidence .bonus-seal{position:absolute;bottom:6%;left:6%;border:2px solid #9c3024;transform:rotate(12deg);padding:3px;color:#9c3024;background:#ffead0;font-family:var(--serif)}
+@media(prefers-reduced-motion:no-preference){.evidence .fold{animation:drop-evidence .28s ease-out}}
+@keyframes drop-evidence{from{transform:translateY(-14px) rotate(-10deg);opacity:.3}}
+.stage,.family-room{padding-bottom:30px}
+.stage .between>button{min-width:44px}
+.stage .mast h1{font-size:clamp(1.12rem,5vw,1.45rem)}
+.stage .mast{margin-bottom:0}
+.host {border-left:3px solid var(--brand-alert);padding:7px 12px;margin:4px 0 12px;background:#fff9ed}
+.stage .host p,.log p{font-size:.85rem;margin:3px 0}
+.stage .props,.props{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+.world .props button{font-size:.86rem;color:var(--brand-alert);background:#fff;border:1px solid var(--line);padding:10px 3px;border-radius:12px;flex-direction:column;font-weight:bold}
+.world .props button:disabled,.world .chat button:disabled{opacity:.6}
+.chat{display:flex;gap:5px;margin:14px 0}
+.chat input{flex:1;width:0}
+.chat button{color:white;background:var(--brand-primary);border-radius:10px;font-size:.85rem;padding:6px 10px}
+.chat button[type=button]{color:var(--brand-primary);background:#fff}
+.log{max-height:100px;overflow:auto}
+.controls{margin:12px 0;border-block:1px solid var(--line);font-size:.85rem}
+.controls button:last-child{flex:2}
+.hit,.fly{position:absolute;top:9%;padding:5px 12px;border-radius:8px;background:#231910de;max-width:86%;font-size:.84rem;animation:fly 8s linear infinite}
+.fly+.fly{top:28%;animation-delay:-3s}
+.hit{background:#ffedb7;display:flex;align-items:center;gap:8px;color:#6d240d;top:60%;transform:rotate(-7deg);animation:strike .4s ease-out;font-size:1rem;border:2px solid}
+.hit2{border-radius:50%;background:#ffe079;box-shadow:-16px 8px white,12px -5px white}
+.family-room img{width:100%;height:32dvh;object-fit:cover;margin-top:14px;border-radius:20px}
+@keyframes fly{from{transform:translateX(90cqw)}to{transform:translateX(-90cqw)}}
+@keyframes strike{from{transform:rotate(18deg) scale(1.8);opacity:.5}}
+
+.stage .votes button[aria-pressed=true]{transition:none;background:var(--brand-primary-end);color:white}
+.family-room .props button{color:#36594c}
+.stage .scene{container-type:inline-size}
+.world .playbill>span{align-self:stretch}

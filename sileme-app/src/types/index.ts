@@ -1,7 +1,4 @@
-import type { PageType } from '@/routes/registry'
-
-export type TabType = 'home' | 'soul' | 'shop' | 'profile'
-export type { PageType }
+export type { PageType, TabType } from '@/routes/registry'
 
 export interface ServiceItem {
   id: string
@@ -11,6 +8,8 @@ export interface ServiceItem {
 }
 
 export interface ChecklistItem {
+  previous?:{dueDate:string;isCompleted:boolean}
+  changedOn?:string
   id: string
   title: string
   description: string
@@ -57,17 +56,15 @@ export interface Will {
   createdAt: string
   updatedAt: string
   isActive: boolean
-  blockchainStatus?: 'none' | 'pending' | 'verified'
-  blockchainTxHash?: string
 }
 
 export interface MedicalWish {
-  cprWish: 'yes' | 'no' | 'unsure'
-  ventilatorWish: 'yes' | 'no' | 'unsure'
-  tubeFeedingWish: 'yes' | 'no' | 'unsure'
-  dialysisWish: 'yes' | 'no' | 'unsure'
-  organDonor: 'yes' | 'no' | 'unsure'
-  painManagement: 'comfort' | 'extend' | 'unsure'
+  cprWish: 'yes' | 'no' | 'unsure' | ''
+  ventilatorWish: 'yes' | 'no' | 'unsure' | ''
+  tubeFeedingWish: 'yes' | 'no' | 'unsure' | ''
+  dialysisWish: 'yes' | 'no' | 'unsure' | ''
+  organDonor: 'yes' | 'no' | 'unsure' | ''
+  painManagement: 'comfort' | 'extend' | 'unsure' | ''
   additionalNotes: string
 }
 
@@ -85,6 +82,8 @@ export interface FuneralPreference {
 }
 
 export interface ShopProduct {
+  kind: 'demo' | 'fiction' | 'parody'
+  description?: string
   id: string
   name: string
   category: string
@@ -101,6 +100,7 @@ export interface ShopProduct {
 }
 
 export interface CartItem {
+  spec?:string
   productId: string
   quantity: number
 }
@@ -128,12 +128,13 @@ export interface ExpertItem {
 }
 
 export interface NearbyService {
+  kind: 'demo' | 'fiction' | 'parody'
+  story?: string
   id: string
   name: string
   type: string
   distance: string
   rating: number
-  phone: string
   hours: string
 }
 

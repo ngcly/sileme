@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 234">
+  <defs><g id="lotus" stroke="#efd295" stroke-width="2.7" stroke-linejoin="round" fill="#b04434">
+      <path d="M0 12Q-21 6-18-13Q-7-9 0-1Q8-10 18-13Q22 7 0 12Z"/>
+      <path d="M0 10Q-16-5 0-24Q16-5 0 10Z" fill="#e59458"/>
+      <path d="M0 12Q-12-2-32-1Q-21 14 0 12Q21 14 32-1Q12-2 0 12Z"/>
+    </g></defs>
+  <ellipse cx="160" cy="211" rx="103" ry="8" fill="#223029" opacity=".23"/>
+  <g stroke="#19241f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ac7335" d="M105 183H215L223 205Q162 216 97 205Z"/>
+    <path fill="#17646c" d="M68 81H252L244 183Q160 202 76 183Z"/>
+    <path stroke="none" fill="#093e49" d="M219 87H249L241 181L209 186Z"/>
+    <path d="M67 81L91 51Q159 41 229 51L253 81Z" fill="#21576c"/>
+    <path fill="#be8a49" d="M95 50V40H225V50ZM145 38V24Q159 9 175 24V38Z"/>
+    <path fill="#e8b860" d="M62 75H258V91H62Z"/>
+    <g fill="none" stroke="#efd295" stroke-width="3">
+      <path d="M83 102H237M91 171Q160 184 229 171M103 67Q109 51 126 64T157 63T189 64T220 66"/>
+      <path d="M87 155C105 118 124 144 107 151Q101 151 104 145M233 155C216 118 194 144 211 151Q217 151 214 145M109 163Q160 137 211 163"/>
+    </g>
+    <use href="#lotus" transform="translate(160 138) scale(1.23)"/>
+    <circle cx="104" cy="114" r="5" fill="#ffc675" stroke="none"/><circle cx="216" cy="114" r="5" fill="#ffc675" stroke="none"/>
+  </g>
+</svg>

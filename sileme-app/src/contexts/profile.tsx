@@ -1,128 +1,83 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { note } from '@/services/walk'
+import { checkinKey, dateKey, readLocal, saveLocal, status } from '@/services/local'
 
-const SERIOUS_MODE_KEY = 'sileme:serious-mode'
-const CHECKIN_KEY = 'sileme:checkin'
-
-interface CheckInRecord {
-  lastDate: string
-  streak: number
-}
-
-function getTodayKey(): string {
-  return new Date().toISOString().split('T')[0]
-}
-
-function readInitialSeriousMode(): boolean {
-  try {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('mode') === 'serious') return true
-    if (params.get('mode') === 'default') return false
-    return window.localStorage.getItem(SERIOUS_MODE_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
-function readInitialCheckIn(): CheckInRecord {
-  try {
-    const raw = window.localStorage.getItem(CHECKIN_KEY)
-    if (!raw) return { lastDate: '', streak: 7 }
-    const parsed = JSON.parse(raw) as Partial<CheckInRecord>
-    return {
-      lastDate: typeof parsed.lastDate === 'string' ? parsed.lastDate : '',
-      streak: typeof parsed.streak === 'number' ? parsed.streak : 7,
+function useSetting(key: string, fallback = false) {
+  const [value, update] = useState(() => readLocal(key, fallback) === true)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (!e.key || e.key === 'sileme:' + key) update(readLocal(key, fallback) === true)
     }
-  } catch {
-    return { lastDate: '', streak: 7 }
-  }
+    window.addEventListener('storage',sync)
+    return () => window.removeEventListener('storage',sync)
+  },[key, fallback])
+  return [value, (v: boolean) => { update(v); setError(!saveLocal(key, v)) }, error] as const
 }
 
-interface ProfileContextValue {
-  deviceConnected: boolean
-  setDeviceConnected: (v: boolean) => void
-  alertThreshold: number
-  setAlertThreshold: (v: number) => void
-  secondDevice: boolean
-  setSecondDevice: (v: boolean) => void
-  seriousMode: boolean
-  setSeriousMode: React.Dispatch<React.SetStateAction<boolean>>
-  griefMode: boolean
-  setGriefMode: React.Dispatch<React.SetStateAction<boolean>>
-  checkedInToday: boolean
-  checkInStreak: number
-  handleDailyCheckIn: () => void
-  privacySettings: { autoErase: boolean; lockDevice: boolean; notifyContacts: boolean; dataExecutorName: string }
-  setPrivacySettings: React.Dispatch<React.SetStateAction<{ autoErase: boolean; lockDevice: boolean; notifyContacts: boolean; dataExecutorName: string }>>
-}
+import { useNavigation } from '@/contexts/navigation'
 
-const ProfileContext = createContext<ProfileContextValue | null>(null)
-
-// Note: Manages global Serious Mode (persisted + ?mode=serious query support) and daily safe check-in.
-// See .agents/notes/implemented/product/2026-12-28-serious-mode-and-unified-skeleton.md
-export function ProfileProvider({ children }: { children: ReactNode }) {
-  const [deviceConnected, setDeviceConnected] = useState(true)
+function useStateModel() {
+  const [preference, setPreference, a] = useSetting('serious-mode')
+  const [griefMode, setGriefMode, b] = useSetting('grief:v1')
+  const [showNews, setShowNews, c] = useSetting('news:v1',true)
+  const [showRadio,setShowRadio,d] = useSetting('radio:v1',true)
+  const {focus,endVisit:endPreview}=useNavigation()
+  const temporary=!!focus||new URLSearchParams(location.search).get('mode')==='serious'
+  const seriousMode = griefMode || temporary || preference
+  const [deviceConnected, setDeviceConnected] = useState(false)
   const [alertThreshold, setAlertThreshold] = useState(24)
   const [secondDevice, setSecondDevice] = useState(false)
-  const [seriousMode, setSeriousMode] = useState<boolean>(readInitialSeriousMode)
-  const [griefMode, setGriefMode] = useState(false)
-  const [checkIn, setCheckIn] = useState<CheckInRecord>(readInitialCheckIn)
-  const [privacySettings, setPrivacySettings] = useState({
-    autoErase: false,
-    lockDevice: true,
-    notifyContacts: true,
-    dataExecutorName: '李美华',
-  })
-
+  const [today,setToday] = useState(() => dateKey())
+  const [record,setRecord] = useState(() => status(new Date()))
+  const [checkError,setCheckError] = useState(false)
+  useEffect(() => { document.documentElement.dataset.appMode = seriousMode ? 'serious' : 'default' },[seriousMode])
   useEffect(() => {
-    document.documentElement.dataset.appMode = seriousMode ? 'serious' : 'default'
-    try {
-      window.localStorage.setItem(SERIOUS_MODE_KEY, String(seriousMode))
-    } catch {
-      // Ignore storage errors in restricted browsing modes
+    let timer: number
+    function refresh() {
+      const now = new Date()
+      setToday(dateKey(now))
+      setRecord(status(now))
+      const midnight = new Date(now)
+      midnight.setHours(24,0,0,0)
+      clearTimeout(timer)
+      timer = window.setTimeout(refresh,Math.min(60000,midnight.getTime() - now.getTime() + 10))
     }
-  }, [seriousMode])
-
-  const today = getTodayKey()
-  const checkedInToday = checkIn.lastDate === today
-
-  const handleDailyCheckIn = () => {
-    if (checkedInToday) return
-    const next: CheckInRecord = { lastDate: today, streak: checkIn.streak + 1 }
-    setCheckIn(next)
-    try {
-      window.localStorage.setItem(CHECKIN_KEY, JSON.stringify(next))
-    } catch {
-      // Ignore storage errors
+    const enter=()=>{if(!document.hidden)note('visit');refresh()}
+    enter()
+    window.addEventListener('storage',refresh)
+    window.addEventListener('focus',enter)
+    document.addEventListener('visibilitychange',enter)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('storage',refresh)
+      window.removeEventListener('focus',enter)
+      document.removeEventListener('visibilitychange',enter)
     }
+  },[])
+  function handleDailyCheckIn() {
+    const now = new Date()
+    const latest = status(now)
+    const ok = latest.done || saveLocal(checkinKey,{lastDate: dateKey(now), time:now.toTimeString().slice(0,5), streak: latest.streak + 1, zone: Intl.DateTimeFormat().resolvedOptions().timeZone})
+    if(ok&&!latest.done)note('check')
+    setCheckError(!ok)
+    setRecord(status(now))
+    setToday(dateKey(now))
+    return ok && !latest.done
   }
-
-  return (
-    <ProfileContext.Provider
-      value={{
-        deviceConnected,
-        setDeviceConnected,
-        alertThreshold,
-        setAlertThreshold,
-        secondDevice,
-        setSecondDevice,
-        seriousMode,
-        setSeriousMode,
-        griefMode,
-        setGriefMode,
-        checkedInToday,
-        checkInStreak: checkIn.streak,
-        handleDailyCheckIn,
-        privacySettings,
-        setPrivacySettings,
-      }}
-    >
-      {children}
-    </ProfileContext.Provider>
-  )
+  return {
+    preference, temporary, endPreview, seriousMode, setSeriousMode: (v:boolean) => { endPreview(); setPreference(v) },
+    griefMode, setGriefMode, showNews, setShowNews, showRadio, setShowRadio, settingError: a || b || c || d,
+    deviceConnected, setDeviceConnected, alertThreshold, setAlertThreshold, secondDevice, setSecondDevice,
+    today, checkError, checkedInToday: record.done, checkInStreak: record.streak, handleDailyCheckIn,
+  }
 }
-
-export function useProfile(): ProfileContextValue {
-  const ctx = useContext(ProfileContext)
-  if (!ctx) throw new Error('useProfile must be used within ProfileProvider')
-  return ctx
+const ProfileContext = createContext<ReturnType<typeof useStateModel> | null>(null)
+export function ProfileProvider({children}: {children: ReactNode}) {
+  return <ProfileContext.Provider value={useStateModel()}>{children}</ProfileContext.Provider>
+}
+export function useProfile() {
+  const value = useContext(ProfileContext)
+  if (!value) throw Error('Missing profile provider')
+  return value
 }

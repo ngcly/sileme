@@ -1,0 +1,6 @@
+page{background:#faf8f3;color:#202e40;font-size:32rpx;line-height:1.65;padding:32rpx;box-sizing:border-box}
+view{margin-bottom:22rpx}.head{font-size:46rpx;font-weight:bold;margin-top:32rpx}
+.hint{color:#52627b;font-size:27rpx}.panel{background:white;padding:28rpx;border-radius:24rpx}
+button{min-height:44px;font-size:30rpx;background:#335789;color:white;margin:18rpx auto;padding:10rpx;width:100%}
+button.plain{background:#ebeff5;color:#214472}image{width:100%;border-radius:20rpx}
+label{min-height:44px;display:flex;align-items:flex-start;padding:18rpx 0}checkbox{flex-shrink:0}

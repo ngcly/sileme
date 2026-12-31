@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, X } from 'lucide-react'
+import {useNavigation,useService} from '@/contexts'
+import {Check, ChevronLeft} from 'lucide-react'
 import { DEMO_MEMORIALS, PROXY_ADDON_ITEMS, PROXY_BASE_PRICE, PROXY_SUPPLY_ITEMS } from './data'
 
 export function ProxySweepingSection() {
@@ -10,8 +11,10 @@ export function ProxySweepingSection() {
   const [proxySupplies, setProxySupplies] = useState<Set<string>>(new Set())
   const [proxyAddons, setProxyAddons] = useState<Set<string>>(new Set())
   const [proxyNote, setProxyNote] = useState('')
-  const [showProxyConfirm, setShowProxyConfirm] = useState(false)
-  const [proxyDone, setProxyDone] = useState(false)
+  const {leaf,showLeaf,goBack,openItem}=useNavigation()
+  const proxyDone=leaf.startsWith('proxy/')?leaf.slice(6):''
+  const showProxyConfirm=!!proxyDone||leaf==='proxy'
+  const {record}=useService()
 
   const toggleProxySupply = (id: string) =>
     setProxySupplies((prev) => {
@@ -39,20 +42,11 @@ export function ProxySweepingSection() {
     proxyCemetery !== '' &&
     (proxyDateType !== 'custom' || proxyCustomDate !== '')
 
+  if(showProxyConfirm&&!proxyDone&&!proxyReady)return <p className="m-5">表单未保存，请返回重新选择祭扫资料。</p>
   return (
     <>
-      <div className="mx-5 mt-3 pb-40 space-y-4">
-        <div className="bg-gradient-to-r from-accent/15 to-amber-50 rounded-2xl px-4 py-3 border border-accent/25 flex items-center justify-between">
-          <div>
-            <p className="text-sm font-bold text-accent-deep">🌿 清明节将近</p>
-            <p className="text-xs text-accent-deep/70 mt-0.5">提前预约，确保节日顺利祭扫</p>
-          </div>
-          <div className="text-center bg-white/60 rounded-xl px-3 py-1">
-            <p className="text-xl font-bold text-accent-deep">12</p>
-            <p className="text-[10px] text-accent-deep/70">天后</p>
-          </div>
-        </div>
-
+      <div hidden={showProxyConfirm} className="mx-5 mt-3 space-y-4">
+        <p className="text-sm text-brand">代祭扫墓 · 使用虚构资料，不安排实际祭扫。</p>
         <div className="bg-white rounded-2xl p-4 shadow-sm">
           <p className="text-sm font-bold text-gray-800 mb-3">为谁祭扫</p>
           <div className="flex flex-wrap gap-2 mb-3">
@@ -70,10 +64,10 @@ export function ProxySweepingSection() {
               </button>
             ))}
           </div>
-          {proxyMemorial === '' && (
+          {!DEMO_MEMORIALS.some(m=>m===proxyMemorial) && (
             <input
               className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm"
-              placeholder="或手动输入逝者姓名"
+              value={proxyMemorial} placeholder="或手动输入逝者姓名"
               onChange={(e) => setProxyMemorial(e.target.value)}
             />
           )}
@@ -148,7 +142,7 @@ export function ProxySweepingSection() {
                     : 'border-gray-100 text-gray-600'
                 }`}
               >
-                <span className="text-xl">{s.emoji}</span>
+
                 <span className="text-xs mt-1">{s.label}</span>
                 <span
                   className={`text-[10px] mt-0.5 ${
@@ -177,7 +171,7 @@ export function ProxySweepingSection() {
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="text-xl">{a.emoji}</span>
+
                   <div className="text-left">
                     <p
                       className={`text-sm font-medium ${
@@ -217,7 +211,7 @@ export function ProxySweepingSection() {
           <textarea
             className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm resize-none"
             rows={4}
-            placeholder="写下想对逝者说的话。如选择了「代诵祭文」，代祭师将于墓前朗诵。"
+            placeholder="请使用演示文字，不会实际代诵。"
             value={proxyNote}
             onChange={(e) => setProxyNote(e.target.value)}
           />
@@ -225,7 +219,7 @@ export function ProxySweepingSection() {
       </div>
 
       {!showProxyConfirm && (
-        <div className="fixed bottom-20 left-0 right-0 z-30 px-5 pb-3">
+        <div className="px-5 py-4">
           <div className="bg-white rounded-2xl shadow-lg px-5 py-3 flex items-center justify-between border border-gray-100">
             <div>
               <p className="text-xs text-gray-400">预计费用</p>
@@ -236,28 +230,28 @@ export function ProxySweepingSection() {
             </div>
             <button
               disabled={!proxyReady}
-              onClick={() => setShowProxyConfirm(true)}
+              onClick={() => showLeaf('proxy')}
               className="bg-accent text-white px-6 py-3 rounded-xl font-medium text-sm disabled:opacity-40 transition-opacity"
             >
-              确认预约
+              模拟预约
             </button>
           </div>
         </div>
       )}
 
       {showProxyConfirm && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-end">
-          <div className="bg-white rounded-t-3xl w-full max-h-[80vh] overflow-y-auto">
+        <div className="world">
+          <div className="paper">
             <div className="flex items-center justify-between px-5 pt-5 pb-4 border-b border-gray-100">
               <h2 className="text-base font-bold text-gray-800">
-                {proxyDone ? '预约成功' : '确认预约信息'}
+                {proxyDone ? '模拟预约完成' : '模拟预约信息'}
               </h2>
               {!proxyDone && (
                 <button
-                  onClick={() => setShowProxyConfirm(false)}
+                  aria-label="返回修改" onClick={goBack}
                   className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center"
                 >
-                  <X className="w-4 h-4 text-gray-500" />
+                  <ChevronLeft className="w-4 h-4 text-gray-500" />
                 </button>
               )}
             </div>
@@ -268,18 +262,17 @@ export function ProxySweepingSection() {
                   <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
                     <Check className="w-8 h-8 text-green-500" />
                   </div>
-                  <p className="text-lg font-bold text-gray-800">预约成功</p>
+                  <p className="text-lg font-bold text-gray-800">模拟预约完成</p>
                   <p className="text-sm text-gray-500 text-center">
-                    我们将安排专业代祭师按您的心意完成这次祭扫，并通过照片或直播与您分享全程。
+                    仅演示流程，未安排祭扫、拍摄或直播。
                   </p>
                   <button
                     onClick={() => {
-                      setShowProxyConfirm(false)
-                      setProxyDone(false)
+                      openItem('tracking',proxyDone)
                     }}
                     className="mt-4 w-full bg-accent text-white py-3 rounded-2xl font-medium text-sm"
                   >
-                    完成
+                    查看本次预约
                   </button>
                 </div>
               ) : (
@@ -347,10 +340,13 @@ export function ProxySweepingSection() {
                     </div>
                   </div>
                   <button
-                    onClick={() => setProxyDone(true)}
+                    onClick={() => showLeaf('proxy/'+record({kind:'预约',name:'代祭扫墓',amount:proxyTotal,lines:[
+                      proxyDateType==='custom'?proxyCustomDate:proxyDateType==='qingming'?'清明节':'重阳节','基础费用 ¥'+PROXY_BASE_PRICE,
+                      ...PROXY_SUPPLY_ITEMS.filter(x=>proxySupplies.has(x.id)).map(x=>x.label+' ¥'+x.price),
+                      ...PROXY_ADDON_ITEMS.filter(x=>proxyAddons.has(x.id)).map(x=>x.label+' ¥'+x.price)]}),true)}
                     className="w-full bg-accent text-white py-3 rounded-2xl font-medium text-sm"
                   >
-                    确认并支付
+                    预览模拟结果
                   </button>
                 </div>
               )}

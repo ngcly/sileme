@@ -1,129 +1,41 @@
-import { useNavigation, useSoul } from '@/contexts'
-import { Award, ChevronRight } from 'lucide-react'
+import { useState } from 'react'
+import Sapling from '@/pages/eco-game/Sapling'
+import { Droplets } from 'lucide-react'
+import { Play } from '@/components/Play'
+import { useNavigation, useProfile } from '@/contexts'
+import { balance, participate, usePlay } from '@/services/playRepository'
 
-export default function EcoGamePage() {
-  const { setCurrentPage, setPrevPage, prevPage } = useNavigation()
-  const {
-    treePoints, setTreePoints, waterCooldown, handleWaterTree, getTreeStage,
-  } = useSoul()
-const stage = getTreeStage(treePoints)
-    const progressPct = stage.next
-      ? Math.round(((treePoints - (stage.next === 100 ? 0 : stage.next === 300 ? 100 : stage.next === 600 ? 300 : stage.next === 1000 ? 600 : 0)) /
-          (stage.next - (stage.next === 100 ? 0 : stage.next === 300 ? 100 : stage.next === 600 ? 300 : stage.next === 1000 ? 600 : 0))) * 100)
-      : 100
-    return (
-      <div className="bg-immersive min-h-screen pb-20">
-        <div className="pt-12 px-5 pb-4">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setCurrentPage('soul')} className="text-white">
-              <ChevronRight className="w-5 h-5 rotate-180" />
-            </button>
-            <h1 className="text-white font-bold text-xl">生态葬小游戏</h1>
-          </div>
-          <p className="text-white/50 text-xs mt-1">积累积分，兑换现实墓地维护服务</p>
-        </div>
+const phases=[
+  [0,'待岗树种','请浇点水。鸡汤也行，别放盐。'],
+  [1,'试用期树苗','破土第一天，已经学会了看天吃饭。'],
+  [3,'正式树干','年轮开始记工龄，落叶开始算调休。'],
+  [7,'乘凉办主任','你终于种出了一片可以名正言顺躺平的阴凉。'],
+] as const
 
-        {/* 大树展示 */}
-        <div className="flex flex-col items-center py-8">
-          <div className="text-[96px] mb-2 select-none" style={{ filter: 'drop-shadow(0 0 20px rgba(0,200,100,0.3))' }}>
-            {stage.emoji}
-          </div>
-          <div className={`text-lg font-bold mb-1 ${stage.color}`}>{stage.name}</div>
-          <div className="text-white/60 text-sm">当前积分：<span className="text-white font-bold">{treePoints}</span> 分</div>
-        </div>
-
-        {/* 成长进度条 */}
-        {stage.next && (
-          <div className="mx-5 mb-6">
-            <div className="flex justify-between text-xs text-white/50 mb-2">
-              <span>距离下一阶段</span>
-              <span>{stage.next - treePoints} 分</span>
-            </div>
-            <div className="h-3 bg-white/10 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-green-500 to-emerald-400 rounded-full transition-all duration-500"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* 操作按钮 */}
-        <div className="px-5 grid grid-cols-3 gap-3 mb-6">
-          <button
-            onClick={handleWaterTree}
-            disabled={waterCooldown}
-            className={`flex flex-col items-center gap-2 py-4 rounded-2xl transition-all ${
-              waterCooldown ? 'bg-white/5 opacity-50' : 'bg-green-600/30 border border-green-500/30 active:scale-95'
-            }`}
-          >
-            <span className="text-2xl">💧</span>
-            <span className="text-white text-xs">{waterCooldown ? '冷却中…' : '浇水 +50'}</span>
-          </button>
-          <button
-            onClick={() => setTreePoints(p => p + 20)}
-            className="flex flex-col items-center gap-2 py-4 rounded-2xl bg-amber-600/30 border border-amber-500/30 active:scale-95 transition-transform"
-          >
-            <span className="text-2xl">☀️</span>
-            <span className="text-white text-xs">施肥 +20</span>
-          </button>
-          <button
-            onClick={() => setTreePoints(p => p + 30)}
-            className="flex flex-col items-center gap-2 py-4 rounded-2xl bg-blue-600/30 border border-blue-500/30 active:scale-95 transition-transform"
-          >
-            <span className="text-2xl">🌿</span>
-            <span className="text-white text-xs">修剪 +30</span>
-          </button>
-        </div>
-
-        {/* 积分兑换说明 */}
-        <div className="mx-5 bg-white/5 rounded-2xl p-5 border border-white/10 mb-4">
-          <h3 className="text-white font-medium mb-3 flex items-center gap-2">
-            <Award className="w-4 h-4 text-accent" />
-            积分兑换
-          </h3>
-          <div className="space-y-3">
-            {[
-              { pts: 500, reward: '1个月 · 墓地基础维护', available: treePoints >= 500 },
-              { pts: 1000, reward: '季度鲜花祭奠服务', available: treePoints >= 1000 },
-              { pts: 2000, reward: '年度专属祭扫服务', available: treePoints >= 2000 },
-            ].map(item => (
-              <div key={item.pts} className="flex items-center justify-between">
-                <div>
-                  <span className="text-accent font-bold text-sm">{item.pts}积分</span>
-                  <span className="text-white/60 text-sm ml-2">{item.reward}</span>
-                </div>
-                <button
-                  disabled={!item.available}
-                  className={`text-xs px-3 py-1.5 rounded-full transition-all ${
-                    item.available ? 'bg-accent text-white' : 'bg-white/10 text-white/30'
-                  }`}
-                >
-                  {item.available ? '兑换' : '不足'}
-                </button>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 阶段成就 */}
-        <div className="mx-5 bg-white/5 rounded-2xl p-5 border border-white/10">
-          <h3 className="text-white font-medium mb-3">阶段成就</h3>
-          <div className="flex gap-3">
-            {['🌱', '🌿', '🌳', '🌲', '🎋'].map((emoji, i) => {
-              const thresholds = [0, 100, 300, 600, 1000]
-              const unlocked = treePoints >= thresholds[i]
-              return (
-                <div key={i} className={`flex-1 flex flex-col items-center gap-1 ${unlocked ? 'opacity-100' : 'opacity-30'}`}>
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl ${unlocked ? 'bg-green-500/30' : 'bg-white/5'}`}>
-                    {emoji}
-                  </div>
-                  <div className="text-white/50 text-[10px]">{thresholds[i]}分</div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-    )
+export default function EcoGamePage(){
+  const {today}=useProfile()
+  const {setCurrentPage}=useNavigation()
+  const book=usePlay()
+  const [error,fail]=useState('')
+  const [fresh,showGrowth]=useState('')
+  const days=Object.keys(book.ledger).filter(k=>k.startsWith('tree:')).length
+  const watered=!!book.ledger['tree:'+today]
+  const step=days>=7?3:days>=3?2:days>=1?1:0
+  const [,title,desc]=phases[step]
+  const next=phases[step+1]
+  return <Play title="功德林">
+    <article className="paper text-center">
+      <small>地府园林局 · 虚拟盆栽第 {days} 天</small>
+      <div className="tree-scene"><Sapling step={step} watered={fresh===today} label={title}/></div>
+      <h2>{title}</h2>
+      <p>{desc}</p>
+      <progress value={days} max={7}/>
+      <small>{next?'再浇 '+(next[0]-days)+' 天，晋升「'+next[1]+'」':'职级已满，树下还有空位。'}</small>
+    </article>
+    <button className="solid" disabled={watered} onClick={()=>void participate('tree',today).then(added=>{fail('');if(added)showGrowth(today)}).catch(e=>fail(e.message))}>
+      <Droplets size={18}/>{watered?'今日已浇水，明天再来':'浇水 · 虚拟功德 +10'}</button>
+    {error && <p role="alert">{error}</p>}
+    <small>每天限一次，只在本机生长。消费虚拟功德不影响树龄，不涉及实际植树。</small>
+    <button className="light" onClick={()=>setCurrentPage('points')}>看我的流水 · 余额 {balance(book)}</button>
+  </Play>
 }

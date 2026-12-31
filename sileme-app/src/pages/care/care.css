@@ -1,0 +1,35 @@
+.care .intro{border-radius:18px;background:linear-gradient(120deg,rgb(var(--brand-rgb)/.095),rgb(var(--brand-rgb)/.025));padding:17px;margin:10px 0 16px}
+.care .intro h2{margin:0 0 6px}
+.care :is(label,summary){font-weight:600;font-size:.94rem}
+.care summary{cursor:pointer;line-height:1.5;padding:10px 0}
+.care details.sheet{padding-block:10px}
+.care label{display:block;margin:12px 0;min-width:0}
+.care :is(input:not([type=checkbox]),textarea,select){box-sizing:border-box;display:block;width:100%;max-width:100%;border-radius:10px;border:1px solid var(--line);font-size:1rem;font-weight:400;margin:6px 0;background:rgb(var(--surface-card));padding:10px;color:var(--ink);min-height:46px;min-width:0}
+.care input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:6px}
+.care .between,.care .pair{flex-wrap:wrap}
+.care .pair>*{min-width:108px}
+.care .pick{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.care .pick button{border-radius:10px;padding:6px 10px;color:var(--accent);background:rgb(var(--brand-rgb)/.07);flex:1}
+.care .pick button[aria-pressed=true]{color:white;background:var(--accent)}
+.care button:disabled{opacity:.45}
+.care small{line-height:1.65}
+.care .line{padding:12px 0;border-bottom:1px solid var(--line)}
+.care .line:last-child{border-bottom:0}
+.care .danger{color:var(--brand-alert)}
+.care .code{margin:16px auto;border:10px solid white;max-width:100%;height:auto}
+.care .care-alert{position:sticky;top:8px;z-index:5;font-size:.9rem;background:#ffefda;color:#73381b;padding:10px;border-radius:10px;box-shadow:0 3px 12px #5346301a}
+.care .entry{display:block;color:var(--accent);font-weight:600;padding:12px 0}
+.care .tally{font-family:var(--serif);font-size:1.6rem;font-weight:bold}
+.care progress{display:block;accent-color:var(--accent);width:100%;height:9px;margin:10px 0}
+.care .picture{display:block;border-radius:12px;object-fit:cover;width:100%;max-height:240px;margin:6px 0 12px}
+.care .paragraph{white-space:pre-line}
+.care fieldset{min-width:0}
+.care .memory{background:#fffaf0;border:1px solid #e9ddc6;box-shadow:none}
+.care .memory h2{margin-top:6px}
+.care .memory blockquote{margin:12px 0;border-left:2px solid #c1a771;padding-left:12px;line-height:1.7}
+.care .memory blockquote small{margin-top:5px}
+.care .warm{color:#5c4126}
+.care .byline{color:var(--muted);font-size:.86rem}
+.care time{font-variant-numeric:tabular-nums}
+.care .peek{border-radius:12px;background:#f4f6f6;padding:8px 12px}
+.care .muted{color:var(--muted)}

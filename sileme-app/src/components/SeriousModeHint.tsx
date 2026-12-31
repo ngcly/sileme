@@ -12,13 +12,13 @@ export function SeriousModeHint() {
     <div className="mx-5 mt-3 bg-brand/10 border border-brand/20 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5">
       <ShieldCheck className="w-4 h-4 text-brand flex-shrink-0" />
       <p className="text-xs text-gray-700 flex-1 leading-snug">
-        如需专注办理事宜，可随时切换为无娱乐内容的正经版
+        如需专注办理事宜，可随时切换为无娱乐内容的正常版
       </p>
       <button
         onClick={() => setSeriousMode(true)}
         className="text-xs font-medium bg-brand text-white px-2.5 py-1 rounded-lg flex-shrink-0"
       >
-        切换正经版
+        切换正常版
       </button>
       <button
         onClick={() => setDismissed(true)}

@@ -31,9 +31,7 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        isGradient
-          ? 'bg-gradient-to-b from-brand to-brand-deep pt-12 pb-6 px-5 rounded-b-[28px] border-b border-accent/25'
-          : 'bg-brand pt-12 pb-4 px-5 border-b border-accent/20',
+        'print-header',
         className,
       )}
     >
@@ -45,7 +43,7 @@ export function PageHeader({
                 <button
                   onClick={onBack}
                   aria-label={backLabel ?? '返回'}
-                  className="flex items-center text-white/85 text-sm"
+                  className="flex min-h-11 min-w-11 items-center text-white/85 text-sm"
                 >
                   <ChevronRight className="w-5 h-5 rotate-180" strokeWidth={1.75} />
                   {backLabel && <span className="ml-1">{backLabel}</span>}
@@ -62,7 +60,7 @@ export function PageHeader({
                 <button
                   onClick={onBack}
                   aria-label={backLabel ?? '返回'}
-                  className="text-white flex items-center shrink-0"
+                  className="text-white flex items-center shrink-0 min-w-11 min-h-11 justify-center"
                 >
                   <ChevronRight className="w-5 h-5 rotate-180" strokeWidth={1.75} />
                   {backLabel && <span className="text-sm ml-1">{backLabel}</span>}

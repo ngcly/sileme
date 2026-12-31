@@ -1,12 +1,14 @@
 import type { NearbyService } from '@/types'
 
 export const nearbyServices: NearbyService[] = [
-  { id: '1', name: '北京市第一殡仪馆', type: '殡仪馆', distance: '2.3km', rating: 4.5, phone: '010-88888881', hours: '24小时' },
-  { id: '2', name: '长安殡葬服务中心', type: '殡仪馆', distance: '5.6km', rating: 4.4, phone: '010-88888882', hours: '24小时' },
-  { id: '3', name: '八达岭陵园', type: '公墓', distance: '45km', rating: 4.8, phone: '010-77777771', hours: '08:00-17:30' },
-  { id: '4', name: '天寿陵园', type: '公墓', distance: '38km', rating: 4.6, phone: '010-77777772', hours: '07:30-18:00' },
-  { id: '5', name: '裕龙殡葬用品店', type: '殡葬用品', distance: '1.1km', rating: 4.3, phone: '010-66666661', hours: '09:00-20:00' },
-  { id: '6', name: '思念鲜花店', type: '花店', distance: '0.8km', rating: 4.7, phone: '010-55555551', hours: '08:00-21:00' },
+  { kind: 'demo', id: '1', name: '示例一馆', type: '殡仪馆', distance: '2.3km', rating: 4.5, hours: '24小时' },
+  { kind: 'fiction', id: 'bridge', name: '奈何桥失物招领处', type: '虚构', distance: '', rating: 0, hours: '', story: '本处仅受理遗失的周末。经查询，您的周末已被调休领走。' },
+  { kind: 'parody', id: 'lantern', name: '走马灯放映厅', type: '演绎', distance: '', rating: 0, hours: '', story: '借民俗题材编写的故事。放映员只肯快进加班片段，拒绝快进童年暑假。' },
+  { kind: 'demo', id: '2', name: '示例二馆', type: '殡仪馆', distance: '5.6km', rating: 4.4, hours: '24小时' },
+  { kind: 'demo', id: '3', name: '示例西园', type: '公墓', distance: '45km', rating: 4.8, hours: '08:00-17:30' },
+  { kind: 'demo', id: '4', name: '示例东园', type: '公墓', distance: '38km', rating: 4.6, hours: '07:30-18:00' },
+  { kind: 'demo', id: '5', name: '示例用品店', type: '殡葬用品', distance: '1.1km', rating: 4.3, hours: '09:00-20:00' },
+  { kind: 'demo', id: '6', name: '示例花店', type: '花店', distance: '0.8km', rating: 4.7, hours: '08:00-21:00' },
 ]
 
 export const initialNearbyReviews: Record<string, { user: string; rating: number; text: string; date: string }[]> = {

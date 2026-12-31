@@ -1,74 +1,26 @@
-import { useNavigation, useExplore, useProfile } from '@/contexts'
-import { PageHeader } from '@/components/layout/PageHeader'
-
-export default function NotificationsPage() {
-  const { setCurrentPage } = useNavigation()
-  const { notifTab, setNotifTab } = useExplore()
-  const { seriousMode } = useProfile()
-const systemNotifs = [
-      { id: 's1', icon: '📋', title: '遗嘱已安全保存', body: '您的遗嘱文件已加密存储，版本号 v3', time: '10分钟前', read: false },
-      { id: 's2', icon: '🛡️', title: '数字遗产同步完成', body: '已同步 5 项数字资产至安全保险库', time: '2小时前', read: false },
-      { id: 's3', icon: '📦', title: '服务订单状态更新', body: '您的临终规划服务已进入审核阶段', time: '昨天 14:30', read: true },
-      { id: 's4', icon: '🎁', title: '积分到账通知', body: '完成每日签到，获得 +10 积分', time: '昨天 09:00', read: true },
-      { id: 's5', icon: '🔔', title: '清单待办提醒', body: '您有 2 项人生清单即将到期，请及时处理', time: '3天前', read: true },
-    ]
-    const socialNotifs = [
-      { id: 'c1', avatar: '🌸', name: '灵魂匹配', title: '发现新的灵魂伴侣', body: '「林晓晨」与您的人生轨迹匹配度达 87%，快去打个招呼吧', time: '5分钟前', read: false },
-      { id: 'c2', avatar: '🕯️', name: '在线追思会', title: '追思会即将开始', body: '「明月追思专场」将于今晚 20:00 开播，已有 42 人预约', time: '30分钟前', read: false },
-      { id: 'c3', avatar: '✨', name: 'AR涂鸦墓碑', title: '有人为您留言', body: '「王浩然」在人民公园的虚拟墓碑上留下了语音祝福', time: '1小时前', read: true },
-      { id: 'c4', avatar: '🐱', name: '转生模拟器', title: '转生报告已更新', body: '您的最新投胎报告已生成，命运指数发生变化', time: '昨天 18:22', read: true },
-      { id: 'c5', avatar: '📜', name: '人生剧本工坊', title: '剧本获得新解密', body: '您的「唐代行者」剧本在西安坐标被解密 +1 次', time: '2天前', read: true },
-    ]
-    const activeTab = seriousMode ? 'system' : notifTab
-    const list = activeTab === 'system' ? systemNotifs : socialNotifs
-    const unreadSystem = systemNotifs.filter(n => !n.read).length
-    const unreadSocial = socialNotifs.filter(n => !n.read).length
-
-    return (
-      <div className="bg-surface min-h-screen pb-20">
-        <PageHeader
-          title="消息通知"
-          onBack={() => setCurrentPage('home')}
-          right={<button className="text-white/60 text-xs">全部已读</button>}
-        >
-          {!seriousMode && (
-            <div className="flex gap-2 mt-4">
-              {([['system', '系统通知', unreadSystem], ['social', '灵魂社交', unreadSocial]] as const).map(([key, label, count]) => (
-                <button
-                  key={key}
-                  onClick={() => setNotifTab(key)}
-                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition-all ${notifTab === key ? 'bg-white text-brand' : 'bg-white/20 text-white/70'}`}
-              >
-                {label}
-                {count > 0 && (
-                  <span className={`w-4 h-4 rounded-full text-[10px] flex items-center justify-center ${notifTab === key ? 'bg-red-500 text-white' : 'bg-white/30 text-white'}`}>{count}</span>
-                )}
-              </button>
-            ))}
-            </div>
-          )}
-        </PageHeader>
-
-        <div className="divide-y divide-gray-100">
-          {list.map(n => (
-            <div key={n.id} className={`flex items-start gap-4 px-5 py-4 ${!n.read ? 'bg-white' : 'bg-gray-50'}`}>
-              <div className="w-11 h-11 rounded-2xl bg-brand/10 flex items-center justify-center text-xl flex-shrink-0">
-                {'avatar' in n ? n.avatar : n.icon}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-medium text-gray-800">{n.title}</span>
-                    {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-red-500 flex-shrink-0" />}
-                  </div>
-                  <span className="text-xs text-gray-400 flex-shrink-0">{n.time}</span>
-                </div>
-                {'name' in n && <div className="text-xs text-brand mt-0.5">{n.name}</div>}
-                <p className="text-xs text-gray-500 mt-1 leading-relaxed">{n.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
+import WorkInbox from '@/pages/orders/WorkInbox'
+import { GuardStatus } from '@/components/CareLink'
+import { NetworkNews } from '@/components/LanLink'
+import { usePlay } from '@/services/playRepository'
+import { weekendReply } from '@/services/rooms'
+import { Mail, Smartphone, ScrollText } from 'lucide-react'
+import { status,partner } from '@/pages/coordination/data'
+import {useProfile,useService} from '@/contexts'
+import { Header,LinkRow } from '@/components/World'
+import { callback } from '@/services/dispatches'
+export default function NotificationsPage(){
+  const {seriousMode,showNews,today,deviceConnected}=useProfile()
+  const {consultation:{area,phase}}=useService()
+  const {shows}=usePlay()
+  return <main className="world"><Header title="消息中心"/>
+    <NetworkNews quiet={seriousMode||!showNews}/><GuardStatus/>
+    <h2>守护</h2><div className="rows"><LinkRow page="device" icon={Smartphone} title={deviceConnected?'模拟连接':'设备离线'} desc="未开启监测和提醒"/></div>
+    {phase!=='ready'&&<><h2>协办进度</h2><div className="rows"><LinkRow page="consult" title={status[phase]} desc={partner[area]+' · 演示'} icon={Mail}/></div></>}
+    <h2>家庭</h2><WorkInbox/><div className="rows"><LinkRow page="orders" title="询价和订单进度" icon={Mail} kind="demo"/><LinkRow page="family-lobby" title="家庭追思会" desc="查看已加入的场次或了解如何受邀" kind="demo" icon={Mail}/></div>
+    {!seriousMode && showNews && <><h2>娱乐</h2><div className="rows">
+      <LinkRow page={weekendReply(today)?'points':'daily'} icon={ScrollText} title={weekendReply(today) || callback(today) || '今天的公文已送达'} kind="fiction"/>
+      {shows.length>0 && <LinkRow page="pickup-custom" icon={Mail} title="彩排与模拟邀请" desc={shows.filter(s=>s.phase==='review').length+' 场待本人拍板'} kind="fiction"/>}
+      <LinkRow page="shows"  icon={Mail} title="虚拟专场节目单" kind="fiction"/>
+    </div></>}
+  </main>
 }
